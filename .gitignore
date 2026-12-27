@@ -1,0 +1,45 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.pnpm-store
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Production & build
+/build
+/dist
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing & coverage
+/coverage
+/playwright-report
+/test-results
+
+# Uploads, logs & backups
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/backups/*
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# TLS private keys (never commit)
+/docker/nginx/certs/*.key
+/docker/nginx/certs/*.pem
+/docker/nginx/certs/*.crt

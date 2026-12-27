@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  /* WPC-SC brand palette derived from /public/logo.png */
+  --brand-primary: #1b528c;
+  --brand-primary-hover: #153f6d;
+  --brand-primary-soft: #eef4fb;
+  --brand-accent: #a61c1c;
+  --brand-accent-hover: #871616;
+  --brand-gold: #b8860b;
+  --brand-leaf: #2f7d32;
+
+  /* Moodle-inspired calm light surfaces */
+  --bg-page: #f3f5f8;
+  --bg-surface: #ffffff;
+  --bg-muted: #f8fafc;
+  --border-subtle: #dde3ea;
+  --border-strong: #c5ced9;
+
+  --text-primary: #182230;
+  --text-secondary: #475467;
+  --text-muted: #667085;
+
+  /* Semantic states (always paired with icons + labels) */
+  --status-success: #15803d;
+  --status-success-bg: #ecfdf3;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffaeb;
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef3f2;
+  --status-info: #1b528c;
+  --status-info-bg: #eef4fb;
+
+  --radius-card: 8px;
+}
+
+.dark {
+  --brand-primary: #5b9bd5;
+  --brand-primary-hover: #7bb0e0;
+  --brand-primary-soft: #172a3f;
+  --brand-accent: #e06666;
+  --brand-accent-hover: #ea8585;
+
+  --bg-page: #0f1722;
+  --bg-surface: #172130;
+  --bg-muted: #1e293b;
+  --border-subtle: #2b394d;
+  --border-strong: #3b4d66;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --status-success: #4ade80;
+  --status-success-bg: #102a1d;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #2c210b;
+  --status-danger: #f87171;
+  --status-danger-bg: #311517;
+  --status-info: #60a5fa;
+  --status-info-bg: #13253a;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  body {
+    font-family:
+      system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", "Ebrima",
+      sans-serif;
+    line-height: 1.5;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}

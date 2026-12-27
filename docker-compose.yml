@@ -1,0 +1,100 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wpcsc_quiz}
+      POSTGRES_USER: ${POSTGRES_USER:-wpcsc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      TZ: Africa/Addis_Ababa
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wpcsc} -d ${POSTGRES_DB:-wpcsc_quiz}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wpcsc}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wpcsc_quiz}?schema=public&connection_limit=20&pool_timeout=10
+      APP_URL: ${APP_URL:-https://quiz.wptc.local}
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      SESSION_COOKIE_NAME: ${SESSION_COOKIE_NAME:-wpcsc_session}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+      UPLOAD_DIR: /app/storage/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      DEFAULT_TIMEZONE: Africa/Addis_Ababa
+    volumes:
+      - uploads_data:/app/storage/uploads
+    networks:
+      - internal
+
+  worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wpcsc}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wpcsc_quiz}?schema=public&connection_limit=10&pool_timeout=10
+      NODE_ENV: production
+      WORKER_AUTO_SUBMIT_INTERVAL_SEC: ${WORKER_AUTO_SUBMIT_INTERVAL_SEC:-15}
+      DEFAULT_TIMEZONE: Africa/Addis_Ababa
+    networks:
+      - internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - internal
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-wpcsc_quiz}
+      PGUSER: ${POSTGRES_USER:-wpcsc}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: Africa/Addis_Ababa
+    volumes:
+      - backups_data:/backups
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "chmod +x /usr/local/bin/backup.sh; echo '0 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1' | crontab -; crond -f -l 2"]
+    networks:
+      - internal
+
+volumes:
+  postgres_data:
+  uploads_data:
+  backups_data:
+
+networks:
+  internal:
+    driver: bridge
