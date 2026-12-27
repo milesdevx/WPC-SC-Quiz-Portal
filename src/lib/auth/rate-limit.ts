@@ -56,10 +56,44 @@ export function checkRateLimit(
   };
 }
 
+/**
+ * Peek whether a key is currently at or over its limit WITHOUT consuming a slot.
+ * Used for shared-IP login protection so successful logins never exhaust the bucket.
+ */
+export function isRateLimited(
+  key: string,
+  limit: number,
+  windowMs: number,
+  now = Date.now(),
+): RateLimitResult {
+  const cutoff = now - windowMs;
+  const bucket = buckets.get(key);
+  if (!bucket) {
+    return { allowed: true, remaining: limit, retryAfterSeconds: 0 };
+  }
+  const recent = bucket.timestamps.filter((t) => t > cutoff);
+  if (recent.length >= limit) {
+    const oldest = recent[0] ?? now;
+    const retryAfterSeconds = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    return { allowed: false, remaining: 0, retryAfterSeconds };
+  }
+  return {
+    allowed: true,
+    remaining: Math.max(0, limit - recent.length),
+    retryAfterSeconds: 0,
+  };
+}
+
 export function resetRateLimitKey(key: string): void {
   buckets.delete(key);
 }
 
+/**
+ * Shared-IP FAILED-login flood limit (successful logins NEVER consume this counter).
+ * 150 failed logins/min stops password-spraying floods without blocking 500 students
+ * behind one college lab NAT IP from signing in with valid credentials.
+ */
+export const LAB_IP_FAILED_LOGIN_LIMIT = 150;
 export const LAB_IP_LOGIN_LIMIT = 600;
 export const LAB_IP_WINDOW_MS = 60_000;
 export const ACCOUNT_RESET_LIMIT = 10;

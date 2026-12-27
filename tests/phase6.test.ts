@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkRateLimit, resetRateLimitKey } from "@/lib/auth/rate-limit";
+import {
+  checkRateLimit,
+  isRateLimited,
+  LAB_IP_FAILED_LOGIN_LIMIT,
+  resetRateLimitKey,
+} from "@/lib/auth/rate-limit";
 import {
   ACCESS_CODE_MAX_ATTEMPTS,
   ACCESS_CODE_WINDOW_MS,
@@ -70,5 +75,20 @@ describe("Phase 6 exam engine unit tests", () => {
       false,
     );
     resetRateLimitKey(key);
+  });
+
+  it("drives shared-IP limit only from FAILED logins so 500 valid logins never get 429", () => {
+    const ipFailKey = `test:ip_fail:${Date.now()}`;
+    resetRateLimitKey(ipFailKey);
+
+    for (let i = 0; i < 500; i++) {
+      expect(isRateLimited(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, 60_000).allowed).toBe(true);
+    }
+
+    for (let i = 0; i < LAB_IP_FAILED_LOGIN_LIMIT; i++) {
+      checkRateLimit(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, 60_000);
+    }
+    expect(isRateLimited(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, 60_000).allowed).toBe(false);
+    resetRateLimitKey(ipFailKey);
   });
 });

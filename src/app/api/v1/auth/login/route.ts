@@ -6,7 +6,8 @@ import { extractRequestMeta, writeAuditLog } from "@/lib/auth/audit";
 import { verifyPassword } from "@/lib/auth/password";
 import {
   checkRateLimit,
-  LAB_IP_LOGIN_LIMIT,
+  isRateLimited,
+  LAB_IP_FAILED_LOGIN_LIMIT,
   LAB_IP_WINDOW_MS,
   resetRateLimitKey,
 } from "@/lib/auth/rate-limit";
@@ -39,14 +40,15 @@ export async function POST(request: Request) {
   const identifier = parsed.data.identifier.trim();
   const normalizedLower = identifier.toLowerCase();
 
-  // High per-IP ceiling so shared computer labs behind one IP are never blocked.
-  const ipKey = `login:ip:${ipAddress ?? "unknown"}`;
-  const ipLimit = checkRateLimit(ipKey, LAB_IP_LOGIN_LIMIT, LAB_IP_WINDOW_MS);
-  if (!ipLimit.allowed) {
+  // Shared-IP limit is driven by FAILED logins only so 500 legitimate students behind
+  // one lab NAT IP are never rate-limited by successful sign-ins.
+  const ipFailKey = `login:ip_fail:${ipAddress ?? "unknown"}`;
+  const ipCheck = isRateLimited(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, LAB_IP_WINDOW_MS);
+  if (!ipCheck.allowed) {
     return apiError(
       429,
       "RATE_LIMITED",
-      `Too many sign-in requests from this network. Try again in ${ipLimit.retryAfterSeconds}s.`,
+      `Too many failed sign-in attempts from this network. Try again in ${ipCheck.retryAfterSeconds}s.`,
     );
   }
 
@@ -70,6 +72,7 @@ export async function POST(request: Request) {
   });
 
   if (!user) {
+    checkRateLimit(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, LAB_IP_WINDOW_MS);
     await writeAuditLog({
       action: "AUTH_LOGIN_FAILED",
       entityType: "User",
@@ -109,6 +112,7 @@ export async function POST(request: Request) {
 
   const validPassword = await verifyPassword(user.passwordHash, parsed.data.password);
   if (!validPassword) {
+    checkRateLimit(ipFailKey, LAB_IP_FAILED_LOGIN_LIMIT, LAB_IP_WINDOW_MS);
     const { maxFailedAttempts, lockoutMinutes } = await getLoginLockoutConfig();
     const nextFailedCount = user.failedLoginCount + 1;
     const shouldLock = nextFailedCount >= maxFailedAttempts;

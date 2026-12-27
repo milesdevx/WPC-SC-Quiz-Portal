@@ -1,6 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { Prisma } from "@/generated/prisma/client";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { db } from "@/lib/db";
@@ -12,6 +12,14 @@ const saveAnswerSchema = z.object({
   isFlagged: z.boolean().optional(),
   revision: z.coerce.number().int().min(1),
 });
+
+interface UpsertedAnswerRow {
+  questionId: string;
+  answerJson: unknown;
+  isFlagged: boolean;
+  revision: number;
+  savedAt: Date;
+}
 
 export async function PUT(
   request: Request,
@@ -38,22 +46,23 @@ export async function PUT(
   const parsed = saveAnswerSchema.safeParse(body);
   if (!parsed.success) return zodValidationError(parsed.error);
 
-  const attempt = await db.attempt.findUnique({
-    where: { id: attemptId },
-    select: {
-      id: true,
-      studentId: true,
-      status: true,
-      deadlineAt: true,
-      questions: { where: { questionId }, select: { id: true } },
-    },
-  });
+  // Lean parallel lookup without joining all AttemptQuestion rows or holding a transaction open.
+  const [attempt, attemptQuestion] = await Promise.all([
+    db.attempt.findUnique({
+      where: { id: attemptId },
+      select: { id: true, studentId: true, status: true, deadlineAt: true },
+    }),
+    db.attemptQuestion.findUnique({
+      where: { attemptId_questionId: { attemptId, questionId } },
+      select: { id: true },
+    }),
+  ]);
 
   if (!attempt) return apiError(404, "NOT_FOUND", "Attempt not found.");
   if (attempt.studentId !== auth.session.user.id) {
     return apiError(403, "FORBIDDEN", "You cannot modify another student's attempt.");
   }
-  if (attempt.questions.length === 0) {
+  if (!attemptQuestion) {
     return apiError(404, "NOT_FOUND", "Question is not part of this attempt.");
   }
   if (attempt.status !== "IN_PROGRESS") {
@@ -65,59 +74,58 @@ export async function PUT(
     return apiError(403, "FORBIDDEN", "Deadline has passed. Answer rejected.");
   }
 
-  const existing = await db.attemptAnswer.findUnique({
-    where: { attemptId_questionId: { attemptId, questionId } },
-    select: { id: true, revision: true, answerJson: true, isFlagged: true, savedAt: true },
-  });
+  const newId = randomUUID();
+  const hasAnswerField = parsed.data.answerJson !== undefined;
+  const serializedAnswer = hasAnswerField ? JSON.stringify(parsed.data.answerJson) : null;
+  const hasFlagField = parsed.data.isFlagged !== undefined;
+  const flagValue = parsed.data.isFlagged ?? false;
 
-  // Late-retry guard: never overwrite a newer revision with an older/duplicate request.
-  if (existing && parsed.data.revision <= existing.revision) {
+  // Single atomic conditional UPSERT: eliminates interactive transaction lock and
+  // guarantees a late retry (revision <= existing revision) NEVER overwrites a newer answer.
+  const rows = await db.$queryRaw<UpsertedAnswerRow[]>`
+    INSERT INTO "AttemptAnswer" ("id", "attemptId", "questionId", "answerJson", "isFlagged", "revision", "savedAt", "createdAt", "updatedAt")
+    VALUES (
+      ${newId}::uuid,
+      ${attemptId}::uuid,
+      ${questionId}::uuid,
+      ${serializedAnswer}::jsonb,
+      ${flagValue},
+      ${parsed.data.revision},
+      ${now},
+      ${now},
+      ${now}
+    )
+    ON CONFLICT ("attemptId", "questionId") DO UPDATE SET
+      "answerJson" = CASE WHEN ${hasAnswerField} THEN EXCLUDED."answerJson" ELSE "AttemptAnswer"."answerJson" END,
+      "isFlagged"  = CASE WHEN ${hasFlagField} THEN EXCLUDED."isFlagged" ELSE "AttemptAnswer"."isFlagged" END,
+      "revision"   = EXCLUDED."revision",
+      "savedAt"    = EXCLUDED."savedAt",
+      "updatedAt"  = EXCLUDED."updatedAt"
+    WHERE "AttemptAnswer"."revision" < EXCLUDED."revision"
+    RETURNING "questionId", "answerJson", "isFlagged", "revision", "savedAt"
+  `;
+
+  if (rows.length > 0) {
+    // Update lastActivityAt asynchronously outside the critical save path.
+    void db.attempt
+      .update({ where: { id: attemptId }, data: { lastActivityAt: now } })
+      .catch(() => {});
+
     return NextResponse.json({
-      answer: existing,
-      ignoredStale: true,
+      answer: rows[0],
+      ignoredStale: false,
       serverNow: now.toISOString(),
     });
   }
 
-  const saved = await db.$transaction(async (tx) => {
-    await tx.attempt.update({
-      where: { id: attemptId },
-      data: { lastActivityAt: now },
-    });
-
-    return tx.attemptAnswer.upsert({
-      where: { attemptId_questionId: { attemptId, questionId } },
-      update: {
-        ...(parsed.data.answerJson !== undefined
-          ? { answerJson: parsed.data.answerJson as Prisma.InputJsonValue }
-          : {}),
-        ...(parsed.data.isFlagged !== undefined ? { isFlagged: parsed.data.isFlagged } : {}),
-        revision: parsed.data.revision,
-        savedAt: now,
-      },
-      create: {
-        attemptId,
-        questionId,
-        ...(parsed.data.answerJson !== undefined
-          ? { answerJson: parsed.data.answerJson as Prisma.InputJsonValue }
-          : {}),
-        isFlagged: parsed.data.isFlagged ?? false,
-        revision: parsed.data.revision,
-        savedAt: now,
-      },
-      select: {
-        questionId: true,
-        answerJson: true,
-        isFlagged: true,
-        revision: true,
-        savedAt: true,
-      },
-    });
+  const existing = await db.attemptAnswer.findUnique({
+    where: { attemptId_questionId: { attemptId, questionId } },
+    select: { questionId: true, answerJson: true, isFlagged: true, revision: true, savedAt: true },
   });
 
   return NextResponse.json({
-    answer: saved,
-    ignoredStale: false,
+    answer: existing,
+    ignoredStale: true,
     serverNow: now.toISOString(),
   });
 }
