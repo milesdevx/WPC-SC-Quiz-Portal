@@ -120,6 +120,20 @@ export default async function QuizPreviewPage({ params }: { params: Promise<{ id
             >
               Live monitor
             </Link>
+            {session.user.role === "INSTRUCTOR" ? (
+              <Link
+                href={`/teach/quizzes/${quiz.id}/grading`}
+                className="inline-flex h-10 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+              >
+                Grading
+              </Link>
+            ) : null}
+            <Link
+              href={`/teach/quizzes/${quiz.id}/results`}
+              className="inline-flex h-10 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+            >
+              Results
+            </Link>
             <QuizWorkflowActions
               quizId={quiz.id}
               status={quiz.status}
