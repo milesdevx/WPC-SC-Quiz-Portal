@@ -5,6 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import argon2 from "argon2";
 import { z } from "zod";
 import { PrismaClient, Role, UserStatus } from "../src/generated/prisma/client";
+import { ARGON2_OPTIONS } from "../src/lib/auth/password";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -66,12 +67,7 @@ async function main() {
     return;
   }
 
-  const passwordHash = await argon2.hash(parsed.data.password, {
-    type: argon2.argon2id,
-    memoryCost: 65536,
-    timeCost: 3,
-    parallelism: 1,
-  });
+  const passwordHash = await argon2.hash(parsed.data.password, ARGON2_OPTIONS);
 
   const existing = await prisma.user.findUnique({
     where: { email: parsed.data.email },

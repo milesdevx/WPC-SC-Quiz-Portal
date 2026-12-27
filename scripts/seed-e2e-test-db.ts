@@ -20,6 +20,8 @@ const studentId = process.env.E2E_STUDENT_ID ?? "E2E/2026/001";
 const studentPassword = process.env.E2E_STUDENT_PASSWORD ?? "E2eStudentPass2026";
 const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "e2e-admin@test.local";
 const adminPassword = process.env.E2E_ADMIN_PASSWORD ?? "E2eAdminPass2026";
+const instructorEmail = process.env.E2E_INSTRUCTOR_EMAIL ?? "e2e-instructor@test.local";
+const instructorPassword = process.env.E2E_INSTRUCTOR_PASSWORD ?? "E2eInstructorPass2026";
 
 const adapter = new PrismaPg({ connectionString: testUrlRaw });
 const prisma = new PrismaClient({ adapter });
@@ -46,6 +48,69 @@ async function main() {
   const ict = await prisma.department.findUniqueOrThrow({ where: { code: "ICT" } });
   const studentHash = await hashPassword(studentPassword);
   const adminHash = await hashPassword(adminPassword);
+  const instructorHash = await hashPassword(instructorPassword);
+
+  const term = await prisma.term.upsert({
+    where: { code: "E2E-TERM" },
+    update: {},
+    create: {
+      code: "E2E-TERM",
+      name: "E2E Term",
+      startDate: new Date("2026-09-01T00:00:00Z"),
+      endDate: new Date("2027-01-31T00:00:00Z"),
+      isCurrent: true,
+    },
+  });
+
+  const course = await prisma.course.upsert({
+    where: { code: "E2E-ICT101" },
+    update: {},
+    create: {
+      departmentId: ict.id,
+      code: "E2E-ICT101",
+      title: "E2E Networking Basics",
+      creditHours: 3,
+    },
+  });
+
+  const section = await prisma.section.upsert({
+    where: { courseId_termId_code: { courseId: course.id, termId: term.id, code: "SEC-A" } },
+    update: {},
+    create: {
+      courseId: course.id,
+      termId: term.id,
+      code: "SEC-A",
+      name: "Section A",
+    },
+  });
+
+  const instructor = await prisma.user.upsert({
+    where: { email: instructorEmail },
+    update: {
+      passwordHash: instructorHash,
+      status: UserStatus.ACTIVE,
+      mustChangePassword: false,
+      failedLoginCount: 0,
+      lockedUntil: null,
+      departmentId: ict.id,
+    },
+    create: {
+      role: Role.INSTRUCTOR,
+      email: instructorEmail,
+      employeeId: "E2E-EMP-001",
+      fullName: "E2E Test Instructor",
+      passwordHash: instructorHash,
+      status: UserStatus.ACTIVE,
+      mustChangePassword: false,
+      departmentId: ict.id,
+    },
+  });
+
+  await prisma.teachingAssignment.upsert({
+    where: { instructorId_sectionId: { instructorId: instructor.id, sectionId: section.id } },
+    update: {},
+    create: { instructorId: instructor.id, sectionId: section.id, isPrimary: true },
+  });
 
   await prisma.user.upsert({
     where: { studentId },

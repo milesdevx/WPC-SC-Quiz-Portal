@@ -18,19 +18,37 @@ describe("Phase 4 question bank unit tests", () => {
     ]);
   });
 
-  it("sanitizes dangerous HTML while preserving safe formatting, code, math, and Amharic", () => {
-    const dirty =
-      '<p>አበበ <strong>bold</strong> <script>alert(1)</script><iframe src="x"></iframe>' +
-      '<img src=x onerror="evil()"><code class="language-ts">x = 1</code>' +
+  it("sanitizes common XSS payloads using sanitize-html while preserving formatting, math, and Amharic", () => {
+    const payloads = [
+      "<script>alert(1)</script>",
+      '<img src=x onerror="alert(1)">',
+      '<svg onload="alert(1)"></svg>',
+      '<iframe src="https://evil.example"></iframe>',
+      '<a href="javascript:alert(1)">click</a>',
+      '<p onmouseover="evil()">text</p>',
+      "<style>body{background:url(javascript:alert(1))}</style>",
+      "<scr<script>ipt>alert(1)</scr</script>ipt>",
+    ];
+
+    for (const p of payloads) {
+      const cleaned = sanitizeRichText(p);
+      expect(cleaned).not.toMatch(/<script/i);
+      expect(cleaned).not.toMatch(/<iframe/i);
+      expect(cleaned).not.toMatch(/<svg/i);
+      expect(cleaned).not.toMatch(/onerror\s*=/i);
+      expect(cleaned).not.toMatch(/onload\s*=/i);
+      expect(cleaned).not.toMatch(/onmouseover\s*=/i);
+      expect(cleaned).not.toMatch(/javascript\s*:/i);
+    }
+
+    const rich =
+      '<p>አበበ <strong>bold</strong> <code class="language-ts">x = 1</code> ' +
       '<span class="math-inline">$a^2 + b^2$</span></p>';
-    const clean = sanitizeRichText(dirty);
-    expect(clean).not.toContain("<script");
-    expect(clean).not.toContain("<iframe");
-    expect(clean).not.toContain("onerror");
-    expect(clean).toContain("አበበ");
-    expect(clean).toContain("<strong>bold</strong>");
-    expect(clean).toContain('<code class="language-ts">x = 1</code>');
-    expect(clean).toContain('<span class="math-inline">$a^2 + b^2$</span>');
+    const cleanRich = sanitizeRichText(rich);
+    expect(cleanRich).toContain("አበበ");
+    expect(cleanRich).toContain("<strong>bold</strong>");
+    expect(cleanRich).toContain('<code class="language-ts">x = 1</code>');
+    expect(cleanRich).toContain('<span class="math-inline">$a^2 + b^2$</span>');
   });
 
   it("verifies real image magic bytes (PNG, JPEG, WebP) and rejects fake files", () => {
