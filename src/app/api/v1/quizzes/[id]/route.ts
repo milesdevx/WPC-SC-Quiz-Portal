@@ -1,0 +1,151 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { apiError, zodValidationError } from "@/lib/api-error";
+import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
+import { writeAuditLog } from "@/lib/auth/audit";
+import { db } from "@/lib/db";
+import { instructorOwnsCourse } from "@/lib/question-validation";
+import { isQuizQuestionListLocked, updateQuizSchema } from "@/lib/quiz-workflow";
+import { sanitizeRichText } from "@/lib/sanitize-html";
+
+const uuidSchema = z.string().uuid();
+
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiRole(["INSTRUCTOR", "DEPT_HEAD"]);
+  if (auth.error) return auth.error;
+
+  const { id } = await context.params;
+  if (!uuidSchema.safeParse(id).success) return apiError(400, "BAD_REQUEST", "Invalid quiz ID.");
+
+  const quiz = await db.quiz.findUnique({
+    where: { id },
+    include: {
+      course: { select: { id: true, code: true, title: true, departmentId: true } },
+      assignments: { include: { section: { select: { id: true, code: true, name: true } } } },
+      questions: {
+        orderBy: { sortOrder: "asc" },
+        include: {
+          questionVersion: {
+            include: { options: { orderBy: { sortOrder: "asc" } } },
+          },
+          question: { select: { id: true, type: true, difficulty: true } },
+        },
+      },
+      approvals: {
+        orderBy: { createdAt: "desc" },
+        include: { reviewer: { select: { fullName: true, role: true } } },
+      },
+      accommodations: {
+        include: { student: { select: { fullName: true, studentId: true } } },
+      },
+    },
+  });
+
+  if (!quiz) return apiError(404, "NOT_FOUND", "Quiz not found.");
+
+  if (auth.session.user.role === "INSTRUCTOR") {
+    const owns = await instructorOwnsCourse(auth.session.user.id, quiz.courseId);
+    if (!owns) return apiError(403, "FORBIDDEN", "Not allowed to view this quiz.");
+  } else if (quiz.course.departmentId !== auth.session.user.departmentId) {
+    return apiError(403, "FORBIDDEN", "Not allowed to view quizzes outside your department.");
+  }
+
+  return NextResponse.json({ item: quiz });
+}
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  const csrfError = checkCsrf(request);
+  if (csrfError) return csrfError;
+
+  const auth = await requireApiRole(["INSTRUCTOR"]);
+  if (auth.error) return auth.error;
+
+  const { id } = await context.params;
+  if (!uuidSchema.safeParse(id).success) return apiError(400, "BAD_REQUEST", "Invalid quiz ID.");
+
+  const existing = await db.quiz.findUnique({
+    where: { id },
+    select: { id: true, courseId: true, status: true },
+  });
+  if (!existing) return apiError(404, "NOT_FOUND", "Quiz not found.");
+
+  const owns = await instructorOwnsCourse(auth.session.user.id, existing.courseId);
+  if (!owns) return apiError(403, "FORBIDDEN", "Not allowed to edit this quiz.");
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return apiError(400, "BAD_REQUEST", "Invalid JSON body.");
+  }
+
+  const parsed = updateQuizSchema.safeParse(body);
+  if (!parsed.success) return zodValidationError(parsed.error);
+
+  // Lock question edits once quiz is submitted, approved, published, or closed.
+  if (parsed.data.questionIds !== undefined && isQuizQuestionListLocked(existing.status)) {
+    return apiError(
+      409,
+      "CONFLICT",
+      "Questions cannot be edited after the quiz has been submitted or published.",
+    );
+  }
+
+  const updated = await db.$transaction(async (tx) => {
+    if (parsed.data.questionIds !== undefined) {
+      await tx.quizQuestion.deleteMany({ where: { quizId: id } });
+      const questions = await tx.question.findMany({
+        where: {
+          id: { in: parsed.data.questionIds },
+          courseId: existing.courseId,
+          archivedAt: null,
+        },
+        select: {
+          id: true,
+          versions: { orderBy: { versionNo: "desc" }, take: 1, select: { id: true } },
+        },
+      });
+      await tx.quizQuestion.createMany({
+        data: questions
+          .filter((q) => q.versions[0])
+          .map((q, idx) => ({
+            quizId: id,
+            questionId: q.id,
+            questionVersionId: q.versions[0]?.id ?? "",
+            sortOrder: idx,
+          })),
+      });
+    }
+
+    return tx.quiz.update({
+      where: { id },
+      data: {
+        ...(parsed.data.title !== undefined ? { title: parsed.data.title } : {}),
+        ...(parsed.data.titleAm !== undefined ? { titleAm: parsed.data.titleAm || null } : {}),
+        ...(parsed.data.instructions !== undefined
+          ? { instructions: sanitizeRichText(parsed.data.instructions) }
+          : {}),
+        ...(parsed.data.durationMinutes !== undefined
+          ? { durationMinutes: parsed.data.durationMinutes }
+          : {}),
+        ...(parsed.data.shuffleQuestions !== undefined
+          ? { shuffleQuestions: parsed.data.shuffleQuestions }
+          : {}),
+        ...(parsed.data.shuffleOptions !== undefined
+          ? { shuffleOptions: parsed.data.shuffleOptions }
+          : {}),
+      },
+      select: { id: true, title: true, status: true },
+    });
+  });
+
+  await writeAuditLog({
+    actorId: auth.session.user.id,
+    action: "QUIZ_UPDATED",
+    entityType: "Quiz",
+    entityId: id,
+    request,
+  });
+
+  return NextResponse.json({ item: updated });
+}

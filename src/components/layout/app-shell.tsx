@@ -79,6 +79,7 @@ function getRoleNav(role: Role): NavLinkItem[] {
     case "DEPT_HEAD":
       return [
         { label: "Department dashboard", href: "/head", icon: "dashboard" },
+        { label: "Approvals", href: "/head/approvals", icon: "audit" },
         { label: "Courses", href: "/admin/courses", icon: "courses" },
         { label: "Sections", href: "/admin/sections", icon: "courses" },
         { label: "Question bank", href: "/teach/questions", icon: "courses" },
@@ -88,6 +89,7 @@ function getRoleNav(role: Role): NavLinkItem[] {
       return [
         { label: "Instructor dashboard", href: "/teach", icon: "dashboard" },
         { label: "Question bank", href: "/teach/questions", icon: "courses" },
+        { label: "New quiz", href: "/teach/quizzes/new", icon: "dashboard" },
         ...common,
       ];
     case "STUDENT":
