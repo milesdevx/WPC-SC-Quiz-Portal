@@ -53,14 +53,19 @@ export function CsvImportClient() {
 
   function downloadCredentials() {
     if (!credentials) return;
+    const csvSafe = (v: string | null | undefined) => {
+      const s = v ?? "";
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const header = "fullName,role,studentId,email,temporaryPassword\n";
     const body = credentials
       .map(
         (c) =>
-          `"${c.fullName.replace(/"/g, '""')}",${c.role},"${c.studentId ?? ""}","${c.email ?? ""}","${c.temporaryPassword}"`,
+          `${csvSafe(c.fullName)},${csvSafe(c.role)},${csvSafe(c.studentId)},${csvSafe(c.email)},${csvSafe(c.temporaryPassword)}`,
       )
       .join("\n");
-    const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([`\uFEFF${header}${body}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

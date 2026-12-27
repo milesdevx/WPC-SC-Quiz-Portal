@@ -201,18 +201,30 @@ export async function POST(request: Request) {
     temporaryPassword: string;
   }> = [];
 
-  const prepared = await Promise.all(
-    validRowsData.map(async (row) => {
-      const temporaryPassword = generateTemporaryPassword();
-      const passwordHash = await hashPassword(temporaryPassword);
-      return { row, temporaryPassword, passwordHash };
-    }),
-  );
+  // Hash passwords with bounded concurrency so 500-user imports finish fast without starving CPU.
+  const prepared: Array<{
+    row: (typeof validRowsData)[number];
+    temporaryPassword: string;
+    passwordHash: string;
+  }> = [];
+  const BATCH_SIZE = 16;
+  for (let i = 0; i < validRowsData.length; i += BATCH_SIZE) {
+    const chunk = validRowsData.slice(i, i + BATCH_SIZE);
+    const hashed = await Promise.all(
+      chunk.map(async (row) => {
+        const temporaryPassword = generateTemporaryPassword();
+        const passwordHash = await hashPassword(temporaryPassword);
+        return { row, temporaryPassword, passwordHash };
+      }),
+    );
+    prepared.push(...hashed);
+  }
 
-  await db.$transaction(async (tx) => {
-    for (const item of prepared) {
-      await tx.user.create({
-        data: {
+  // Single batched createMany inside a transaction prevents Prisma's 5s interactive-tx timeout on 500 users.
+  await db.$transaction(
+    async (tx) => {
+      await tx.user.createMany({
+        data: prepared.map((item) => ({
           fullName: item.row.fullName,
           role: item.row.role,
           studentId: item.row.studentId,
@@ -220,19 +232,23 @@ export async function POST(request: Request) {
           email: item.row.email,
           departmentId: item.row.departmentId,
           passwordHash: item.passwordHash,
-          status: "ACTIVE",
+          status: "ACTIVE" as const,
           mustChangePassword: true,
-        },
+        })),
       });
-      createdCredentials.push({
-        fullName: item.row.fullName,
-        role: item.row.role,
-        studentId: item.row.studentId,
-        email: item.row.email,
-        temporaryPassword: item.temporaryPassword,
-      });
-    }
-  });
+    },
+    { timeout: 30_000 },
+  );
+
+  for (const item of prepared) {
+    createdCredentials.push({
+      fullName: item.row.fullName,
+      role: item.row.role,
+      studentId: item.row.studentId,
+      email: item.row.email,
+      temporaryPassword: item.temporaryPassword,
+    });
+  }
 
   await writeAuditLog({
     actorId: auth.session.user.id,

@@ -15,6 +15,18 @@ export const csvUserRowSchema = z.object({
 export type CsvUserRow = z.infer<typeof csvUserRowSchema>;
 
 /**
+ * Protects exported CSV cells against spreadsheet formula injection (CSV/Excel).
+ * Any value starting with =, +, -, @, tab, or CR is prefixed with a single quote.
+ */
+export function csvSafeCell(value: string | number | null | undefined): string {
+  const str = value === null || value === undefined ? "" : String(value);
+  const needsPrefix = /^[=+\-@\t\r]/.test(str);
+  const neutralized = needsPrefix ? `'${str}` : str;
+  const escaped = neutralized.replace(/"/g, '""');
+  return `"${escaped}"`;
+}
+
+/**
  * Generates a unique, readable temporary password guaranteed to pass passwordSchema
  * (min 12 chars, includes uppercase, lowercase, and digit).
  */

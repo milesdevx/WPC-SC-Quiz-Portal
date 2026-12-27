@@ -1,3 +1,4 @@
+import { SectionRosterPanel } from "@/components/admin/section-roster-panel";
 import { CreateSectionForm } from "@/components/admin/simple-crud-managers";
 import { AppShell } from "@/components/layout/app-shell";
 import { requirePageRole } from "@/lib/auth/guards";
@@ -62,6 +63,12 @@ export default async function AdminSectionsPage() {
       <div className="space-y-6 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
         <h1 className="text-xl font-semibold text-[var(--text-primary)]">Sections</h1>
         <CreateSectionForm courses={courses} terms={terms} />
+        <SectionRosterPanel
+          sections={sections.map((s) => ({
+            id: s.id,
+            label: `${s.course.code} — ${s.code} (${s.term.code})`,
+          }))}
+        />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] border-collapse text-left text-sm">
             <thead>
