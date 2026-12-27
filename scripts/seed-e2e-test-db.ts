@@ -22,6 +22,8 @@ const adminEmail = process.env.E2E_ADMIN_EMAIL ?? "e2e-admin@test.local";
 const adminPassword = process.env.E2E_ADMIN_PASSWORD ?? "E2eAdminPass2026";
 const instructorEmail = process.env.E2E_INSTRUCTOR_EMAIL ?? "e2e-instructor@test.local";
 const instructorPassword = process.env.E2E_INSTRUCTOR_PASSWORD ?? "E2eInstructorPass2026";
+const headEmail = process.env.E2E_HEAD_EMAIL ?? "e2e-head@test.local";
+const headPassword = process.env.E2E_HEAD_PASSWORD ?? "E2eHeadPass2026";
 
 const adapter = new PrismaPg({ connectionString: testUrlRaw });
 const prisma = new PrismaClient({ adapter });
@@ -111,6 +113,38 @@ async function main() {
     update: {},
     create: { instructorId: instructor.id, sectionId: section.id, isPrimary: true },
   });
+
+  const headHash = await hashPassword(headPassword);
+  await prisma.user.upsert({
+    where: { email: headEmail },
+    update: {
+      passwordHash: headHash,
+      status: UserStatus.ACTIVE,
+      mustChangePassword: false,
+      failedLoginCount: 0,
+      lockedUntil: null,
+      departmentId: ict.id,
+    },
+    create: {
+      role: Role.DEPT_HEAD,
+      email: headEmail,
+      employeeId: "E2E-HEAD-001",
+      fullName: "E2E Test Dept Head",
+      passwordHash: headHash,
+      status: UserStatus.ACTIVE,
+      mustChangePassword: false,
+      departmentId: ict.id,
+    },
+  });
+
+  const e2eStudent = await prisma.user.findUnique({ where: { studentId } });
+  if (e2eStudent) {
+    await prisma.enrollment.upsert({
+      where: { studentId_sectionId: { studentId: e2eStudent.id, sectionId: section.id } },
+      update: {},
+      create: { studentId: e2eStudent.id, sectionId: section.id },
+    });
+  }
 
   await prisma.user.upsert({
     where: { studentId },

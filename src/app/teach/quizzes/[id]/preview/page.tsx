@@ -1,4 +1,5 @@
 import { Lock } from "lucide-react";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { MathText } from "@/components/math/math-text";
@@ -104,7 +105,15 @@ export default async function QuizPreviewPage({ params }: { params: Promise<{ id
             </div>
           ) : null}
 
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {session.user.role === "INSTRUCTOR" ? (
+              <Link
+                href={`/teach/quizzes/${quiz.id}/edit`}
+                className="inline-flex h-10 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+              >
+                Edit quiz
+              </Link>
+            ) : null}
             <QuizWorkflowActions
               quizId={quiz.id}
               status={quiz.status}
