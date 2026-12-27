@@ -51,7 +51,7 @@ test.describe("Phase 5 quiz workflow: create, preview, reject, edit, resubmit, a
     await expect(page).toHaveURL(/\/head$/);
 
     await page.goto("/head/approvals");
-    const quizCard = page.locator("div").filter({ hasText: title }).first();
+    const quizCard = page.locator("article").filter({ hasText: title });
     await quizCard.locator("input").first().fill("Please revise quiz title clearly.");
     await quizCard.getByRole("button", { name: "Reject" }).click();
     await expect(page.getByText("Quiz rejected and returned with your comment.")).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("Phase 5 quiz workflow: create, preview, reject, edit, resubmit, a
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/head$/);
     await page.goto("/head/approvals");
-    const revisedCard = page.locator("div").filter({ hasText: updatedTitle }).first();
+    const revisedCard = page.locator("article").filter({ hasText: updatedTitle });
     await revisedCard.getByRole("button", { name: "Approve" }).click();
     await expect(page.getByText("Quiz approved and ready to publish.")).toBeVisible();
 

@@ -84,7 +84,7 @@ export function HeadApprovalsPanel({ quizzes }: { quizzes: ApprovalQuiz[] }) {
       ) : (
         <div className="space-y-4">
           {quizzes.map((q) => (
-            <div
+            <article
               key={q.id}
               className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4"
             >
@@ -117,7 +117,7 @@ export function HeadApprovalsPanel({ quizzes }: { quizzes: ApprovalQuiz[] }) {
                   <span>Reject</span>
                 </Button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

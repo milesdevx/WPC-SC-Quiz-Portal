@@ -38,6 +38,11 @@ export interface StudentQuestionPayload {
   marks: number;
   mediaId: string | null;
   options: StudentOptionPayload[];
+  /**
+   * Shuffled pool of distinct match targets for MATCHING questions.
+   * Never paired to optionKey so correct answers are never leaked.
+   */
+  matchChoices?: string[];
 }
 
 /**
@@ -65,8 +70,12 @@ export function isWithinSubmissionDeadline(
 }
 
 /**
- * Strips ALL correct-answer fields, weights, answer keys, match targets, and explanations
+ * Strips ALL correct-answer fields, weights, answer keys, match-target pairings, and explanations
  * before sending a question snapshot to a student during an attempt.
+ *
+ * - For MATCHING: exposes `matchChoices` as a separately shuffled list of target strings
+ *   (no pairing back to optionKey).
+ * - For ORDERING: guarantees items do NOT arrive in the original/correct order when >= 2 options exist.
  */
 export function sanitizeSnapshotForStudent(
   snapshot: RawQuestionSnapshot,
@@ -74,12 +83,25 @@ export function sanitizeSnapshotForStudent(
   optionOrder?: string[] | null,
 ): StudentQuestionPayload {
   const optMap = new Map(snapshot.options.map((o) => [o.optionKey, o]));
-  const orderedOptions =
+  let orderedOptions =
     optionOrder && optionOrder.length > 0
       ? optionOrder.map((key) => optMap.get(key)).filter((o): o is RawOptionSnapshot => Boolean(o))
-      : snapshot.options;
+      : [...snapshot.options];
 
-  return {
+  // Guarantee ORDERING questions never arrive in their original (correct) order.
+  if (snapshot.type === "ORDERING" && orderedOptions.length >= 2) {
+    const originalKeys = snapshot.options.map((o) => o.optionKey).join("|");
+    let currentKeys = orderedOptions.map((o) => o.optionKey).join("|");
+    if (currentKeys === originalKeys) {
+      orderedOptions = [...orderedOptions.slice(1), orderedOptions[0] as RawOptionSnapshot];
+      currentKeys = orderedOptions.map((o) => o.optionKey).join("|");
+      if (currentKeys === originalKeys) {
+        orderedOptions = orderedOptions.reverse();
+      }
+    }
+  }
+
+  const base: StudentQuestionPayload = {
     questionId: snapshot.questionId,
     displayOrder,
     type: snapshot.type,
@@ -91,6 +113,23 @@ export function sanitizeSnapshotForStudent(
       text: o.text,
     })),
   };
+
+  if (snapshot.type === "MATCHING") {
+    const uniqueTargets = Array.from(
+      new Set(
+        snapshot.options
+          .map((o) => o.matchTarget?.trim())
+          .filter((t): t is string => Boolean(t && t.length > 0)),
+      ),
+    );
+    let shuffledTargets = shuffleArray(uniqueTargets);
+    if (uniqueTargets.length >= 2 && shuffledTargets.every((t, i) => t === uniqueTargets[i])) {
+      shuffledTargets = [...shuffledTargets.slice(1), shuffledTargets[0] as string];
+    }
+    base.matchChoices = shuffledTargets;
+  }
+
+  return base;
 }
 
 /**

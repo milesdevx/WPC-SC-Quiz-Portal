@@ -144,6 +144,7 @@ export function ExamRunner({
     async function flushQueue() {
       const pending = await getPendingAnswersForAttempt(attemptId);
       if (pending.length === 0) return;
+      setSyncStatus("saving");
       for (const entry of pending) {
         await persistAnswer(entry.questionId, {
           answerJson: entry.answerJson,
@@ -580,6 +581,139 @@ export function ExamRunner({
                           </label>
                         );
                       })
+                    ) : currentQuestion.type === "MATCHING" ? (
+                      <div className="space-y-3">
+                        {currentQuestion.options.map((opt) => {
+                          const pairs =
+                            currentAnswer?.answerJson &&
+                            typeof currentAnswer.answerJson === "object" &&
+                            !Array.isArray(currentAnswer.answerJson)
+                              ? (currentAnswer.answerJson as Record<string, string>)
+                              : {};
+                          return (
+                            <div
+                              key={opt.optionKey}
+                              className="flex flex-col gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                              <div className="flex items-start gap-2 text-sm">
+                                <span className="font-mono text-xs font-semibold">
+                                  {opt.optionKey}.
+                                </span>
+                                <MathText text={opt.text} />
+                              </div>
+                              <select
+                                aria-label={`Match for ${opt.optionKey}`}
+                                value={pairs[opt.optionKey] ?? ""}
+                                onChange={(e) => {
+                                  updateAnswer(currentQuestion.questionId, {
+                                    ...pairs,
+                                    [opt.optionKey]: e.target.value,
+                                  });
+                                }}
+                                className="h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm sm:min-w-[180px]"
+                              >
+                                <option value="">Choose match...</option>
+                                {(currentQuestion.matchChoices ?? []).map((choice) => (
+                                  <option key={choice} value={choice}>
+                                    {choice}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : currentQuestion.type === "ORDERING" ? (
+                      (() => {
+                        const defaultOrder = currentQuestion.options.map((o) => o.optionKey);
+                        const order =
+                          Array.isArray(currentAnswer?.answerJson) &&
+                          currentAnswer.answerJson.length === defaultOrder.length
+                            ? (currentAnswer.answerJson as string[])
+                            : defaultOrder;
+                        const optMap = new Map(
+                          currentQuestion.options.map((o) => [o.optionKey, o]),
+                        );
+                        const move = (idx: number, dir: -1 | 1) => {
+                          const target = idx + dir;
+                          if (target < 0 || target >= order.length) return;
+                          const next = [...order];
+                          const tmp = next[idx] as string;
+                          next[idx] = next[target] as string;
+                          next[target] = tmp;
+                          updateAnswer(currentQuestion.questionId, next);
+                        };
+                        return (
+                          <div className="space-y-2">
+                            {order.map((key, idx) => {
+                              const opt = optMap.get(key);
+                              return (
+                                <div
+                                  key={key}
+                                  className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-mono text-xs text-[var(--text-muted)]">
+                                      {idx + 1}.
+                                    </span>
+                                    <MathText text={opt?.text ?? key} />
+                                  </div>
+                                  <div className="flex gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={idx === 0}
+                                      onClick={() => move(idx, -1)}
+                                      className="rounded border border-[var(--border-strong)] px-2 py-1 text-xs disabled:opacity-40"
+                                      aria-label={`Move item ${idx + 1} up`}
+                                    >
+                                      Up
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={idx === order.length - 1}
+                                      onClick={() => move(idx, 1)}
+                                      className="rounded border border-[var(--border-strong)] px-2 py-1 text-xs disabled:opacity-40"
+                                      aria-label={`Move item ${idx + 1} down`}
+                                    >
+                                      Down
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()
+                    ) : currentQuestion.type === "NUMERIC" ? (
+                      <input
+                        type="number"
+                        step="any"
+                        value={
+                          typeof currentAnswer?.answerJson === "string" ||
+                          typeof currentAnswer?.answerJson === "number"
+                            ? String(currentAnswer.answerJson)
+                            : ""
+                        }
+                        onChange={(e) =>
+                          updateAnswer(currentQuestion.questionId, e.target.value, true)
+                        }
+                        placeholder="Enter a number"
+                        className="h-10 w-full max-w-xs rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+                      />
+                    ) : currentQuestion.type === "FILL_IN_BLANK" ? (
+                      <input
+                        type="text"
+                        value={
+                          typeof currentAnswer?.answerJson === "string"
+                            ? currentAnswer.answerJson
+                            : ""
+                        }
+                        onChange={(e) =>
+                          updateAnswer(currentQuestion.questionId, e.target.value, true)
+                        }
+                        placeholder="Type the missing word or phrase"
+                        className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+                      />
                     ) : (
                       <textarea
                         rows={currentQuestion.type === "ESSAY" ? 6 : 2}
