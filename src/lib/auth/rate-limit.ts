@@ -1,10 +1,11 @@
 /**
  * Lab-safe in-memory sliding-window rate limiter.
  *
- * Computer labs share a single NAT IP for 30–60 students starting an exam at once.
+ * Computer labs share a single NAT IP for hundreds of students starting an exam at once.
  * Therefore:
- *  - Per-account attempts (identifier key) are strictly bounded (5 failures / 15 min in DB + limiter).
- *  - Per-IP ceiling is intentionally high (120 attempts / min) to stop floods without blocking a lab.
+ *  - Per-account attempts are strictly bounded (5 failures / 15 min in DB + limiter).
+ *  - Per-IP ceiling is set to 600 attempts / min so 500+ students behind one NAT IP
+ *    can sign in simultaneously without being blocked.
  */
 
 interface Bucket {
@@ -59,7 +60,7 @@ export function resetRateLimitKey(key: string): void {
   buckets.delete(key);
 }
 
-export const LAB_IP_LOGIN_LIMIT = 120;
+export const LAB_IP_LOGIN_LIMIT = 600;
 export const LAB_IP_WINDOW_MS = 60_000;
 export const ACCOUNT_RESET_LIMIT = 10;
 export const ACCOUNT_RESET_WINDOW_MS = 15 * 60_000;

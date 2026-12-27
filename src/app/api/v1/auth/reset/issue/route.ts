@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canManageAccountRole } from "@/lib/auth/permissions";
 import { hashToken } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 
@@ -60,10 +61,7 @@ export async function POST(request: Request) {
   }
 
   // Only SUPERADMIN may issue a reset code for a SUPERADMIN or ADMIN.
-  if (
-    auth.session.user.role !== "SUPERADMIN" &&
-    (target.role === "SUPERADMIN" || target.role === "ADMIN")
-  ) {
+  if (!canManageAccountRole(auth.session.user.role, target.role)) {
     return apiError(403, "FORBIDDEN", "Only a SUPERADMIN can issue reset codes for admins.");
   }
 

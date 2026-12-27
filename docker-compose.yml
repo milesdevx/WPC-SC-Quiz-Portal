@@ -34,6 +34,7 @@ services:
       SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
       UPLOAD_DIR: /app/storage/uploads
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      TRUST_PROXY: "true"
       DEFAULT_TIMEZONE: Africa/Addis_Ababa
     volumes:
       - uploads_data:/app/storage/uploads

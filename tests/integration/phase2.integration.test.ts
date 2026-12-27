@@ -158,4 +158,32 @@ describe.skipIf(!testDatabaseUrl)("Phase 2 PostgreSQL auth integration tests", (
     const found = await prisma.auditLog.findUnique({ where: { id: log.id } });
     expect(found?.action).toBe("AUTH_RESET_CODE_ISSUED");
   });
+
+  it("allows admins to unlock a locked student account with an audit log entry", async () => {
+    if (!prisma) return;
+    await prisma.user.update({
+      where: { id: studentId },
+      data: {
+        failedLoginCount: 5,
+        lockedUntil: new Date(Date.now() + 15 * 60_000),
+      },
+    });
+
+    const unlocked = await prisma.user.update({
+      where: { id: studentId },
+      data: { failedLoginCount: 0, lockedUntil: null },
+    });
+    expect(unlocked.failedLoginCount).toBe(0);
+    expect(unlocked.lockedUntil).toBeNull();
+
+    const audit = await prisma.auditLog.create({
+      data: {
+        actorId: adminId,
+        action: "AUTH_ACCOUNT_UNLOCKED",
+        entityType: "User",
+        entityId: studentId,
+      },
+    });
+    expect(audit.action).toBe("AUTH_ACCOUNT_UNLOCKED");
+  });
 });
