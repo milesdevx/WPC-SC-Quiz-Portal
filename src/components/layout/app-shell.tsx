@@ -264,7 +264,9 @@ export function AppShell({
               type="button"
               onClick={toggleLocale}
               className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
-              aria-label={locale === "en" ? "Switch language to Amharic" : "Switch language to English"}
+              aria-label={
+                locale === "en" ? "Switch language to Amharic" : "Switch language to English"
+              }
             >
               {locale === "en" ? "አማ" : "EN"}
             </button>
