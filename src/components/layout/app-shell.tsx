@@ -55,12 +55,34 @@ function getRoleNav(role: Role): NavLinkItem[] {
       return [
         { label: "Settings", href: "/super/settings", icon: "settings" },
         { label: "Audit log", href: "/super/audit", icon: "audit" },
+        { label: "Users", href: "/admin/users", icon: "profile" },
+        { label: "CSV import", href: "/admin/users/import", icon: "courses" },
+        { label: "Departments", href: "/admin/departments", icon: "dashboard" },
+        { label: "Programs", href: "/admin/programs", icon: "courses" },
+        { label: "Courses", href: "/admin/courses", icon: "courses" },
+        { label: "Sections", href: "/admin/sections", icon: "courses" },
+        { label: "Terms", href: "/admin/terms", icon: "dashboard" },
         ...common,
       ];
     case "ADMIN":
-      return [{ label: "Admin dashboard", href: "/admin", icon: "dashboard" }, ...common];
+      return [
+        { label: "Admin dashboard", href: "/admin", icon: "dashboard" },
+        { label: "Users", href: "/admin/users", icon: "profile" },
+        { label: "CSV import", href: "/admin/users/import", icon: "courses" },
+        { label: "Departments", href: "/admin/departments", icon: "dashboard" },
+        { label: "Programs", href: "/admin/programs", icon: "courses" },
+        { label: "Courses", href: "/admin/courses", icon: "courses" },
+        { label: "Sections", href: "/admin/sections", icon: "courses" },
+        { label: "Terms", href: "/admin/terms", icon: "dashboard" },
+        ...common,
+      ];
     case "DEPT_HEAD":
-      return [{ label: "Department dashboard", href: "/head", icon: "dashboard" }, ...common];
+      return [
+        { label: "Department dashboard", href: "/head", icon: "dashboard" },
+        { label: "Courses", href: "/admin/courses", icon: "courses" },
+        { label: "Sections", href: "/admin/sections", icon: "courses" },
+        ...common,
+      ];
     case "INSTRUCTOR":
       return [{ label: "Instructor dashboard", href: "/teach", icon: "dashboard" }, ...common];
     case "STUDENT":
