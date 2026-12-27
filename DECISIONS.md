@@ -31,3 +31,15 @@ This file records pragmatic, safe decisions made during development of the WPC-S
 
 8. **Local build verification note:**
    - `pnpm exec next build --webpack` is verified clean on this Windows Node 24.19.0 environment (Turbopack's PostCSS child-process loopback socket `127.0.0.1` is blocked locally). Docker builds use Node 24 with the standard Turbopack `pnpm build`.
+
+## 2026-12-27 — Phase 6 Load Test Verification (500 Students)
+
+- **Scenario:** `per-vu-iterations`, 500 distinct student accounts (`LOAD_STU_0001`..`LOAD_STU_0500`), 1 iteration each, spread over 2 minutes with thinking time against `wpcsc_quiz_test` (with access code, answer-leakage checks, 3 saves per student, and submit).
+- **Results:**
+  - `checks_succeeded`: `100.00%` (`4,500 / 4,500`)
+  - `http_req_failed`: `0.00%` (`0 / 3,500`)
+  - `save_answer_duration_ms` p(95): **`117.31 ms`** (avg `61.84 ms`, max `250.79 ms`, target `<500 ms`) — improved from `6.38 s`
+  - `login_duration_ms` p(95): **`314.37 ms`** (OWASP Argon2id `m=19 MiB, t=2, p=1` with concurrency semaphore)
+  - `start_attempt_duration_ms` p(95): **`181.97 ms`**
+  - `submit_duration_ms` p(95): **`204.28 ms`**
+  - Database verification: `500` submitted attempts, `500` unique students, `0` duplicates, `1,500` saved answers.
