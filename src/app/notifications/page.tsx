@@ -1,8 +1,7 @@
-import { Bell } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { NotificationsList } from "@/components/notifications/notifications-list";
 import { requirePageAuth } from "@/lib/auth/guards";
 import { roleHomePath, roleLabel } from "@/lib/auth/session";
-import { COLLEGE_INFO } from "@/lib/constants";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +16,6 @@ export default async function NotificationsPage() {
       id: true,
       title: true,
       body: true,
-      type: true,
       readAt: true,
       createdAt: true,
     },
@@ -40,38 +38,15 @@ export default async function NotificationsPage() {
     >
       <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
         <h1 className="text-xl font-semibold text-[var(--text-primary)]">Notifications</h1>
-
-        {notifications.length === 0 ? (
-          <div className="mt-6 flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-muted)] px-4 py-12 text-center">
-            <Bell className="h-6 w-6 text-[var(--text-muted)]" aria-hidden="true" />
-            <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
-              No notifications yet
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Quiz approvals, schedule updates, and released results will appear here.
-            </p>
-          </div>
-        ) : (
-          <ul className="mt-4 divide-y divide-[var(--border-subtle)]">
-            {notifications.map((n) => (
-              <li key={n.id} className="py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">{n.title}</p>
-                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{n.body}</p>
-                  </div>
-                  <time className="shrink-0 text-xs text-[var(--text-muted)]">
-                    {new Intl.DateTimeFormat("en-ET", {
-                      timeZone: COLLEGE_INFO.timezone,
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    }).format(n.createdAt)}
-                  </time>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <NotificationsList
+          items={notifications.map((n) => ({
+            id: n.id,
+            title: n.title,
+            body: n.body,
+            readAt: n.readAt ? n.readAt.toISOString() : null,
+            createdAt: n.createdAt.toISOString(),
+          }))}
+        />
       </div>
     </AppShell>
   );

@@ -24,8 +24,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Role } from "@/generated/prisma/client";
+import { formatEthiopianDate } from "@/lib/calendar-ethiopian";
 import { COLLEGE_INFO } from "@/lib/constants";
 import { clearAllOfflineExamData } from "@/lib/exam-offline-queue";
+import { type Locale, translate } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 import { type BreadcrumbItem, Breadcrumbs } from "./breadcrumbs";
 
@@ -141,6 +143,7 @@ export function AppShell({
   const [rightOpen, setRightOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [locale, setLocale] = useState<Locale>("en");
   const [signingOut, setSigningOut] = useState(false);
 
   const navItems = getRoleNav(user.role);
@@ -151,7 +154,20 @@ export function AppShell({
     const dark = saved === "dark";
     setIsDark(dark);
     document.documentElement.classList.toggle("dark", dark);
+
+    const savedLocale = window.localStorage.getItem("wpcsc-locale");
+    if (savedLocale === "am" || savedLocale === "en") {
+      setLocale(savedLocale);
+      document.documentElement.lang = savedLocale;
+    }
   }, []);
+
+  function toggleLocale() {
+    const next: Locale = locale === "en" ? "am" : "en";
+    setLocale(next);
+    document.documentElement.lang = next;
+    window.localStorage.setItem("wpcsc-locale", next);
+  }
 
   function toggleTheme() {
     const next = !isDark;
@@ -172,16 +188,25 @@ export function AppShell({
     }
   }
 
+  const nowDate = new Date();
   const todayFormatted = new Intl.DateTimeFormat("en-ET", {
     timeZone: COLLEGE_INFO.timezone,
     weekday: "short",
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date());
+  }).format(nowDate);
+  const ethiopianFormatted = formatEthiopianDate(nowDate, locale);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
+      {/* WCAG 2.1 AA Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        {translate(locale, "a11y.skipToMain")}
+      </a>
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
@@ -224,6 +249,26 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLocale}
+              className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+              aria-label={
+                locale === "en" ? "Switch language to Amharic" : "Switch language to English"
+              }
+            >
+              {locale === "en" ? "አማ" : "EN"}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleLocale}
+              className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] px-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+              aria-label={locale === "en" ? "Switch language to Amharic" : "Switch language to English"}
+            >
+              {locale === "en" ? "አማ" : "EN"}
+            </button>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -346,7 +391,9 @@ export function AppShell({
         ) : null}
 
         {/* Primary Content */}
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main-content" className="min-w-0 flex-1">
+          {children}
+        </main>
 
         {/* Right Collapsible Drawer (Blocks) */}
         {rightOpen ? (
@@ -354,9 +401,12 @@ export function AppShell({
             <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                 <CalendarDays className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-                <span>Calendar</span>
+                <span>{translate(locale, "calendar.title")}</span>
               </div>
               <p className="mt-2 text-sm text-[var(--text-primary)]">{todayFormatted}</p>
+              <p className="mt-1 text-xs font-medium text-[var(--brand-primary)]">
+                {translate(locale, "calendar.ethiopian")}: {ethiopianFormatted}
+              </p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Timezone: {COLLEGE_INFO.timezone}
               </p>
