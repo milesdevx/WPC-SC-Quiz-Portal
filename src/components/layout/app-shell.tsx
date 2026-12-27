@@ -25,6 +25,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Role } from "@/generated/prisma/client";
 import { COLLEGE_INFO } from "@/lib/constants";
+import { clearAllOfflineExamData } from "@/lib/exam-offline-queue";
 import { cn } from "@/lib/utils";
 import { type BreadcrumbItem, Breadcrumbs } from "./breadcrumbs";
 
@@ -93,7 +94,11 @@ function getRoleNav(role: Role): NavLinkItem[] {
         ...common,
       ];
     case "STUDENT":
-      return [{ label: "My dashboard", href: "/student", icon: "dashboard" }, ...common];
+      return [
+        { label: "My dashboard", href: "/student", icon: "dashboard" },
+        { label: "My quizzes", href: "/student/quizzes", icon: "courses" },
+        ...common,
+      ];
   }
 }
 
@@ -156,6 +161,7 @@ export function AppShell({
   async function handleSignOut() {
     setSigningOut(true);
     try {
+      await clearAllOfflineExamData();
       await fetch("/api/v1/auth/logout", { method: "POST" });
       router.push("/login");
       router.refresh();

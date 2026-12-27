@@ -114,6 +114,12 @@ export default async function QuizPreviewPage({ params }: { params: Promise<{ id
                 Edit quiz
               </Link>
             ) : null}
+            <Link
+              href={`/teach/quizzes/${quiz.id}/monitor`}
+              className="inline-flex h-10 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+            >
+              Live monitor
+            </Link>
             <QuizWorkflowActions
               quizId={quiz.id}
               status={quiz.status}
