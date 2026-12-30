@@ -34,13 +34,12 @@ async function withArgon2Slot<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+export const MIN_PASSWORD_LENGTH = 4;
+
 export const passwordSchema = z
   .string()
-  .min(10, "Password must be at least 10 characters")
-  .max(128, "Password must be at most 128 characters")
-  .regex(/[A-Z]/, "Password must include at least one uppercase letter")
-  .regex(/[a-z]/, "Password must include at least one lowercase letter")
-  .regex(/[0-9]/, "Password must include at least one number");
+  .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
+  .max(128, "Password must be at most 128 characters");
 
 export async function hashPassword(plain: string): Promise<string> {
   return withArgon2Slot(() => argon2.hash(plain, ARGON2_OPTIONS));

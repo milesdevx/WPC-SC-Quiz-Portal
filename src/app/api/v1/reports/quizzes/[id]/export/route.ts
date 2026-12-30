@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiError } from "@/lib/api-error";
 import { requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { getDeptHeadDepartmentIds } from "@/lib/auth/permissions";
 import { csvSafeCell } from "@/lib/csv-import";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
@@ -35,7 +36,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     if (!(await instructorOwnsCourse(auth.session.user.id, quiz.courseId))) {
       return apiError(403, "FORBIDDEN", "Not allowed.");
     }
-  } else if (quiz.course.departmentId !== auth.session.user.departmentId) {
+  } else if (!getDeptHeadDepartmentIds(auth.session.user).includes(quiz.course.departmentId)) {
     return apiError(403, "FORBIDDEN", "Not allowed.");
   }
 

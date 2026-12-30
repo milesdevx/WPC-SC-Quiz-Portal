@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartment } from "@/lib/auth/permissions";
+import { canAccessDepartmentScoped, getDeptHeadDepartmentIds } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createSectionSchema = z.object({
@@ -21,11 +21,20 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const courseId = searchParams.get("courseId") ?? "";
 
+  const deptIds =
+    auth.session.user.role === "DEPT_HEAD" ? getDeptHeadDepartmentIds(auth.session.user) : [];
+
   const where = {
     archivedAt: null,
     ...(courseId ? { courseId } : {}),
-    ...(auth.session.user.role === "DEPT_HEAD" && auth.session.user.departmentId
-      ? { course: { departmentId: auth.session.user.departmentId } }
+    ...(auth.session.user.role === "DEPT_HEAD"
+      ? {
+          course: {
+            departmentId: {
+              in: deptIds.length > 0 ? deptIds : ["00000000-0000-0000-0000-000000000000"],
+            },
+          },
+        }
       : {}),
   };
 
@@ -66,18 +75,16 @@ export async function POST(request: Request) {
 
   const course = await db.course.findUnique({
     where: { id: parsed.data.courseId },
-    select: { id: true, departmentId: true },
+    select: { id: true, departmentId: true, divisionId: true },
   });
   if (!course) return apiError(404, "NOT_FOUND", "Course not found.");
 
-  if (
-    !canAccessDepartment(
-      auth.session.user.role,
-      auth.session.user.departmentId,
-      course.departmentId,
-    )
-  ) {
-    return apiError(403, "FORBIDDEN", "You can only create sections in your own department.");
+  if (!canAccessDepartmentScoped(auth.session.user, course.departmentId, course.divisionId)) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You can only create sections in your authorized division and department.",
+    );
   }
 
   const existing = await db.section.findUnique({
@@ -89,7 +96,7 @@ export async function POST(request: Request) {
       },
     },
   });
-  if (existing) {
+  if (existing && !existing.archivedAt) {
     return apiError(
       409,
       "CONFLICT",
@@ -97,25 +104,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const item = await db.section.create({
-    data: {
-      courseId: parsed.data.courseId,
-      termId: parsed.data.termId,
-      code: parsed.data.code,
-      name: parsed.data.name,
-      capacity: parsed.data.capacity ?? null,
-    },
-    select: { id: true, code: true, name: true, capacity: true },
-  });
+  const item = existing
+    ? await db.section.update({
+        where: { id: existing.id },
+        data: {
+          archivedAt: null,
+          name: parsed.data.name,
+          capacity: parsed.data.capacity ?? existing.capacity,
+        },
+        select: { id: true, code: true, name: true, capacity: true },
+      })
+    : await db.section.create({
+        data: {
+          courseId: parsed.data.courseId,
+          termId: parsed.data.termId,
+          code: parsed.data.code,
+          name: parsed.data.name,
+          capacity: parsed.data.capacity ?? null,
+        },
+        select: { id: true, code: true, name: true, capacity: true },
+      });
 
   await writeAuditLog({
     actorId: auth.session.user.id,
-    action: "SECTION_CREATED",
+    action: existing ? "SECTION_RESTORED" : "SECTION_CREATED",
     entityType: "Section",
     entityId: item.id,
     metaJson: { courseId: parsed.data.courseId, code: item.code },
     request,
   });
 
-  return NextResponse.json({ item }, { status: 201 });
+  return NextResponse.json({ item }, { status: existing ? 200 : 201 });
 }

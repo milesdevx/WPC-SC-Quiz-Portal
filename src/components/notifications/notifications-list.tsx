@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, ExternalLink } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,8 +9,10 @@ import { COLLEGE_INFO } from "@/lib/constants";
 
 export interface NotificationRow {
   id: string;
+  type?: string;
   title: string;
   body: string;
+  linkUrl?: string | null;
   readAt: string | null;
   createdAt: string;
 }
@@ -20,11 +23,18 @@ export function NotificationsList({ items }: { items: NotificationRow[] }) {
 
   const hasUnread = items.some((n) => n.readAt === null);
 
+  function notifyBadgeRefresh() {
+    window.dispatchEvent(new Event("wpcsc:notifications-updated"));
+  }
+
   async function markOne(id: string) {
     setBusy(true);
     try {
-      await fetch(`/api/v1/notifications/${id}/read`, { method: "PATCH" });
-      router.refresh();
+      const res = await fetch(`/api/v1/notifications/${id}/read`, { method: "PATCH" });
+      if (res.ok) {
+        notifyBadgeRefresh();
+        router.refresh();
+      }
     } finally {
       setBusy(false);
     }
@@ -33,8 +43,11 @@ export function NotificationsList({ items }: { items: NotificationRow[] }) {
   async function markAll() {
     setBusy(true);
     try {
-      await fetch("/api/v1/notifications/read-all", { method: "POST" });
-      router.refresh();
+      const res = await fetch("/api/v1/notifications/read-all", { method: "POST" });
+      if (res.ok) {
+        notifyBadgeRefresh();
+        router.refresh();
+      }
     } finally {
       setBusy(false);
     }
@@ -65,9 +78,14 @@ export function NotificationsList({ items }: { items: NotificationRow[] }) {
 
       <ul className="divide-y divide-[var(--border-subtle)]">
         {items.map((n) => (
-          <li key={n.id} className="py-3">
+          <li
+            key={n.id}
+            className={`rounded-[6px] px-2 py-3 transition-colors ${
+              n.readAt ? "" : "bg-[var(--brand-primary-soft)]/40"
+            }`}
+          >
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p
                   className={
                     n.readAt
@@ -78,6 +96,18 @@ export function NotificationsList({ items }: { items: NotificationRow[] }) {
                   {n.title}
                 </p>
                 <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{n.body}</p>
+                {n.linkUrl ? (
+                  <Link
+                    href={n.linkUrl}
+                    onClick={() => {
+                      if (!n.readAt) void markOne(n.id);
+                    }}
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--brand-primary)] hover:underline"
+                  >
+                    <span>Open</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                ) : null}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <time className="text-xs text-[var(--text-muted)]">

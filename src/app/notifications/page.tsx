@@ -14,8 +14,10 @@ export default async function NotificationsPage() {
     take: 50,
     select: {
       id: true,
+      type: true,
       title: true,
       body: true,
+      linkUrl: true,
       readAt: true,
       createdAt: true,
     },
@@ -41,8 +43,10 @@ export default async function NotificationsPage() {
         <NotificationsList
           items={notifications.map((n) => ({
             id: n.id,
+            type: n.type,
             title: n.title,
             body: n.body,
+            linkUrl: n.linkUrl,
             readAt: n.readAt ? n.readAt.toISOString() : null,
             createdAt: n.createdAt.toISOString(),
           }))}

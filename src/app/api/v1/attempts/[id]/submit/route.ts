@@ -22,14 +22,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
-    select: { id: true, studentId: true },
+    select: { id: true, studentId: true, deadlineAt: true },
   });
   if (!attempt) return apiError(404, "NOT_FOUND", "Attempt not found.");
   if (attempt.studentId !== auth.session.user.id) {
     return apiError(403, "FORBIDDEN", "You cannot submit another student's attempt.");
   }
 
-  const result = await submitAttemptIdempotent(db, attemptId, AttemptStatus.SUBMITTED);
+  const isExpired = Date.now() >= attempt.deadlineAt.getTime();
+  const targetStatus = isExpired ? AttemptStatus.AUTO_SUBMITTED : AttemptStatus.SUBMITTED;
+  const result = await submitAttemptIdempotent(db, attemptId, targetStatus, {
+    reason: isExpired ? "time_expired" : "manual_submit",
+  });
 
   return NextResponse.json({
     ok: true,

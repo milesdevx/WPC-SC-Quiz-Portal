@@ -1,6 +1,8 @@
+import { Mail, MapPin } from "lucide-react";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
+import { StudentInfoModal } from "@/components/auth/student-info-modal";
 import { getCurrentSession, roleHomePath } from "@/lib/auth/session";
 import { isSelfRegistrationEnabled } from "@/lib/auth/settings";
 import { COLLEGE_INFO } from "@/lib/constants";
@@ -18,63 +20,68 @@ export default async function LoginPage() {
   const selfRegistrationEnabled = await isSelfRegistrationEnabled();
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      {/* Left branding panel */}
-      <section className="hidden flex-col justify-between bg-[var(--brand-primary)] p-10 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="rounded-[8px] bg-white px-3 py-2">
+    <main className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[var(--brand-primary)] px-4 py-8 sm:px-6">
+      {/* Full-viewport uploaded campus background image */}
+      <Image
+        src="/images/campus-gate.jpg"
+        alt={`${COLLEGE_INFO.fullName} main gate`}
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+
+      {/* Subtle dark-blue academic overlay for readability */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-[#071f3d]/68 via-[#0b315e]/55 to-[#06182e]/78"
+      />
+
+      {/* Centered Login Card */}
+      <section className="relative z-10 w-full max-w-md rounded-[16px] border border-white/30 bg-[var(--bg-surface)]/95 p-7 shadow-2xl backdrop-blur-md sm:p-8">
+        <div className="flex flex-col items-center text-center">
+          <div className="rounded-[10px] bg-white px-4 py-2 shadow-xs ring-1 ring-black/5">
             <Image
               src={COLLEGE_INFO.logoPath}
               alt={`${COLLEGE_INFO.fullName} logo`}
-              width={200}
-              height={46}
+              width={210}
+              height={48}
               priority
-              className="h-10 w-auto object-contain"
-            />
-          </div>
-        </div>
-
-        <div className="max-w-md space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight">{COLLEGE_INFO.appName}</h1>
-          <p className="text-base text-white/85">
-            Official assessment portal for {COLLEGE_INFO.fullName} ({COLLEGE_INFO.fullNameAm}).
-          </p>
-          <p className="text-sm text-white/75">
-            Sign in with your student ID or college email to access assigned quizzes, schedules, and
-            released results.
-          </p>
-        </div>
-
-        <div className="space-y-1 text-xs text-white/75">
-          <p>{COLLEGE_INFO.location}</p>
-          <p>
-            {COLLEGE_INFO.phone} &middot; {COLLEGE_INFO.email}
-          </p>
-        </div>
-      </section>
-
-      {/* Right form panel */}
-      <section className="flex flex-col items-center justify-center bg-[var(--bg-page)] px-4 py-10 sm:px-8">
-        <div className="w-full max-w-md rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8">
-          <div className="mb-6 flex flex-col items-start gap-3 lg:hidden">
-            <Image
-              src={COLLEGE_INFO.logoPath}
-              alt={`${COLLEGE_INFO.fullName} logo`}
-              width={180}
-              height={42}
-              priority
-              className="h-10 w-auto object-contain"
+              className="h-11 w-auto object-contain"
             />
           </div>
 
-          <h2 className="text-2xl font-semibold text-[var(--text-primary)]">Sign in</h2>
+          <p className="mt-3 text-xs font-semibold text-[var(--text-secondary)]">
+            {COLLEGE_INFO.fullName}
+          </p>
+          <p className="text-[11px] text-[var(--text-muted)]">({COLLEGE_INFO.fullNameAm})</p>
+
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Welcome Back
+          </h1>
           <p className="mt-1 mb-6 text-sm text-[var(--text-secondary)]">
-            Use your WPC-SC student ID or email address.
+            Sign in with your username, student ID, or email.
           </p>
+        </div>
 
-          <LoginForm selfRegistrationEnabled={selfRegistrationEnabled} />
+        <LoginForm selfRegistrationEnabled={selfRegistrationEnabled} />
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] pt-4 text-[11px] text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>Wolkite, Central Ethiopia</span>
+          </span>
+          <a
+            href="mailto:info@wptc.edu.et"
+            className="inline-flex items-center gap-1 hover:text-[var(--brand-primary)] hover:underline"
+          >
+            <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>info@wptc.edu.et</span>
+          </a>
         </div>
       </section>
+
+      <StudentInfoModal />
     </main>
   );
 }

@@ -400,6 +400,9 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   PasswordResetToken: 'PasswordResetToken',
+  AcademicDivision: 'AcademicDivision',
+  Campus: 'Campus',
+  UserDivisionAssignment: 'UserDivisionAssignment',
   Department: 'Department',
   Program: 'Program',
   Level: 'Level',
@@ -445,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordResetToken" | "department" | "program" | "level" | "term" | "course" | "section" | "enrollment" | "teachingAssignment" | "topic" | "tag" | "media" | "question" | "questionVersion" | "questionOption" | "questionTag" | "quiz" | "quizQuestion" | "quizAssignment" | "quizAccommodation" | "quizApproval" | "attempt" | "attemptQuestion" | "attemptAnswer" | "attemptEvent" | "grade" | "result" | "appeal" | "setting" | "notification" | "auditLog"
+    modelProps: "user" | "session" | "passwordResetToken" | "academicDivision" | "campus" | "userDivisionAssignment" | "department" | "program" | "level" | "term" | "course" | "section" | "enrollment" | "teachingAssignment" | "topic" | "tag" | "media" | "question" | "questionVersion" | "questionOption" | "questionTag" | "quiz" | "quizQuestion" | "quizAssignment" | "quizAccommodation" | "quizApproval" | "attempt" | "attemptQuestion" | "attemptAnswer" | "attemptEvent" | "grade" | "result" | "appeal" | "setting" | "notification" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -668,6 +671,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PasswordResetTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PasswordResetTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    AcademicDivision: {
+      payload: Prisma.$AcademicDivisionPayload<ExtArgs>
+      fields: Prisma.AcademicDivisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AcademicDivisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AcademicDivisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        findFirst: {
+          args: Prisma.AcademicDivisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AcademicDivisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        findMany: {
+          args: Prisma.AcademicDivisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>[]
+        }
+        create: {
+          args: Prisma.AcademicDivisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        createMany: {
+          args: Prisma.AcademicDivisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AcademicDivisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>[]
+        }
+        delete: {
+          args: Prisma.AcademicDivisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        update: {
+          args: Prisma.AcademicDivisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AcademicDivisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AcademicDivisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AcademicDivisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AcademicDivisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AcademicDivisionPayload>
+        }
+        aggregate: {
+          args: Prisma.AcademicDivisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAcademicDivision>
+        }
+        groupBy: {
+          args: Prisma.AcademicDivisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AcademicDivisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AcademicDivisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AcademicDivisionCountAggregateOutputType> | number
+        }
+      }
+    }
+    Campus: {
+      payload: Prisma.$CampusPayload<ExtArgs>
+      fields: Prisma.CampusFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CampusFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CampusFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        findFirst: {
+          args: Prisma.CampusFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CampusFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        findMany: {
+          args: Prisma.CampusFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>[]
+        }
+        create: {
+          args: Prisma.CampusCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        createMany: {
+          args: Prisma.CampusCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CampusCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>[]
+        }
+        delete: {
+          args: Prisma.CampusDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        update: {
+          args: Prisma.CampusUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        deleteMany: {
+          args: Prisma.CampusDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CampusUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CampusUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>[]
+        }
+        upsert: {
+          args: Prisma.CampusUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampusPayload>
+        }
+        aggregate: {
+          args: Prisma.CampusAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCampus>
+        }
+        groupBy: {
+          args: Prisma.CampusGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampusGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CampusCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampusCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserDivisionAssignment: {
+      payload: Prisma.$UserDivisionAssignmentPayload<ExtArgs>
+      fields: Prisma.UserDivisionAssignmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserDivisionAssignmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserDivisionAssignmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        findFirst: {
+          args: Prisma.UserDivisionAssignmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserDivisionAssignmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        findMany: {
+          args: Prisma.UserDivisionAssignmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>[]
+        }
+        create: {
+          args: Prisma.UserDivisionAssignmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        createMany: {
+          args: Prisma.UserDivisionAssignmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserDivisionAssignmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>[]
+        }
+        delete: {
+          args: Prisma.UserDivisionAssignmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        update: {
+          args: Prisma.UserDivisionAssignmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserDivisionAssignmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserDivisionAssignmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserDivisionAssignmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserDivisionAssignmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserDivisionAssignmentPayload>
+        }
+        aggregate: {
+          args: Prisma.UserDivisionAssignmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserDivisionAssignment>
+        }
+        groupBy: {
+          args: Prisma.UserDivisionAssignmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserDivisionAssignmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserDivisionAssignmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserDivisionAssignmentCountAggregateOutputType> | number
         }
       }
     }
@@ -2933,6 +3158,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   role: 'role',
+  username: 'username',
   studentId: 'studentId',
   employeeId: 'employeeId',
   email: 'email',
@@ -2942,11 +3168,16 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   status: 'status',
   mustChangePassword: 'mustChangePassword',
+  hasGlobalAccess: 'hasGlobalAccess',
   failedLoginCount: 'failedLoginCount',
   lockedUntil: 'lockedUntil',
   lastLoginAt: 'lastLoginAt',
   preferredLocale: 'preferredLocale',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   departmentId: 'departmentId',
+  programId: 'programId',
+  levelId: 'levelId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2986,8 +3217,57 @@ export const PasswordResetTokenScalarFieldEnum = {
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
+export const AcademicDivisionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  shortName: 'shortName',
+  name: 'name',
+  nameAm: 'nameAm',
+  academicLevel: 'academicLevel',
+  description: 'description',
+  isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AcademicDivisionScalarFieldEnum = (typeof AcademicDivisionScalarFieldEnum)[keyof typeof AcademicDivisionScalarFieldEnum]
+
+
+export const CampusScalarFieldEnum = {
+  id: 'id',
+  divisionId: 'divisionId',
+  code: 'code',
+  name: 'name',
+  nameAm: 'nameAm',
+  location: 'location',
+  isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampusScalarFieldEnum = (typeof CampusScalarFieldEnum)[keyof typeof CampusScalarFieldEnum]
+
+
+export const UserDivisionAssignmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
+  departmentId: 'departmentId',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserDivisionAssignmentScalarFieldEnum = (typeof UserDivisionAssignmentScalarFieldEnum)[keyof typeof UserDivisionAssignmentScalarFieldEnum]
+
+
 export const DepartmentScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   code: 'code',
   name: 'name',
   nameAm: 'nameAm',
@@ -3004,6 +3284,7 @@ export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof
 
 export const ProgramScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
   departmentId: 'departmentId',
   code: 'code',
   name: 'name',
@@ -3047,6 +3328,8 @@ export type TermScalarFieldEnum = (typeof TermScalarFieldEnum)[keyof typeof Term
 
 export const CourseScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   departmentId: 'departmentId',
   programId: 'programId',
   code: 'code',
@@ -3572,6 +3855,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'AcademicLevel'
+ */
+export type EnumAcademicLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcademicLevel'>
+    
+
+
+/**
+ * Reference to a field of type 'AcademicLevel[]'
+ */
+export type ListEnumAcademicLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcademicLevel[]'>
+    
+
+
+/**
  * Reference to a field of type 'QuestionType'
  */
 export type EnumQuestionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuestionType'>
@@ -3906,6 +4203,9 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
+  academicDivision?: Prisma.AcademicDivisionOmit
+  campus?: Prisma.CampusOmit
+  userDivisionAssignment?: Prisma.UserDivisionAssignmentOmit
   department?: Prisma.DepartmentOmit
   program?: Prisma.ProgramOmit
   level?: Prisma.LevelOmit

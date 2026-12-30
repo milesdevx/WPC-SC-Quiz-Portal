@@ -263,6 +263,23 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type EnumAcademicLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.AcademicLevel | Prisma.EnumAcademicLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel> | $Enums.AcademicLevel
+}
+
+export type EnumAcademicLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AcademicLevel | Prisma.EnumAcademicLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAcademicLevelWithAggregatesFilter<$PrismaModel> | $Enums.AcademicLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel>
+}
+
 export type IntNullableFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -872,6 +889,23 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumAcademicLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.AcademicLevel | Prisma.EnumAcademicLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel> | $Enums.AcademicLevel
+}
+
+export type NestedEnumAcademicLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AcademicLevel | Prisma.EnumAcademicLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AcademicLevel[] | Prisma.ListEnumAcademicLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAcademicLevelWithAggregatesFilter<$PrismaModel> | $Enums.AcademicLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAcademicLevelFilter<$PrismaModel>
 }
 
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {

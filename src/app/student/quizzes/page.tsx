@@ -6,11 +6,13 @@ import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
 import { COLLEGE_INFO } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { redirectIfActiveExam } from "@/lib/exam-active-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudentQuizzesPage() {
   const session = await requirePageRole(["STUDENT"]);
+  await redirectIfActiveExam(session.user.id);
   const enrollments = await db.enrollment.findMany({
     where: { studentId: session.user.id },
     select: { sectionId: true },

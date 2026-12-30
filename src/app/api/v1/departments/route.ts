@@ -3,10 +3,13 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canAccessDivision, divisionPrismaFilter } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createDeptSchema = z.object({
-  code: z.string().trim().min(2).max(24).toUpperCase(),
+  divisionId: z.string().uuid("Select an academic division").optional().or(z.literal("")),
+  campusId: z.string().uuid().optional().or(z.literal("")),
+  code: z.string().trim().min(2).max(24).toUpperCase().optional().or(z.literal("")),
   name: z.string().trim().min(2).max(140),
   nameAm: z.string().trim().max(140).optional().or(z.literal("")),
   colorHex: z
@@ -15,17 +18,51 @@ const createDeptSchema = z.object({
     .default("#1b528c"),
 });
 
+async function generateUniqueDepartmentCode(
+  name: string,
+  divisionCode: string | null,
+): Promise<string> {
+  const words = name
+    .toUpperCase()
+    .replace(/[^A-Z0-9\s]/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const acronym =
+    words.length >= 2
+      ? words
+          .map((w) => w[0] ?? "")
+          .join("")
+          .slice(0, 6)
+      : (words[0] ?? "DEPT").slice(0, 6);
+  const base = divisionCode === "DEGREE" ? `DEG-${acronym}` : acronym;
+
+  const firstCheck = await db.department.findUnique({ where: { code: base } });
+  if (!firstCheck) return base;
+
+  for (let i = 2; i <= 999; i++) {
+    const candidate = `${base.slice(0, 20)}-${i}`;
+    const taken = await db.department.findUnique({ where: { code: candidate } });
+    if (!taken) return candidate;
+  }
+  return `${base.slice(0, 15)}-${Date.now().toString().slice(-6)}`;
+}
+
 export async function GET(request: Request) {
   const auth = await requireApiRole(["SUPERADMIN", "ADMIN", "DEPT_HEAD"]);
   if (auth.error) return auth.error;
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
+  const divisionId = searchParams.get("divisionId")?.trim() || null;
+  const campusId = searchParams.get("campusId")?.trim() || null;
 
   const where = {
     archivedAt: null,
-    ...(auth.session.user.role === "DEPT_HEAD" && auth.session.user.departmentId
-      ? { id: auth.session.user.departmentId }
+    ...divisionPrismaFilter(auth.session.user, divisionId),
+    ...(campusId ? { campusId } : {}),
+    ...(auth.session.user.role === "DEPT_HEAD"
+      ? { id: auth.session.user.departmentId ?? "00000000-0000-0000-0000-000000000000" }
       : {}),
     ...(q
       ? {
@@ -39,13 +76,17 @@ export async function GET(request: Request) {
 
   const departments = await db.department.findMany({
     where,
-    orderBy: { name: "asc" },
+    orderBy: [{ division: { code: "asc" } }, { name: "asc" }],
     select: {
       id: true,
       code: true,
       name: true,
       nameAm: true,
       colorHex: true,
+      divisionId: true,
+      campusId: true,
+      division: { select: { id: true, code: true, shortName: true } },
+      campus: { select: { id: true, code: true, name: true } },
       createdAt: true,
       _count: { select: { courses: true, programs: true, users: true } },
     },
@@ -71,19 +112,65 @@ export async function POST(request: Request) {
   const parsed = createDeptSchema.safeParse(body);
   if (!parsed.success) return zodValidationError(parsed.error);
 
-  const exists = await db.department.findUnique({ where: { code: parsed.data.code } });
-  if (exists) {
-    return apiError(409, "CONFLICT", "A department with this code already exists.");
+  let targetDivisionId = parsed.data.divisionId || auth.session.user.divisionId || null;
+  let targetCampusId = parsed.data.campusId || null;
+
+  if (!targetDivisionId) {
+    const diploma = await db.academicDivision.findUnique({
+      where: { code: "DIPLOMA" },
+      select: { id: true },
+    });
+    targetDivisionId = diploma?.id ?? null;
+  }
+
+  if (!canAccessDivision(auth.session.user, targetDivisionId)) {
+    return apiError(403, "FORBIDDEN", "You cannot create departments outside your program.");
+  }
+
+  if (!targetCampusId && targetDivisionId) {
+    const defaultCampus = await db.campus.findFirst({
+      where: { divisionId: targetDivisionId, archivedAt: null },
+      select: { id: true },
+    });
+    targetCampusId = defaultCampus?.id ?? null;
+  }
+
+  let resolvedCode = parsed.data.code?.trim().toUpperCase() || "";
+  if (resolvedCode) {
+    const exists = await db.department.findUnique({ where: { code: resolvedCode } });
+    if (exists) {
+      return apiError(409, "CONFLICT", "A department with this code already exists.");
+    }
+  } else {
+    const div = targetDivisionId
+      ? await db.academicDivision.findUnique({
+          where: { id: targetDivisionId },
+          select: { code: true },
+        })
+      : null;
+    resolvedCode = await generateUniqueDepartmentCode(parsed.data.name, div?.code ?? null);
   }
 
   const created = await db.department.create({
     data: {
-      code: parsed.data.code,
+      divisionId: targetDivisionId,
+      campusId: targetCampusId,
+      code: resolvedCode,
       name: parsed.data.name,
       nameAm: parsed.data.nameAm || null,
       colorHex: parsed.data.colorHex,
     },
-    select: { id: true, code: true, name: true, nameAm: true, colorHex: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      nameAm: true,
+      colorHex: true,
+      divisionId: true,
+      campusId: true,
+      division: { select: { id: true, code: true, shortName: true } },
+      campus: { select: { id: true, code: true, name: true } },
+    },
   });
 
   await writeAuditLog({
@@ -91,7 +178,12 @@ export async function POST(request: Request) {
     action: "DEPARTMENT_CREATED",
     entityType: "Department",
     entityId: created.id,
-    metaJson: { code: created.code, name: created.name },
+    metaJson: {
+      code: created.code,
+      name: created.name,
+      divisionId: created.divisionId,
+      campusId: created.campusId,
+    },
     request,
   });
 

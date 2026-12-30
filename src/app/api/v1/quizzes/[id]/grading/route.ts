@@ -5,12 +5,21 @@ import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
 import { gradeAttemptAndPersistResult } from "@/lib/grading-engine";
+import { createNotificationsForUsers } from "@/lib/notifications";
 import { instructorOwnsCourse } from "@/lib/question-validation";
+import { setQuizShowAnswers } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
 const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("AUTO_GRADE_ALL") }),
-  z.object({ action: z.literal("RELEASE_RESULTS") }),
+  z.object({
+    action: z.literal("RELEASE_RESULTS"),
+    showAnswers: z.boolean().optional(),
+  }),
+  z.object({
+    action: z.literal("SET_REVIEW_VISIBILITY"),
+    showAnswers: z.boolean(),
+  }),
   z.object({
     action: z.literal("MANUAL_GRADE"),
     attemptAnswerId: z.string().uuid(),
@@ -32,7 +41,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const quiz = await db.quiz.findUnique({
     where: { id: quizId },
-    select: { id: true, courseId: true },
+    select: { id: true, title: true, courseId: true, course: { select: { code: true } } },
   });
   if (!quiz) return apiError(404, "NOT_FOUND", "Quiz not found.");
 
@@ -69,6 +78,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ ok: true, gradedCount: submitted.length });
   }
 
+  if (parsed.data.action === "SET_REVIEW_VISIBILITY") {
+    await setQuizShowAnswers(db, quizId, parsed.data.showAnswers);
+    await writeAuditLog({
+      actorId: auth.session.user.id,
+      action: "QUIZ_REVIEW_VISIBILITY_UPDATED",
+      entityType: "Quiz",
+      entityId: quizId,
+      metaJson: { showAnswers: parsed.data.showAnswers },
+      request,
+    });
+    return NextResponse.json({ ok: true, showAnswers: parsed.data.showAnswers });
+  }
+
   if (parsed.data.action === "RELEASE_RESULTS") {
     const now = new Date();
     await db.$transaction([
@@ -78,12 +100,30 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         data: { releasedAt: now },
       }),
     ]);
+    if (typeof parsed.data.showAnswers === "boolean") {
+      await setQuizShowAnswers(db, quizId, parsed.data.showAnswers);
+    }
     await writeAuditLog({
       actorId: auth.session.user.id,
       action: "QUIZ_RESULTS_RELEASED",
       entityType: "Quiz",
       entityId: quizId,
+      metaJson:
+        typeof parsed.data.showAnswers === "boolean"
+          ? { showAnswers: parsed.data.showAnswers }
+          : undefined,
       request,
+    });
+    const releasedResults = await db.result.findMany({
+      where: { quizId },
+      select: { studentId: true },
+    });
+    await createNotificationsForUsers({
+      userIds: releasedResults.map((r) => r.studentId),
+      type: "RESULT_RELEASED",
+      title: `Results released: ${quiz.title}`,
+      body: `${quiz.course.code} — Your quiz score is now available on your Results page.`,
+      linkUrl: "/student/results",
     });
     return NextResponse.json({ ok: true, releasedAt: now.toISOString() });
   }

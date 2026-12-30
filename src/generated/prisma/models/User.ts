@@ -37,6 +37,7 @@ export type UserSumAggregateOutputType = {
 export type UserMinAggregateOutputType = {
   id: string | null
   role: $Enums.Role | null
+  username: string | null
   studentId: string | null
   employeeId: string | null
   email: string | null
@@ -46,11 +47,16 @@ export type UserMinAggregateOutputType = {
   passwordHash: string | null
   status: $Enums.UserStatus | null
   mustChangePassword: boolean | null
+  hasGlobalAccess: boolean | null
   failedLoginCount: number | null
   lockedUntil: Date | null
   lastLoginAt: Date | null
   preferredLocale: string | null
+  divisionId: string | null
+  campusId: string | null
   departmentId: string | null
+  programId: string | null
+  levelId: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +65,7 @@ export type UserMinAggregateOutputType = {
 export type UserMaxAggregateOutputType = {
   id: string | null
   role: $Enums.Role | null
+  username: string | null
   studentId: string | null
   employeeId: string | null
   email: string | null
@@ -68,11 +75,16 @@ export type UserMaxAggregateOutputType = {
   passwordHash: string | null
   status: $Enums.UserStatus | null
   mustChangePassword: boolean | null
+  hasGlobalAccess: boolean | null
   failedLoginCount: number | null
   lockedUntil: Date | null
   lastLoginAt: Date | null
   preferredLocale: string | null
+  divisionId: string | null
+  campusId: string | null
   departmentId: string | null
+  programId: string | null
+  levelId: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -81,6 +93,7 @@ export type UserMaxAggregateOutputType = {
 export type UserCountAggregateOutputType = {
   id: number
   role: number
+  username: number
   studentId: number
   employeeId: number
   email: number
@@ -90,11 +103,16 @@ export type UserCountAggregateOutputType = {
   passwordHash: number
   status: number
   mustChangePassword: number
+  hasGlobalAccess: number
   failedLoginCount: number
   lockedUntil: number
   lastLoginAt: number
   preferredLocale: number
+  divisionId: number
+  campusId: number
   departmentId: number
+  programId: number
+  levelId: number
   archivedAt: number
   createdAt: number
   updatedAt: number
@@ -113,6 +131,7 @@ export type UserSumAggregateInputType = {
 export type UserMinAggregateInputType = {
   id?: true
   role?: true
+  username?: true
   studentId?: true
   employeeId?: true
   email?: true
@@ -122,11 +141,16 @@ export type UserMinAggregateInputType = {
   passwordHash?: true
   status?: true
   mustChangePassword?: true
+  hasGlobalAccess?: true
   failedLoginCount?: true
   lockedUntil?: true
   lastLoginAt?: true
   preferredLocale?: true
+  divisionId?: true
+  campusId?: true
   departmentId?: true
+  programId?: true
+  levelId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -135,6 +159,7 @@ export type UserMinAggregateInputType = {
 export type UserMaxAggregateInputType = {
   id?: true
   role?: true
+  username?: true
   studentId?: true
   employeeId?: true
   email?: true
@@ -144,11 +169,16 @@ export type UserMaxAggregateInputType = {
   passwordHash?: true
   status?: true
   mustChangePassword?: true
+  hasGlobalAccess?: true
   failedLoginCount?: true
   lockedUntil?: true
   lastLoginAt?: true
   preferredLocale?: true
+  divisionId?: true
+  campusId?: true
   departmentId?: true
+  programId?: true
+  levelId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -157,6 +187,7 @@ export type UserMaxAggregateInputType = {
 export type UserCountAggregateInputType = {
   id?: true
   role?: true
+  username?: true
   studentId?: true
   employeeId?: true
   email?: true
@@ -166,11 +197,16 @@ export type UserCountAggregateInputType = {
   passwordHash?: true
   status?: true
   mustChangePassword?: true
+  hasGlobalAccess?: true
   failedLoginCount?: true
   lockedUntil?: true
   lastLoginAt?: true
   preferredLocale?: true
+  divisionId?: true
+  campusId?: true
   departmentId?: true
+  programId?: true
+  levelId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -266,6 +302,7 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type UserGroupByOutputType = {
   id: string
   role: $Enums.Role
+  username: string | null
   studentId: string | null
   employeeId: string | null
   email: string | null
@@ -275,11 +312,16 @@ export type UserGroupByOutputType = {
   passwordHash: string
   status: $Enums.UserStatus
   mustChangePassword: boolean
+  hasGlobalAccess: boolean
   failedLoginCount: number
   lockedUntil: Date | null
   lastLoginAt: Date | null
   preferredLocale: string
+  divisionId: string | null
+  campusId: string | null
   departmentId: string | null
+  programId: string | null
+  levelId: string | null
   archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -311,6 +353,7 @@ export type UserWhereInput = {
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.UuidFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  username?: Prisma.StringNullableFilter<"User"> | string | null
   studentId?: Prisma.StringNullableFilter<"User"> | string | null
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
   email?: Prisma.StringNullableFilter<"User"> | string | null
@@ -320,15 +363,25 @@ export type UserWhereInput = {
   passwordHash?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  hasGlobalAccess?: Prisma.BoolFilter<"User"> | boolean
   failedLoginCount?: Prisma.IntFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   preferredLocale?: Prisma.StringFilter<"User"> | string
+  divisionId?: Prisma.UuidNullableFilter<"User"> | string | null
+  campusId?: Prisma.UuidNullableFilter<"User"> | string | null
   departmentId?: Prisma.UuidNullableFilter<"User"> | string | null
+  programId?: Prisma.UuidNullableFilter<"User"> | string | null
+  levelId?: Prisma.UuidNullableFilter<"User"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  division?: Prisma.XOR<Prisma.AcademicDivisionNullableScalarRelationFilter, Prisma.AcademicDivisionWhereInput> | null
+  campus?: Prisma.XOR<Prisma.CampusNullableScalarRelationFilter, Prisma.CampusWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  program?: Prisma.XOR<Prisma.ProgramNullableScalarRelationFilter, Prisma.ProgramWhereInput> | null
+  level?: Prisma.XOR<Prisma.LevelNullableScalarRelationFilter, Prisma.LevelWhereInput> | null
+  divisionAssignments?: Prisma.UserDivisionAssignmentListRelationFilter
   headedDepartments?: Prisma.DepartmentListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
@@ -353,6 +406,7 @@ export type UserWhereInput = {
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   studentId?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -362,15 +416,25 @@ export type UserOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  hasGlobalAccess?: Prisma.SortOrder
   failedLoginCount?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   preferredLocale?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  campusId?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  programId?: Prisma.SortOrderInput | Prisma.SortOrder
+  levelId?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  division?: Prisma.AcademicDivisionOrderByWithRelationInput
+  campus?: Prisma.CampusOrderByWithRelationInput
   department?: Prisma.DepartmentOrderByWithRelationInput
+  program?: Prisma.ProgramOrderByWithRelationInput
+  level?: Prisma.LevelOrderByWithRelationInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentOrderByRelationAggregateInput
   headedDepartments?: Prisma.DepartmentOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
@@ -394,6 +458,7 @@ export type UserOrderByWithRelationInput = {
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  username?: string
   studentId?: string
   employeeId?: string
   email?: string
@@ -407,15 +472,25 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  hasGlobalAccess?: Prisma.BoolFilter<"User"> | boolean
   failedLoginCount?: Prisma.IntFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   preferredLocale?: Prisma.StringFilter<"User"> | string
+  divisionId?: Prisma.UuidNullableFilter<"User"> | string | null
+  campusId?: Prisma.UuidNullableFilter<"User"> | string | null
   departmentId?: Prisma.UuidNullableFilter<"User"> | string | null
+  programId?: Prisma.UuidNullableFilter<"User"> | string | null
+  levelId?: Prisma.UuidNullableFilter<"User"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  division?: Prisma.XOR<Prisma.AcademicDivisionNullableScalarRelationFilter, Prisma.AcademicDivisionWhereInput> | null
+  campus?: Prisma.XOR<Prisma.CampusNullableScalarRelationFilter, Prisma.CampusWhereInput> | null
   department?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  program?: Prisma.XOR<Prisma.ProgramNullableScalarRelationFilter, Prisma.ProgramWhereInput> | null
+  level?: Prisma.XOR<Prisma.LevelNullableScalarRelationFilter, Prisma.LevelWhereInput> | null
+  divisionAssignments?: Prisma.UserDivisionAssignmentListRelationFilter
   headedDepartments?: Prisma.DepartmentListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
@@ -435,11 +510,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   notifications?: Prisma.NotificationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
   mediaUploads?: Prisma.MediaListRelationFilter
-}, "id" | "studentId" | "employeeId" | "email">
+}, "id" | "username" | "studentId" | "employeeId" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  username?: Prisma.SortOrderInput | Prisma.SortOrder
   studentId?: Prisma.SortOrderInput | Prisma.SortOrder
   employeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -449,11 +525,16 @@ export type UserOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  hasGlobalAccess?: Prisma.SortOrder
   failedLoginCount?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   preferredLocale?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  campusId?: Prisma.SortOrderInput | Prisma.SortOrder
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  programId?: Prisma.SortOrderInput | Prisma.SortOrder
+  levelId?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -470,6 +551,7 @@ export type UserScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
+  username?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   studentId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   employeeId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -479,11 +561,16 @@ export type UserScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  hasGlobalAccess?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   failedLoginCount?: Prisma.IntWithAggregatesFilter<"User"> | number
   lockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   preferredLocale?: Prisma.StringWithAggregatesFilter<"User"> | string
+  divisionId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
+  campusId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
   departmentId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
+  programId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
+  levelId?: Prisma.UuidNullableWithAggregatesFilter<"User"> | string | null
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -492,6 +579,7 @@ export type UserScalarWhereWithAggregatesInput = {
 export type UserCreateInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -501,6 +589,7 @@ export type UserCreateInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -508,7 +597,12 @@ export type UserCreateInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -533,6 +627,7 @@ export type UserCreateInput = {
 export type UserUncheckedCreateInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -542,14 +637,20 @@ export type UserUncheckedCreateInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -574,6 +675,7 @@ export type UserUncheckedCreateInput = {
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -583,6 +685,7 @@ export type UserUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -590,7 +693,12 @@ export type UserUpdateInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -615,6 +723,7 @@ export type UserUpdateInput = {
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -624,14 +733,20 @@ export type UserUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -656,6 +771,7 @@ export type UserUncheckedUpdateInput = {
 export type UserCreateManyInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -665,11 +781,16 @@ export type UserCreateManyInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -678,6 +799,7 @@ export type UserCreateManyInput = {
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -687,6 +809,7 @@ export type UserUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -699,6 +822,7 @@ export type UserUpdateManyMutationInput = {
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -708,11 +832,16 @@ export type UserUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -721,6 +850,7 @@ export type UserUncheckedUpdateManyInput = {
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -730,11 +860,16 @@ export type UserCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  hasGlobalAccess?: Prisma.SortOrder
   failedLoginCount?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   preferredLocale?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  programId?: Prisma.SortOrder
+  levelId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -747,6 +882,7 @@ export type UserAvgOrderByAggregateInput = {
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -756,11 +892,16 @@ export type UserMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  hasGlobalAccess?: Prisma.SortOrder
   failedLoginCount?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   preferredLocale?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  programId?: Prisma.SortOrder
+  levelId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -769,6 +910,7 @@ export type UserMaxOrderByAggregateInput = {
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  username?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -778,11 +920,16 @@ export type UserMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   mustChangePassword?: Prisma.SortOrder
+  hasGlobalAccess?: Prisma.SortOrder
   failedLoginCount?: Prisma.SortOrder
   lockedUntil?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   preferredLocale?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
+  programId?: Prisma.SortOrder
+  levelId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -892,6 +1039,104 @@ export type UserUpdateOneWithoutIssuedResetTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIssuedResetTokensInput, Prisma.UserUpdateWithoutIssuedResetTokensInput>, Prisma.UserUncheckedUpdateWithoutIssuedResetTokensInput>
 }
 
+export type UserCreateNestedManyWithoutDivisionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput> | Prisma.UserCreateWithoutDivisionInput[] | Prisma.UserUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionInput | Prisma.UserCreateOrConnectWithoutDivisionInput[]
+  createMany?: Prisma.UserCreateManyDivisionInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutDivisionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput> | Prisma.UserCreateWithoutDivisionInput[] | Prisma.UserUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionInput | Prisma.UserCreateOrConnectWithoutDivisionInput[]
+  createMany?: Prisma.UserCreateManyDivisionInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutDivisionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput> | Prisma.UserCreateWithoutDivisionInput[] | Prisma.UserUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionInput | Prisma.UserCreateOrConnectWithoutDivisionInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDivisionInput | Prisma.UserUpsertWithWhereUniqueWithoutDivisionInput[]
+  createMany?: Prisma.UserCreateManyDivisionInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDivisionInput | Prisma.UserUpdateWithWhereUniqueWithoutDivisionInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDivisionInput | Prisma.UserUpdateManyWithWhereWithoutDivisionInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutDivisionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput> | Prisma.UserCreateWithoutDivisionInput[] | Prisma.UserUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionInput | Prisma.UserCreateOrConnectWithoutDivisionInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDivisionInput | Prisma.UserUpsertWithWhereUniqueWithoutDivisionInput[]
+  createMany?: Prisma.UserCreateManyDivisionInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDivisionInput | Prisma.UserUpdateWithWhereUniqueWithoutDivisionInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDivisionInput | Prisma.UserUpdateManyWithWhereWithoutDivisionInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedManyWithoutCampusInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput> | Prisma.UserCreateWithoutCampusInput[] | Prisma.UserUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampusInput | Prisma.UserCreateOrConnectWithoutCampusInput[]
+  createMany?: Prisma.UserCreateManyCampusInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutCampusInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput> | Prisma.UserCreateWithoutCampusInput[] | Prisma.UserUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampusInput | Prisma.UserCreateOrConnectWithoutCampusInput[]
+  createMany?: Prisma.UserCreateManyCampusInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutCampusNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput> | Prisma.UserCreateWithoutCampusInput[] | Prisma.UserUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampusInput | Prisma.UserCreateOrConnectWithoutCampusInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutCampusInput | Prisma.UserUpsertWithWhereUniqueWithoutCampusInput[]
+  createMany?: Prisma.UserCreateManyCampusInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutCampusInput | Prisma.UserUpdateWithWhereUniqueWithoutCampusInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutCampusInput | Prisma.UserUpdateManyWithWhereWithoutCampusInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutCampusNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput> | Prisma.UserCreateWithoutCampusInput[] | Prisma.UserUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampusInput | Prisma.UserCreateOrConnectWithoutCampusInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutCampusInput | Prisma.UserUpsertWithWhereUniqueWithoutCampusInput[]
+  createMany?: Prisma.UserCreateManyCampusInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutCampusInput | Prisma.UserUpdateWithWhereUniqueWithoutCampusInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutCampusInput | Prisma.UserUpdateManyWithWhereWithoutCampusInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedOneWithoutDivisionAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedCreateWithoutDivisionAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDivisionAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedCreateWithoutDivisionAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDivisionAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutDivisionAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDivisionAssignmentsInput, Prisma.UserUpdateWithoutDivisionAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutDivisionAssignmentsInput>
+}
+
 export type UserCreateNestedOneWithoutHeadedDepartmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutHeadedDepartmentsInput, Prisma.UserUncheckedCreateWithoutHeadedDepartmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutHeadedDepartmentsInput
@@ -947,6 +1192,90 @@ export type UserUncheckedUpdateManyWithoutDepartmentNestedInput = {
   connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
   update?: Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.UserUpdateWithWhereUniqueWithoutDepartmentInput[]
   updateMany?: Prisma.UserUpdateManyWithWhereWithoutDepartmentInput | Prisma.UserUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedManyWithoutProgramInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput> | Prisma.UserCreateWithoutProgramInput[] | Prisma.UserUncheckedCreateWithoutProgramInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProgramInput | Prisma.UserCreateOrConnectWithoutProgramInput[]
+  createMany?: Prisma.UserCreateManyProgramInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutProgramInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput> | Prisma.UserCreateWithoutProgramInput[] | Prisma.UserUncheckedCreateWithoutProgramInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProgramInput | Prisma.UserCreateOrConnectWithoutProgramInput[]
+  createMany?: Prisma.UserCreateManyProgramInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutProgramNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput> | Prisma.UserCreateWithoutProgramInput[] | Prisma.UserUncheckedCreateWithoutProgramInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProgramInput | Prisma.UserCreateOrConnectWithoutProgramInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutProgramInput | Prisma.UserUpsertWithWhereUniqueWithoutProgramInput[]
+  createMany?: Prisma.UserCreateManyProgramInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutProgramInput | Prisma.UserUpdateWithWhereUniqueWithoutProgramInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutProgramInput | Prisma.UserUpdateManyWithWhereWithoutProgramInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutProgramNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput> | Prisma.UserCreateWithoutProgramInput[] | Prisma.UserUncheckedCreateWithoutProgramInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutProgramInput | Prisma.UserCreateOrConnectWithoutProgramInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutProgramInput | Prisma.UserUpsertWithWhereUniqueWithoutProgramInput[]
+  createMany?: Prisma.UserCreateManyProgramInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutProgramInput | Prisma.UserUpdateWithWhereUniqueWithoutProgramInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutProgramInput | Prisma.UserUpdateManyWithWhereWithoutProgramInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserCreateNestedManyWithoutLevelInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput> | Prisma.UserCreateWithoutLevelInput[] | Prisma.UserUncheckedCreateWithoutLevelInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLevelInput | Prisma.UserCreateOrConnectWithoutLevelInput[]
+  createMany?: Prisma.UserCreateManyLevelInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutLevelInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput> | Prisma.UserCreateWithoutLevelInput[] | Prisma.UserUncheckedCreateWithoutLevelInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLevelInput | Prisma.UserCreateOrConnectWithoutLevelInput[]
+  createMany?: Prisma.UserCreateManyLevelInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutLevelNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput> | Prisma.UserCreateWithoutLevelInput[] | Prisma.UserUncheckedCreateWithoutLevelInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLevelInput | Prisma.UserCreateOrConnectWithoutLevelInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutLevelInput | Prisma.UserUpsertWithWhereUniqueWithoutLevelInput[]
+  createMany?: Prisma.UserCreateManyLevelInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutLevelInput | Prisma.UserUpdateWithWhereUniqueWithoutLevelInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutLevelInput | Prisma.UserUpdateManyWithWhereWithoutLevelInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutLevelNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput> | Prisma.UserCreateWithoutLevelInput[] | Prisma.UserUncheckedCreateWithoutLevelInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLevelInput | Prisma.UserCreateOrConnectWithoutLevelInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutLevelInput | Prisma.UserUpsertWithWhereUniqueWithoutLevelInput[]
+  createMany?: Prisma.UserCreateManyLevelInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutLevelInput | Prisma.UserUpdateWithWhereUniqueWithoutLevelInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutLevelInput | Prisma.UserUpdateManyWithWhereWithoutLevelInput[]
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
@@ -1171,6 +1500,7 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
 export type UserCreateWithoutSessionsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1180,6 +1510,7 @@ export type UserCreateWithoutSessionsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -1187,7 +1518,12 @@ export type UserCreateWithoutSessionsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
@@ -1211,6 +1547,7 @@ export type UserCreateWithoutSessionsInput = {
 export type UserUncheckedCreateWithoutSessionsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1220,14 +1557,20 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
@@ -1267,6 +1610,7 @@ export type UserUpdateToOneWithWhereWithoutSessionsInput = {
 export type UserUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1276,6 +1620,7 @@ export type UserUpdateWithoutSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1283,7 +1628,12 @@ export type UserUpdateWithoutSessionsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
@@ -1307,6 +1657,7 @@ export type UserUpdateWithoutSessionsInput = {
 export type UserUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1316,14 +1667,20 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -1347,6 +1704,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
 export type UserCreateWithoutPasswordResetTokensInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1356,6 +1714,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -1363,7 +1722,12 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
@@ -1387,6 +1751,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1396,14 +1761,20 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
@@ -1432,6 +1803,7 @@ export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
 export type UserCreateWithoutIssuedResetTokensInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1441,6 +1813,7 @@ export type UserCreateWithoutIssuedResetTokensInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -1448,7 +1821,12 @@ export type UserCreateWithoutIssuedResetTokensInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -1472,6 +1850,7 @@ export type UserCreateWithoutIssuedResetTokensInput = {
 export type UserUncheckedCreateWithoutIssuedResetTokensInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1481,14 +1860,20 @@ export type UserUncheckedCreateWithoutIssuedResetTokensInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1528,6 +1913,7 @@ export type UserUpdateToOneWithWhereWithoutPasswordResetTokensInput = {
 export type UserUpdateWithoutPasswordResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1537,6 +1923,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1544,7 +1931,12 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
@@ -1568,6 +1960,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1577,14 +1970,20 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -1619,6 +2018,7 @@ export type UserUpdateToOneWithWhereWithoutIssuedResetTokensInput = {
 export type UserUpdateWithoutIssuedResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1628,6 +2028,7 @@ export type UserUpdateWithoutIssuedResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1635,7 +2036,12 @@ export type UserUpdateWithoutIssuedResetTokensInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -1659,6 +2065,7 @@ export type UserUpdateWithoutIssuedResetTokensInput = {
 export type UserUncheckedUpdateWithoutIssuedResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1668,14 +2075,20 @@ export type UserUncheckedUpdateWithoutIssuedResetTokensInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -1696,9 +2109,10 @@ export type UserUncheckedUpdateWithoutIssuedResetTokensInput = {
   mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
-export type UserCreateWithoutHeadedDepartmentsInput = {
+export type UserCreateWithoutDivisionInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1708,6 +2122,7 @@ export type UserCreateWithoutHeadedDepartmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -1715,7 +2130,487 @@ export type UserCreateWithoutHeadedDepartmentsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutDivisionInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  campusId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultUncheckedCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealUncheckedCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealUncheckedCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutDivisionInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput>
+}
+
+export type UserCreateManyDivisionInputEnvelope = {
+  data: Prisma.UserCreateManyDivisionInput | Prisma.UserCreateManyDivisionInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutDivisionInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDivisionInput, Prisma.UserUncheckedUpdateWithoutDivisionInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDivisionInput, Prisma.UserUncheckedCreateWithoutDivisionInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutDivisionInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDivisionInput, Prisma.UserUncheckedUpdateWithoutDivisionInput>
+}
+
+export type UserUpdateManyWithWhereWithoutDivisionInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutDivisionInput>
+}
+
+export type UserScalarWhereInput = {
+  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  OR?: Prisma.UserScalarWhereInput[]
+  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+  id?: Prisma.UuidFilter<"User"> | string
+  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  username?: Prisma.StringNullableFilter<"User"> | string | null
+  studentId?: Prisma.StringNullableFilter<"User"> | string | null
+  employeeId?: Prisma.StringNullableFilter<"User"> | string | null
+  email?: Prisma.StringNullableFilter<"User"> | string | null
+  fullName?: Prisma.StringFilter<"User"> | string
+  fullNameAm?: Prisma.StringNullableFilter<"User"> | string | null
+  phone?: Prisma.StringNullableFilter<"User"> | string | null
+  passwordHash?: Prisma.StringFilter<"User"> | string
+  status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
+  hasGlobalAccess?: Prisma.BoolFilter<"User"> | boolean
+  failedLoginCount?: Prisma.IntFilter<"User"> | number
+  lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  preferredLocale?: Prisma.StringFilter<"User"> | string
+  divisionId?: Prisma.UuidNullableFilter<"User"> | string | null
+  campusId?: Prisma.UuidNullableFilter<"User"> | string | null
+  departmentId?: Prisma.UuidNullableFilter<"User"> | string | null
+  programId?: Prisma.UuidNullableFilter<"User"> | string | null
+  levelId?: Prisma.UuidNullableFilter<"User"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+}
+
+export type UserCreateWithoutCampusInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutCampusInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultUncheckedCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealUncheckedCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealUncheckedCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutCampusInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput>
+}
+
+export type UserCreateManyCampusInputEnvelope = {
+  data: Prisma.UserCreateManyCampusInput | Prisma.UserCreateManyCampusInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutCampusInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCampusInput, Prisma.UserUncheckedUpdateWithoutCampusInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCampusInput, Prisma.UserUncheckedCreateWithoutCampusInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutCampusInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCampusInput, Prisma.UserUncheckedUpdateWithoutCampusInput>
+}
+
+export type UserUpdateManyWithWhereWithoutCampusInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutCampusInput>
+}
+
+export type UserCreateWithoutDivisionAssignmentsInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutDivisionAssignmentsInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultUncheckedCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealUncheckedCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealUncheckedCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutDivisionAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedCreateWithoutDivisionAssignmentsInput>
+}
+
+export type UserUpsertWithoutDivisionAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedUpdateWithoutDivisionAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedCreateWithoutDivisionAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDivisionAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDivisionAssignmentsInput, Prisma.UserUncheckedUpdateWithoutDivisionAssignmentsInput>
+}
+
+export type UserUpdateWithoutDivisionAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDivisionAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUncheckedUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUncheckedUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUncheckedUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUncheckedUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserCreateWithoutHeadedDepartmentsInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
@@ -1739,6 +2634,7 @@ export type UserCreateWithoutHeadedDepartmentsInput = {
 export type UserUncheckedCreateWithoutHeadedDepartmentsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1748,14 +2644,20 @@ export type UserUncheckedCreateWithoutHeadedDepartmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
@@ -1784,6 +2686,7 @@ export type UserCreateOrConnectWithoutHeadedDepartmentsInput = {
 export type UserCreateWithoutDepartmentInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1793,6 +2696,7 @@ export type UserCreateWithoutDepartmentInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -1800,6 +2704,11 @@ export type UserCreateWithoutDepartmentInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -1824,6 +2733,7 @@ export type UserCreateWithoutDepartmentInput = {
 export type UserUncheckedCreateWithoutDepartmentInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -1833,13 +2743,19 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -1885,6 +2801,7 @@ export type UserUpdateToOneWithWhereWithoutHeadedDepartmentsInput = {
 export type UserUpdateWithoutHeadedDepartmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1894,6 +2811,7 @@ export type UserUpdateWithoutHeadedDepartmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1901,7 +2819,12 @@ export type UserUpdateWithoutHeadedDepartmentsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
@@ -1925,6 +2848,7 @@ export type UserUpdateWithoutHeadedDepartmentsInput = {
 export type UserUncheckedUpdateWithoutHeadedDepartmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1934,14 +2858,20 @@ export type UserUncheckedUpdateWithoutHeadedDepartmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -1978,34 +2908,10 @@ export type UserUpdateManyWithWhereWithoutDepartmentInput = {
   data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutDepartmentInput>
 }
 
-export type UserScalarWhereInput = {
-  AND?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  OR?: Prisma.UserScalarWhereInput[]
-  NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
-  id?: Prisma.UuidFilter<"User"> | string
-  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
-  studentId?: Prisma.StringNullableFilter<"User"> | string | null
-  employeeId?: Prisma.StringNullableFilter<"User"> | string | null
-  email?: Prisma.StringNullableFilter<"User"> | string | null
-  fullName?: Prisma.StringFilter<"User"> | string
-  fullNameAm?: Prisma.StringNullableFilter<"User"> | string | null
-  phone?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordHash?: Prisma.StringFilter<"User"> | string
-  status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
-  mustChangePassword?: Prisma.BoolFilter<"User"> | boolean
-  failedLoginCount?: Prisma.IntFilter<"User"> | number
-  lockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  preferredLocale?: Prisma.StringFilter<"User"> | string
-  departmentId?: Prisma.UuidNullableFilter<"User"> | string | null
-  archivedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-}
-
-export type UserCreateWithoutEnrollmentsInput = {
+export type UserCreateWithoutProgramInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2015,6 +2921,7 @@ export type UserCreateWithoutEnrollmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2022,7 +2929,252 @@ export type UserCreateWithoutEnrollmentsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutProgramInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  departmentId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultUncheckedCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealUncheckedCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealUncheckedCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutProgramInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput>
+}
+
+export type UserCreateManyProgramInputEnvelope = {
+  data: Prisma.UserCreateManyProgramInput | Prisma.UserCreateManyProgramInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutProgramInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutProgramInput, Prisma.UserUncheckedUpdateWithoutProgramInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutProgramInput, Prisma.UserUncheckedCreateWithoutProgramInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutProgramInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutProgramInput, Prisma.UserUncheckedUpdateWithoutProgramInput>
+}
+
+export type UserUpdateManyWithWhereWithoutProgramInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutProgramInput>
+}
+
+export type UserCreateWithoutLevelInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserUncheckedCreateWithoutLevelInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
+  headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutIssuedByInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedCreateNestedManyWithoutInstructorInput
+  authoredQuestions?: Prisma.QuestionUncheckedCreateNestedManyWithoutAuthorInput
+  createdQuizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCreatorInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutStudentInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedCreateNestedManyWithoutGrantedByInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  attempts?: Prisma.AttemptUncheckedCreateNestedManyWithoutStudentInput
+  gradesGiven?: Prisma.GradeUncheckedCreateNestedManyWithoutGraderInput
+  results?: Prisma.ResultUncheckedCreateNestedManyWithoutStudentInput
+  appealsSubmitted?: Prisma.AppealUncheckedCreateNestedManyWithoutStudentInput
+  appealsReviewed?: Prisma.AppealUncheckedCreateNestedManyWithoutReviewerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  mediaUploads?: Prisma.MediaUncheckedCreateNestedManyWithoutUploadedByInput
+}
+
+export type UserCreateOrConnectWithoutLevelInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput>
+}
+
+export type UserCreateManyLevelInputEnvelope = {
+  data: Prisma.UserCreateManyLevelInput | Prisma.UserCreateManyLevelInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutLevelInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLevelInput, Prisma.UserUncheckedUpdateWithoutLevelInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLevelInput, Prisma.UserUncheckedCreateWithoutLevelInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutLevelInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLevelInput, Prisma.UserUncheckedUpdateWithoutLevelInput>
+}
+
+export type UserUpdateManyWithWhereWithoutLevelInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutLevelInput>
+}
+
+export type UserCreateWithoutEnrollmentsInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2046,6 +3198,7 @@ export type UserCreateWithoutEnrollmentsInput = {
 export type UserUncheckedCreateWithoutEnrollmentsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2055,14 +3208,20 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2102,6 +3261,7 @@ export type UserUpdateToOneWithWhereWithoutEnrollmentsInput = {
 export type UserUpdateWithoutEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2111,6 +3271,7 @@ export type UserUpdateWithoutEnrollmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2118,7 +3279,12 @@ export type UserUpdateWithoutEnrollmentsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -2142,6 +3308,7 @@ export type UserUpdateWithoutEnrollmentsInput = {
 export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2151,14 +3318,20 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2182,6 +3355,7 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
 export type UserCreateWithoutTeachingAssignmentsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2191,6 +3365,7 @@ export type UserCreateWithoutTeachingAssignmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2198,7 +3373,12 @@ export type UserCreateWithoutTeachingAssignmentsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2222,6 +3402,7 @@ export type UserCreateWithoutTeachingAssignmentsInput = {
 export type UserUncheckedCreateWithoutTeachingAssignmentsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2231,14 +3412,20 @@ export type UserUncheckedCreateWithoutTeachingAssignmentsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2278,6 +3465,7 @@ export type UserUpdateToOneWithWhereWithoutTeachingAssignmentsInput = {
 export type UserUpdateWithoutTeachingAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2287,6 +3475,7 @@ export type UserUpdateWithoutTeachingAssignmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2294,7 +3483,12 @@ export type UserUpdateWithoutTeachingAssignmentsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -2318,6 +3512,7 @@ export type UserUpdateWithoutTeachingAssignmentsInput = {
 export type UserUncheckedUpdateWithoutTeachingAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2327,14 +3522,20 @@ export type UserUncheckedUpdateWithoutTeachingAssignmentsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2358,6 +3559,7 @@ export type UserUncheckedUpdateWithoutTeachingAssignmentsInput = {
 export type UserCreateWithoutMediaUploadsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2367,6 +3569,7 @@ export type UserCreateWithoutMediaUploadsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2374,7 +3577,12 @@ export type UserCreateWithoutMediaUploadsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2398,6 +3606,7 @@ export type UserCreateWithoutMediaUploadsInput = {
 export type UserUncheckedCreateWithoutMediaUploadsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2407,14 +3616,20 @@ export type UserUncheckedCreateWithoutMediaUploadsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2454,6 +3669,7 @@ export type UserUpdateToOneWithWhereWithoutMediaUploadsInput = {
 export type UserUpdateWithoutMediaUploadsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2463,6 +3679,7 @@ export type UserUpdateWithoutMediaUploadsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2470,7 +3687,12 @@ export type UserUpdateWithoutMediaUploadsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -2494,6 +3716,7 @@ export type UserUpdateWithoutMediaUploadsInput = {
 export type UserUncheckedUpdateWithoutMediaUploadsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2503,14 +3726,20 @@ export type UserUncheckedUpdateWithoutMediaUploadsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2534,6 +3763,7 @@ export type UserUncheckedUpdateWithoutMediaUploadsInput = {
 export type UserCreateWithoutAuthoredQuestionsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2543,6 +3773,7 @@ export type UserCreateWithoutAuthoredQuestionsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2550,7 +3781,12 @@ export type UserCreateWithoutAuthoredQuestionsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2574,6 +3810,7 @@ export type UserCreateWithoutAuthoredQuestionsInput = {
 export type UserUncheckedCreateWithoutAuthoredQuestionsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2583,14 +3820,20 @@ export type UserUncheckedCreateWithoutAuthoredQuestionsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2630,6 +3873,7 @@ export type UserUpdateToOneWithWhereWithoutAuthoredQuestionsInput = {
 export type UserUpdateWithoutAuthoredQuestionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2639,6 +3883,7 @@ export type UserUpdateWithoutAuthoredQuestionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2646,7 +3891,12 @@ export type UserUpdateWithoutAuthoredQuestionsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -2670,6 +3920,7 @@ export type UserUpdateWithoutAuthoredQuestionsInput = {
 export type UserUncheckedUpdateWithoutAuthoredQuestionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2679,14 +3930,20 @@ export type UserUncheckedUpdateWithoutAuthoredQuestionsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2710,6 +3967,7 @@ export type UserUncheckedUpdateWithoutAuthoredQuestionsInput = {
 export type UserCreateWithoutCreatedQuizzesInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2719,6 +3977,7 @@ export type UserCreateWithoutCreatedQuizzesInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2726,7 +3985,12 @@ export type UserCreateWithoutCreatedQuizzesInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2750,6 +4014,7 @@ export type UserCreateWithoutCreatedQuizzesInput = {
 export type UserUncheckedCreateWithoutCreatedQuizzesInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2759,14 +4024,20 @@ export type UserUncheckedCreateWithoutCreatedQuizzesInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2806,6 +4077,7 @@ export type UserUpdateToOneWithWhereWithoutCreatedQuizzesInput = {
 export type UserUpdateWithoutCreatedQuizzesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2815,6 +4087,7 @@ export type UserUpdateWithoutCreatedQuizzesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2822,7 +4095,12 @@ export type UserUpdateWithoutCreatedQuizzesInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -2846,6 +4124,7 @@ export type UserUpdateWithoutCreatedQuizzesInput = {
 export type UserUncheckedUpdateWithoutCreatedQuizzesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2855,14 +4134,20 @@ export type UserUncheckedUpdateWithoutCreatedQuizzesInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -2886,6 +4171,7 @@ export type UserUncheckedUpdateWithoutCreatedQuizzesInput = {
 export type UserCreateWithoutQuizAccommodationsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2895,6 +4181,7 @@ export type UserCreateWithoutQuizAccommodationsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2902,7 +4189,12 @@ export type UserCreateWithoutQuizAccommodationsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -2926,6 +4218,7 @@ export type UserCreateWithoutQuizAccommodationsInput = {
 export type UserUncheckedCreateWithoutQuizAccommodationsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2935,14 +4228,20 @@ export type UserUncheckedCreateWithoutQuizAccommodationsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -2971,6 +4270,7 @@ export type UserCreateOrConnectWithoutQuizAccommodationsInput = {
 export type UserCreateWithoutGrantedAccommInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -2980,6 +4280,7 @@ export type UserCreateWithoutGrantedAccommInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -2987,7 +4288,12 @@ export type UserCreateWithoutGrantedAccommInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3011,6 +4317,7 @@ export type UserCreateWithoutGrantedAccommInput = {
 export type UserUncheckedCreateWithoutGrantedAccommInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3020,14 +4327,20 @@ export type UserUncheckedCreateWithoutGrantedAccommInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -3067,6 +4380,7 @@ export type UserUpdateToOneWithWhereWithoutQuizAccommodationsInput = {
 export type UserUpdateWithoutQuizAccommodationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3076,6 +4390,7 @@ export type UserUpdateWithoutQuizAccommodationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3083,7 +4398,12 @@ export type UserUpdateWithoutQuizAccommodationsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3107,6 +4427,7 @@ export type UserUpdateWithoutQuizAccommodationsInput = {
 export type UserUncheckedUpdateWithoutQuizAccommodationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3116,14 +4437,20 @@ export type UserUncheckedUpdateWithoutQuizAccommodationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3158,6 +4485,7 @@ export type UserUpdateToOneWithWhereWithoutGrantedAccommInput = {
 export type UserUpdateWithoutGrantedAccommInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3167,6 +4495,7 @@ export type UserUpdateWithoutGrantedAccommInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3174,7 +4503,12 @@ export type UserUpdateWithoutGrantedAccommInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3198,6 +4532,7 @@ export type UserUpdateWithoutGrantedAccommInput = {
 export type UserUncheckedUpdateWithoutGrantedAccommInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3207,14 +4542,20 @@ export type UserUncheckedUpdateWithoutGrantedAccommInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3238,6 +4579,7 @@ export type UserUncheckedUpdateWithoutGrantedAccommInput = {
 export type UserCreateWithoutQuizApprovalsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3247,6 +4589,7 @@ export type UserCreateWithoutQuizApprovalsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -3254,7 +4597,12 @@ export type UserCreateWithoutQuizApprovalsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3278,6 +4626,7 @@ export type UserCreateWithoutQuizApprovalsInput = {
 export type UserUncheckedCreateWithoutQuizApprovalsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3287,14 +4636,20 @@ export type UserUncheckedCreateWithoutQuizApprovalsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -3334,6 +4689,7 @@ export type UserUpdateToOneWithWhereWithoutQuizApprovalsInput = {
 export type UserUpdateWithoutQuizApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3343,6 +4699,7 @@ export type UserUpdateWithoutQuizApprovalsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3350,7 +4707,12 @@ export type UserUpdateWithoutQuizApprovalsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3374,6 +4736,7 @@ export type UserUpdateWithoutQuizApprovalsInput = {
 export type UserUncheckedUpdateWithoutQuizApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3383,14 +4746,20 @@ export type UserUncheckedUpdateWithoutQuizApprovalsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3414,6 +4783,7 @@ export type UserUncheckedUpdateWithoutQuizApprovalsInput = {
 export type UserCreateWithoutAttemptsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3423,6 +4793,7 @@ export type UserCreateWithoutAttemptsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -3430,7 +4801,12 @@ export type UserCreateWithoutAttemptsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3454,6 +4830,7 @@ export type UserCreateWithoutAttemptsInput = {
 export type UserUncheckedCreateWithoutAttemptsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3463,14 +4840,20 @@ export type UserUncheckedCreateWithoutAttemptsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -3510,6 +4893,7 @@ export type UserUpdateToOneWithWhereWithoutAttemptsInput = {
 export type UserUpdateWithoutAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3519,6 +4903,7 @@ export type UserUpdateWithoutAttemptsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3526,7 +4911,12 @@ export type UserUpdateWithoutAttemptsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3550,6 +4940,7 @@ export type UserUpdateWithoutAttemptsInput = {
 export type UserUncheckedUpdateWithoutAttemptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3559,14 +4950,20 @@ export type UserUncheckedUpdateWithoutAttemptsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3590,6 +4987,7 @@ export type UserUncheckedUpdateWithoutAttemptsInput = {
 export type UserCreateWithoutGradesGivenInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3599,6 +4997,7 @@ export type UserCreateWithoutGradesGivenInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -3606,7 +5005,12 @@ export type UserCreateWithoutGradesGivenInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3630,6 +5034,7 @@ export type UserCreateWithoutGradesGivenInput = {
 export type UserUncheckedCreateWithoutGradesGivenInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3639,14 +5044,20 @@ export type UserUncheckedCreateWithoutGradesGivenInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -3686,6 +5097,7 @@ export type UserUpdateToOneWithWhereWithoutGradesGivenInput = {
 export type UserUpdateWithoutGradesGivenInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3695,6 +5107,7 @@ export type UserUpdateWithoutGradesGivenInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3702,7 +5115,12 @@ export type UserUpdateWithoutGradesGivenInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3726,6 +5144,7 @@ export type UserUpdateWithoutGradesGivenInput = {
 export type UserUncheckedUpdateWithoutGradesGivenInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3735,14 +5154,20 @@ export type UserUncheckedUpdateWithoutGradesGivenInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3766,6 +5191,7 @@ export type UserUncheckedUpdateWithoutGradesGivenInput = {
 export type UserCreateWithoutResultsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3775,6 +5201,7 @@ export type UserCreateWithoutResultsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -3782,7 +5209,12 @@ export type UserCreateWithoutResultsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3806,6 +5238,7 @@ export type UserCreateWithoutResultsInput = {
 export type UserUncheckedCreateWithoutResultsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3815,14 +5248,20 @@ export type UserUncheckedCreateWithoutResultsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -3862,6 +5301,7 @@ export type UserUpdateToOneWithWhereWithoutResultsInput = {
 export type UserUpdateWithoutResultsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3871,6 +5311,7 @@ export type UserUpdateWithoutResultsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3878,7 +5319,12 @@ export type UserUpdateWithoutResultsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -3902,6 +5348,7 @@ export type UserUpdateWithoutResultsInput = {
 export type UserUncheckedUpdateWithoutResultsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3911,14 +5358,20 @@ export type UserUncheckedUpdateWithoutResultsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -3942,6 +5395,7 @@ export type UserUncheckedUpdateWithoutResultsInput = {
 export type UserCreateWithoutAppealsSubmittedInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3951,6 +5405,7 @@ export type UserCreateWithoutAppealsSubmittedInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -3958,7 +5413,12 @@ export type UserCreateWithoutAppealsSubmittedInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -3982,6 +5442,7 @@ export type UserCreateWithoutAppealsSubmittedInput = {
 export type UserUncheckedCreateWithoutAppealsSubmittedInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -3991,14 +5452,20 @@ export type UserUncheckedCreateWithoutAppealsSubmittedInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -4027,6 +5494,7 @@ export type UserCreateOrConnectWithoutAppealsSubmittedInput = {
 export type UserCreateWithoutAppealsReviewedInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4036,6 +5504,7 @@ export type UserCreateWithoutAppealsReviewedInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -4043,7 +5512,12 @@ export type UserCreateWithoutAppealsReviewedInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -4067,6 +5541,7 @@ export type UserCreateWithoutAppealsReviewedInput = {
 export type UserUncheckedCreateWithoutAppealsReviewedInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4076,14 +5551,20 @@ export type UserUncheckedCreateWithoutAppealsReviewedInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -4123,6 +5604,7 @@ export type UserUpdateToOneWithWhereWithoutAppealsSubmittedInput = {
 export type UserUpdateWithoutAppealsSubmittedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4132,6 +5614,7 @@ export type UserUpdateWithoutAppealsSubmittedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4139,7 +5622,12 @@ export type UserUpdateWithoutAppealsSubmittedInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -4163,6 +5651,7 @@ export type UserUpdateWithoutAppealsSubmittedInput = {
 export type UserUncheckedUpdateWithoutAppealsSubmittedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4172,14 +5661,20 @@ export type UserUncheckedUpdateWithoutAppealsSubmittedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -4214,6 +5709,7 @@ export type UserUpdateToOneWithWhereWithoutAppealsReviewedInput = {
 export type UserUpdateWithoutAppealsReviewedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4223,6 +5719,7 @@ export type UserUpdateWithoutAppealsReviewedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4230,7 +5727,12 @@ export type UserUpdateWithoutAppealsReviewedInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -4254,6 +5756,7 @@ export type UserUpdateWithoutAppealsReviewedInput = {
 export type UserUncheckedUpdateWithoutAppealsReviewedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4263,14 +5766,20 @@ export type UserUncheckedUpdateWithoutAppealsReviewedInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -4294,6 +5803,7 @@ export type UserUncheckedUpdateWithoutAppealsReviewedInput = {
 export type UserCreateWithoutNotificationsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4303,6 +5813,7 @@ export type UserCreateWithoutNotificationsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -4310,7 +5821,12 @@ export type UserCreateWithoutNotificationsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -4334,6 +5850,7 @@ export type UserCreateWithoutNotificationsInput = {
 export type UserUncheckedCreateWithoutNotificationsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4343,14 +5860,20 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -4390,6 +5913,7 @@ export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
 export type UserUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4399,6 +5923,7 @@ export type UserUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4406,7 +5931,12 @@ export type UserUpdateWithoutNotificationsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -4430,6 +5960,7 @@ export type UserUpdateWithoutNotificationsInput = {
 export type UserUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4439,14 +5970,20 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -4470,6 +6007,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
 export type UserCreateWithoutAuditLogsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4479,6 +6017,7 @@ export type UserCreateWithoutAuditLogsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
@@ -4486,7 +6025,12 @@ export type UserCreateWithoutAuditLogsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutUsersInput
+  campus?: Prisma.CampusCreateNestedOneWithoutUsersInput
   department?: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  program?: Prisma.ProgramCreateNestedOneWithoutUsersInput
+  level?: Prisma.LevelCreateNestedOneWithoutUsersInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
@@ -4510,6 +6054,7 @@ export type UserCreateWithoutAuditLogsInput = {
 export type UserUncheckedCreateWithoutAuditLogsInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4519,14 +6064,20 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
   departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutUserInput
   headedDepartments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutHeadInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
@@ -4566,6 +6117,7 @@ export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
 export type UserUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4575,6 +6127,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4582,7 +6135,12 @@ export type UserUpdateWithoutAuditLogsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
   department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -4606,6 +6164,7 @@ export type UserUpdateWithoutAuditLogsInput = {
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4615,14 +6174,20 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -4643,9 +6208,10 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
-export type UserCreateManyDepartmentInput = {
+export type UserCreateManyDivisionInput = {
   id?: string
   role: $Enums.Role
+  username?: string | null
   studentId?: string | null
   employeeId?: string | null
   email?: string | null
@@ -4655,18 +6221,24 @@ export type UserCreateManyDepartmentInput = {
   passwordHash: string
   status?: $Enums.UserStatus
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: number
   lockedUntil?: Date | string | null
   lastLoginAt?: Date | string | null
   preferredLocale?: string
+  campusId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
-export type UserUpdateWithoutDepartmentInput = {
+export type UserUpdateWithoutDivisionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4676,6 +6248,7 @@ export type UserUpdateWithoutDepartmentInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4683,6 +6256,307 @@ export type UserUpdateWithoutDepartmentInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDivisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUncheckedUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUncheckedUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUncheckedUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUncheckedUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutDivisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyCampusInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUncheckedUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUncheckedUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUncheckedUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUncheckedUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyDepartmentInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  programId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
@@ -4707,6 +6581,7 @@ export type UserUpdateWithoutDepartmentInput = {
 export type UserUncheckedUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4716,13 +6591,19 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
   headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
@@ -4747,6 +6628,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
 export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4756,10 +6638,311 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
   failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
   lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyProgramInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  departmentId?: string | null
+  levelId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutProgramInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  level?: Prisma.LevelUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutProgramInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUncheckedUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUncheckedUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUncheckedUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUncheckedUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutProgramInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  levelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyLevelInput = {
+  id?: string
+  role: $Enums.Role
+  username?: string | null
+  studentId?: string | null
+  employeeId?: string | null
+  email?: string | null
+  fullName: string
+  fullNameAm?: string | null
+  phone?: string | null
+  passwordHash: string
+  status?: $Enums.UserStatus
+  mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
+  failedLoginCount?: number
+  lockedUntil?: Date | string | null
+  lastLoginAt?: Date | string | null
+  preferredLocale?: string
+  divisionId?: string | null
+  campusId?: string | null
+  departmentId?: string | null
+  programId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutLevelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutUsersNestedInput
+  campus?: Prisma.CampusUpdateOneWithoutUsersNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutUsersNestedInput
+  program?: Prisma.ProgramUpdateOneWithoutUsersNestedInput
+  divisionAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLevelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisionAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  headedDepartments?: Prisma.DepartmentUncheckedUpdateManyWithoutHeadNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  teachingAssignments?: Prisma.TeachingAssignmentUncheckedUpdateManyWithoutInstructorNestedInput
+  authoredQuestions?: Prisma.QuestionUncheckedUpdateManyWithoutAuthorNestedInput
+  createdQuizzes?: Prisma.QuizUncheckedUpdateManyWithoutCreatorNestedInput
+  quizAccommodations?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutStudentNestedInput
+  grantedAccomm?: Prisma.QuizAccommodationUncheckedUpdateManyWithoutGrantedByNestedInput
+  quizApprovals?: Prisma.QuizApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  attempts?: Prisma.AttemptUncheckedUpdateManyWithoutStudentNestedInput
+  gradesGiven?: Prisma.GradeUncheckedUpdateManyWithoutGraderNestedInput
+  results?: Prisma.ResultUncheckedUpdateManyWithoutStudentNestedInput
+  appealsSubmitted?: Prisma.AppealUncheckedUpdateManyWithoutStudentNestedInput
+  appealsReviewed?: Prisma.AppealUncheckedUpdateManyWithoutReviewerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  mediaUploads?: Prisma.MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutLevelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hasGlobalAccess?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLoginCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  preferredLocale?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  programId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4771,6 +6954,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
  */
 
 export type UserCountOutputType = {
+  divisionAssignments: number
   headedDepartments: number
   sessions: number
   passwordResetTokens: number
@@ -4793,6 +6977,7 @@ export type UserCountOutputType = {
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  divisionAssignments?: boolean | UserCountOutputTypeCountDivisionAssignmentsArgs
   headedDepartments?: boolean | UserCountOutputTypeCountHeadedDepartmentsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
@@ -4822,6 +7007,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDivisionAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserDivisionAssignmentWhereInput
 }
 
 /**
@@ -4961,6 +7153,7 @@ export type UserCountOutputTypeCountMediaUploadsArgs<ExtArgs extends runtime.Typ
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  username?: boolean
   studentId?: boolean
   employeeId?: boolean
   email?: boolean
@@ -4970,15 +7163,25 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: boolean
   lockedUntil?: boolean
   lastLoginAt?: boolean
   preferredLocale?: boolean
+  divisionId?: boolean
+  campusId?: boolean
   departmentId?: boolean
+  programId?: boolean
+  levelId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
+  divisionAssignments?: boolean | Prisma.User$divisionAssignmentsArgs<ExtArgs>
   headedDepartments?: boolean | Prisma.User$headedDepartmentsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
@@ -5004,6 +7207,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  username?: boolean
   studentId?: boolean
   employeeId?: boolean
   email?: boolean
@@ -5013,20 +7217,30 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: boolean
   lockedUntil?: boolean
   lastLoginAt?: boolean
   preferredLocale?: boolean
+  divisionId?: boolean
+  campusId?: boolean
   departmentId?: boolean
+  programId?: boolean
+  levelId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  username?: boolean
   studentId?: boolean
   employeeId?: boolean
   email?: boolean
@@ -5036,20 +7250,30 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: boolean
   lockedUntil?: boolean
   lastLoginAt?: boolean
   preferredLocale?: boolean
+  divisionId?: boolean
+  campusId?: boolean
   departmentId?: boolean
+  programId?: boolean
+  levelId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
   id?: boolean
   role?: boolean
+  username?: boolean
   studentId?: boolean
   employeeId?: boolean
   email?: boolean
@@ -5059,19 +7283,29 @@ export type UserSelectScalar = {
   passwordHash?: boolean
   status?: boolean
   mustChangePassword?: boolean
+  hasGlobalAccess?: boolean
   failedLoginCount?: boolean
   lockedUntil?: boolean
   lastLoginAt?: boolean
   preferredLocale?: boolean
+  divisionId?: boolean
+  campusId?: boolean
   departmentId?: boolean
+  programId?: boolean
+  levelId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "studentId" | "employeeId" | "email" | "fullName" | "fullNameAm" | "phone" | "passwordHash" | "status" | "mustChangePassword" | "failedLoginCount" | "lockedUntil" | "lastLoginAt" | "preferredLocale" | "departmentId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "username" | "studentId" | "employeeId" | "email" | "fullName" | "fullNameAm" | "phone" | "passwordHash" | "status" | "mustChangePassword" | "hasGlobalAccess" | "failedLoginCount" | "lockedUntil" | "lastLoginAt" | "preferredLocale" | "divisionId" | "campusId" | "departmentId" | "programId" | "levelId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
+  divisionAssignments?: boolean | Prisma.User$divisionAssignmentsArgs<ExtArgs>
   headedDepartments?: boolean | Prisma.User$headedDepartmentsArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
@@ -5094,16 +7328,29 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
 }
 export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  division?: boolean | Prisma.User$divisionArgs<ExtArgs>
+  campus?: boolean | Prisma.User$campusArgs<ExtArgs>
   department?: boolean | Prisma.User$departmentArgs<ExtArgs>
+  program?: boolean | Prisma.User$programArgs<ExtArgs>
+  level?: boolean | Prisma.User$levelArgs<ExtArgs>
 }
 
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    division: Prisma.$AcademicDivisionPayload<ExtArgs> | null
+    campus: Prisma.$CampusPayload<ExtArgs> | null
     department: Prisma.$DepartmentPayload<ExtArgs> | null
+    program: Prisma.$ProgramPayload<ExtArgs> | null
+    level: Prisma.$LevelPayload<ExtArgs> | null
+    divisionAssignments: Prisma.$UserDivisionAssignmentPayload<ExtArgs>[]
     headedDepartments: Prisma.$DepartmentPayload<ExtArgs>[]
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
@@ -5127,6 +7374,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     role: $Enums.Role
+    username: string | null
     studentId: string | null
     employeeId: string | null
     email: string | null
@@ -5136,11 +7384,16 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordHash: string
     status: $Enums.UserStatus
     mustChangePassword: boolean
+    hasGlobalAccess: boolean
     failedLoginCount: number
     lockedUntil: Date | null
     lastLoginAt: Date | null
     preferredLocale: string
+    divisionId: string | null
+    campusId: string | null
     departmentId: string | null
+    programId: string | null
+    levelId: string | null
     archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -5538,7 +7791,12 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  division<T extends Prisma.User$divisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$divisionArgs<ExtArgs>>): Prisma.Prisma__AcademicDivisionClient<runtime.Types.Result.GetResult<Prisma.$AcademicDivisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  campus<T extends Prisma.User$campusArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$campusArgs<ExtArgs>>): Prisma.Prisma__CampusClient<runtime.Types.Result.GetResult<Prisma.$CampusPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   department<T extends Prisma.User$departmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$departmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  program<T extends Prisma.User$programArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$programArgs<ExtArgs>>): Prisma.Prisma__ProgramClient<runtime.Types.Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  level<T extends Prisma.User$levelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$levelArgs<ExtArgs>>): Prisma.Prisma__LevelClient<runtime.Types.Result.GetResult<Prisma.$LevelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  divisionAssignments<T extends Prisma.User$divisionAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$divisionAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserDivisionAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   headedDepartments<T extends Prisma.User$headedDepartmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$headedDepartmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5589,6 +7847,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
+  readonly username: Prisma.FieldRef<"User", 'String'>
   readonly studentId: Prisma.FieldRef<"User", 'String'>
   readonly employeeId: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
@@ -5598,11 +7857,16 @@ export interface UserFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly mustChangePassword: Prisma.FieldRef<"User", 'Boolean'>
+  readonly hasGlobalAccess: Prisma.FieldRef<"User", 'Boolean'>
   readonly failedLoginCount: Prisma.FieldRef<"User", 'Int'>
   readonly lockedUntil: Prisma.FieldRef<"User", 'DateTime'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly preferredLocale: Prisma.FieldRef<"User", 'String'>
+  readonly divisionId: Prisma.FieldRef<"User", 'String'>
+  readonly campusId: Prisma.FieldRef<"User", 'String'>
   readonly departmentId: Prisma.FieldRef<"User", 'String'>
+  readonly programId: Prisma.FieldRef<"User", 'String'>
+  readonly levelId: Prisma.FieldRef<"User", 'String'>
   readonly archivedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -6007,6 +8271,44 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.division
+ */
+export type User$divisionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AcademicDivision
+   */
+  select?: Prisma.AcademicDivisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AcademicDivision
+   */
+  omit?: Prisma.AcademicDivisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AcademicDivisionInclude<ExtArgs> | null
+  where?: Prisma.AcademicDivisionWhereInput
+}
+
+/**
+ * User.campus
+ */
+export type User$campusArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campus
+   */
+  select?: Prisma.CampusSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campus
+   */
+  omit?: Prisma.CampusOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampusInclude<ExtArgs> | null
+  where?: Prisma.CampusWhereInput
+}
+
+/**
  * User.department
  */
 export type User$departmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6023,6 +8325,68 @@ export type User$departmentArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.DepartmentInclude<ExtArgs> | null
   where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * User.program
+ */
+export type User$programArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Program
+   */
+  select?: Prisma.ProgramSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Program
+   */
+  omit?: Prisma.ProgramOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProgramInclude<ExtArgs> | null
+  where?: Prisma.ProgramWhereInput
+}
+
+/**
+ * User.level
+ */
+export type User$levelArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Level
+   */
+  select?: Prisma.LevelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Level
+   */
+  omit?: Prisma.LevelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LevelInclude<ExtArgs> | null
+  where?: Prisma.LevelWhereInput
+}
+
+/**
+ * User.divisionAssignments
+ */
+export type User$divisionAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserDivisionAssignment
+   */
+  select?: Prisma.UserDivisionAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserDivisionAssignment
+   */
+  omit?: Prisma.UserDivisionAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserDivisionAssignmentInclude<ExtArgs> | null
+  where?: Prisma.UserDivisionAssignmentWhereInput
+  orderBy?: Prisma.UserDivisionAssignmentOrderByWithRelationInput | Prisma.UserDivisionAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.UserDivisionAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserDivisionAssignmentScalarFieldEnum | Prisma.UserDivisionAssignmentScalarFieldEnum[]
 }
 
 /**

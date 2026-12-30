@@ -5,7 +5,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import argon2 from "argon2";
 import { z } from "zod";
 import { PrismaClient, Role, UserStatus } from "../src/generated/prisma/client";
-import { ARGON2_OPTIONS } from "../src/lib/auth/password";
+import { ARGON2_OPTIONS, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -14,24 +14,39 @@ if (!connectionString) {
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
-const superadminInputSchema = z.object({
-  fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
-  email: z.string().trim().email("Enter a valid email address").toLowerCase(),
-  password: z
-    .string()
-    .min(12, "Password must be at least 12 characters")
-    .regex(/[A-Z]/, "Password must include at least one uppercase letter")
-    .regex(/[a-z]/, "Password must include at least one lowercase letter")
-    .regex(/[0-9]/, "Password must include at least one number"),
-});
+const superadminInputSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
+    username: z.string().trim().max(64).optional().or(z.literal("")),
+    email: z
+      .string()
+      .trim()
+      .email("Enter a valid email address")
+      .toLowerCase()
+      .optional()
+      .or(z.literal("")),
+    password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
+  })
+  .refine((data) => Boolean(data.username || data.email), {
+    path: ["username"],
+    message: "Provide at least a username or email",
+  });
 
-async function promptForMissing(): Promise<{ fullName: string; email: string; password: string }> {
+async function promptForMissing(): Promise<{
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+}> {
   const rl = createInterface({ input, output });
   try {
     const fullName = await rl.question("SUPERADMIN full name: ");
-    const email = await rl.question("SUPERADMIN email: ");
-    const password = await rl.question("SUPERADMIN password (min 12 chars, Aa0): ");
-    return { fullName, email, password };
+    const username = await rl.question("SUPERADMIN username (optional if email provided): ");
+    const email = await rl.question("SUPERADMIN email (optional): ");
+    const password = await rl.question(`SUPERADMIN password (min ${MIN_PASSWORD_LENGTH} chars): `);
+    return { fullName, username, email, password };
   } finally {
     rl.close();
   }
@@ -49,9 +64,12 @@ async function main() {
   }
 
   const raw =
-    flagMap.has("email") && flagMap.has("password") && flagMap.has("name")
+    flagMap.has("name") &&
+    flagMap.has("password") &&
+    (flagMap.has("username") || flagMap.has("email"))
       ? {
           fullName: flagMap.get("name") ?? "",
+          username: flagMap.get("username") ?? "",
           email: flagMap.get("email") ?? "",
           password: flagMap.get("password") ?? "",
         }
@@ -67,25 +85,38 @@ async function main() {
     return;
   }
 
-  const passwordHash = await argon2.hash(parsed.data.password, ARGON2_OPTIONS);
+  const username = parsed.data.username || null;
+  const email = parsed.data.email || null;
 
-  const existing = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
-  });
-
-  if (existing) {
-    console.error(`A user with email ${parsed.data.email} already exists.`);
-    process.exitCode = 1;
-    return;
+  if (username) {
+    const existingByUsername = await prisma.user.findUnique({ where: { username } });
+    if (existingByUsername) {
+      console.error(`A user with username "${username}" already exists.`);
+      process.exitCode = 1;
+      return;
+    }
   }
+
+  if (email) {
+    const existingByEmail = await prisma.user.findUnique({ where: { email } });
+    if (existingByEmail) {
+      console.error(`A user with email "${email}" already exists.`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  const passwordHash = await argon2.hash(parsed.data.password, ARGON2_OPTIONS);
 
   const user = await prisma.user.create({
     data: {
       role: Role.SUPERADMIN,
-      email: parsed.data.email,
+      username,
+      email,
       fullName: parsed.data.fullName,
       passwordHash,
       status: UserStatus.ACTIVE,
+      hasGlobalAccess: true,
       mustChangePassword: false,
     },
   });
@@ -96,11 +127,12 @@ async function main() {
       action: "SYSTEM_SUPERADMIN_BOOTSTRAPPED",
       entityType: "User",
       entityId: user.id,
-      metaJson: { email: user.email, via: "cli" },
+      metaJson: { username: user.username, email: user.email, via: "cli" },
     },
   });
 
-  console.log(`SUPERADMIN created successfully: ${user.email} (${user.id})`);
+  const label = user.username ?? user.email ?? user.id;
+  console.log(`SUPERADMIN created successfully: ${label} (${user.id})`);
 }
 
 main()

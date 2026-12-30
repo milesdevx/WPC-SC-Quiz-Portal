@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartment } from "@/lib/auth/permissions";
+import { canAccessDepartmentScoped, divisionPrismaFilter } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createCourseSchema = z.object({
@@ -22,6 +22,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
   const departmentId = searchParams.get("departmentId") ?? "";
+  const divisionId = searchParams.get("divisionId")?.trim() || null;
+  const campusId = searchParams.get("campusId")?.trim() || null;
   const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
   const pageSize = Math.min(100, Math.max(1, Number(searchParams.get("pageSize") ?? "20")));
 
@@ -36,6 +38,8 @@ export async function GET(request: Request) {
 
   const where = {
     archivedAt: null,
+    ...divisionPrismaFilter(auth.session.user, divisionId),
+    ...(campusId ? { campusId } : {}),
     ...(enforcedDeptId ? { departmentId: enforcedDeptId } : {}),
     ...(q
       ? {
@@ -59,7 +63,11 @@ export async function GET(request: Request) {
         title: true,
         titleAm: true,
         creditHours: true,
+        divisionId: true,
+        campusId: true,
         departmentId: true,
+        division: { select: { id: true, code: true, shortName: true } },
+        campus: { select: { id: true, code: true, name: true } },
         department: { select: { code: true, name: true, colorHex: true } },
         _count: { select: { sections: true } },
       },
@@ -85,14 +93,18 @@ export async function POST(request: Request) {
   const parsed = createCourseSchema.safeParse(body);
   if (!parsed.success) return zodValidationError(parsed.error);
 
-  if (
-    !canAccessDepartment(
-      auth.session.user.role,
-      auth.session.user.departmentId,
-      parsed.data.departmentId,
-    )
-  ) {
-    return apiError(403, "FORBIDDEN", "You can only create courses in your own department.");
+  const dept = await db.department.findUnique({
+    where: { id: parsed.data.departmentId },
+    select: { id: true, divisionId: true, campusId: true },
+  });
+  if (!dept) return apiError(404, "NOT_FOUND", "Department not found.");
+
+  if (!canAccessDepartmentScoped(auth.session.user, dept.id, dept.divisionId)) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You can only create courses in your authorized division and department.",
+    );
   }
 
   const existing = await db.course.findUnique({ where: { code: parsed.data.code } });
@@ -100,6 +112,8 @@ export async function POST(request: Request) {
 
   const item = await db.course.create({
     data: {
+      divisionId: dept.divisionId,
+      campusId: dept.campusId,
       departmentId: parsed.data.departmentId,
       programId: parsed.data.programId || null,
       code: parsed.data.code,
@@ -112,7 +126,11 @@ export async function POST(request: Request) {
       code: true,
       title: true,
       creditHours: true,
+      divisionId: true,
+      campusId: true,
       departmentId: true,
+      division: { select: { id: true, code: true, shortName: true } },
+      campus: { select: { id: true, code: true, name: true } },
       department: { select: { code: true, name: true } },
     },
   });
@@ -122,7 +140,12 @@ export async function POST(request: Request) {
     action: "COURSE_CREATED",
     entityType: "Course",
     entityId: item.id,
-    metaJson: { code: item.code, departmentId: item.departmentId },
+    metaJson: {
+      code: item.code,
+      divisionId: item.divisionId,
+      campusId: item.campusId,
+      departmentId: item.departmentId,
+    },
     request,
   });
 

@@ -57,9 +57,9 @@ export interface EthiopianDate {
 }
 
 export function toEthiopianDate(date: Date): EthiopianDate {
-  // Format in Africa/Addis_Ababa so Ethiopian day boundary matches local calendar day.
+  // Format in Africa/Nairobi so Ethiopian day boundary matches local calendar day.
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Addis_Ababa",
+    timeZone: "Africa/Nairobi",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

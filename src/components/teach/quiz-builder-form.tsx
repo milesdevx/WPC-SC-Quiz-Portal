@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Plus } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, Eye, EyeOff, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,10 +26,11 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
   const [maxAttempts, setMaxAttempts] = useState("1");
   const [passMarkPercent, setPassMarkPercent] = useState("50");
   const [accessCode, setAccessCode] = useState("");
+  const [showAccessCode, setShowAccessCode] = useState(false);
+  const openAtRef = useRef<HTMLInputElement>(null);
+  const closeAtRef = useRef<HTMLInputElement>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
   const [shuffleOptions, setShuffleOptions] = useState(true);
-  const [allowNegativeMarking, setAllowNegativeMarking] = useState(false);
-  const [allowPartialCredit, setAllowPartialCredit] = useState(false);
   const [resultReleasePolicy, setResultReleasePolicy] = useState("AFTER_CLOSE");
   const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>(
     courses[0]?.sections[0] ? [courses[0].sections[0].id] : [],
@@ -67,8 +68,8 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
           accessCode: accessCode || undefined,
           shuffleQuestions,
           shuffleOptions,
-          allowNegativeMarking,
-          allowPartialCredit,
+          allowNegativeMarking: false,
+          allowPartialCredit: false,
           resultReleasePolicy,
           sectionIds: selectedSectionIds,
           questionIds: selectionMode === "FIXED" ? selectedQuestionIds : [],
@@ -153,175 +154,297 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-1.5">
-          <label htmlFor="qz-open" className="block text-sm font-medium">
-            Open time
-          </label>
-          <Input
-            id="qz-open"
-            type="datetime-local"
-            value={openAt}
-            onChange={(e) => setOpenAt(e.target.value)}
-            required
-          />
+      {/* Schedule & Timing */}
+      <section className="space-y-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-4 sm:p-5">
+        <h2 className="text-sm font-semibold text-[var(--text-primary)]">Schedule &amp; timing</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-open"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Open time <span className="text-[var(--status-danger)]">*</span>
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={openAtRef}
+                id="qz-open"
+                type="datetime-local"
+                min="2020-01-01T00:00"
+                max="2099-12-31T23:59"
+                value={openAt}
+                onChange={(e) => setOpenAt(e.target.value)}
+                required
+                className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                aria-label="Open start time picker"
+                onClick={() => openAtRef.current?.showPicker?.()}
+                className="h-10 shrink-0 px-2.5"
+              >
+                <Calendar className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-close"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Close time <span className="text-[var(--status-danger)]">*</span>
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={closeAtRef}
+                id="qz-close"
+                type="datetime-local"
+                min={openAt || "2020-01-01T00:00"}
+                max="2099-12-31T23:59"
+                value={closeAt}
+                onChange={(e) => setCloseAt(e.target.value)}
+                required
+                className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                aria-label="Open close time picker"
+                onClick={() => closeAtRef.current?.showPicker?.()}
+                className="h-10 shrink-0 px-2.5"
+              >
+                <Calendar className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="qz-close" className="block text-sm font-medium">
-            Close time
-          </label>
-          <Input
-            id="qz-close"
-            type="datetime-local"
-            value={closeAt}
-            onChange={(e) => setCloseAt(e.target.value)}
-            required
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-duration"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Duration (minutes) <span className="text-[var(--status-danger)]">*</span>
+            </label>
+            <Input
+              id="qz-duration"
+              type="number"
+              min={1}
+              max={600}
+              value={durationMinutes}
+              onChange={(e) => setDurationMinutes(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-attempts"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Max attempts <span className="text-[var(--status-danger)]">*</span>
+            </label>
+            <Input
+              id="qz-attempts"
+              type="number"
+              min={1}
+              max={10}
+              value={maxAttempts}
+              onChange={(e) => setMaxAttempts(e.target.value)}
+              required
+            />
+          </div>
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="qz-duration" className="block text-sm font-medium">
-            Duration (minutes)
-          </label>
-          <Input
-            id="qz-duration"
-            type="number"
-            min={1}
-            max={600}
-            value={durationMinutes}
-            onChange={(e) => setDurationMinutes(e.target.value)}
-            required
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="qz-attempts" className="block text-sm font-medium">
-            Max attempts
-          </label>
-          <Input
-            id="qz-attempts"
-            type="number"
-            min={1}
-            max={10}
-            value={maxAttempts}
-            onChange={(e) => setMaxAttempts(e.target.value)}
-            required
-          />
-        </div>
-      </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <label htmlFor="qz-pass" className="block text-sm font-medium">
-            Pass mark (%)
-          </label>
-          <Input
-            id="qz-pass"
-            type="number"
-            min={0}
-            max={100}
-            value={passMarkPercent}
-            onChange={(e) => setPassMarkPercent(e.target.value)}
-          />
+      {/* Scoring & Security */}
+      <section className="space-y-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-4 sm:p-5">
+        <h2 className="text-sm font-semibold text-[var(--text-primary)]">Scoring &amp; security</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-pass"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Pass mark (%)
+            </label>
+            <Input
+              id="qz-pass"
+              type="number"
+              min={0}
+              max={100}
+              value={passMarkPercent}
+              onChange={(e) => setPassMarkPercent(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-code"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Exam password (optional)
+            </label>
+            <div className="relative">
+              <Input
+                id="qz-code"
+                type={showAccessCode ? "text" : "password"}
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                placeholder="Min 4 chars"
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowAccessCode((v) => !v)}
+                aria-label={showAccessCode ? "Hide exam password" : "Show exam password"}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                {showAccessCode ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="qz-release"
+              className="block text-xs font-medium text-[var(--text-primary)]"
+            >
+              Result release
+            </label>
+            <select
+              id="qz-release"
+              value={resultReleasePolicy}
+              onChange={(e) => setResultReleasePolicy(e.target.value)}
+              className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+            >
+              <option value="AFTER_SUBMISSION">After submission</option>
+              <option value="AFTER_CLOSE">After close time</option>
+              <option value="MANUAL">Manual release</option>
+            </select>
+          </div>
         </div>
-        <div className="space-y-1.5">
-          <label htmlFor="qz-code" className="block text-sm font-medium">
-            Access code (optional)
-          </label>
-          <Input
-            id="qz-code"
-            value={accessCode}
-            onChange={(e) => setAccessCode(e.target.value)}
-            placeholder="Min 4 chars"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="qz-release" className="block text-sm font-medium">
-            Result release
-          </label>
-          <select
-            id="qz-release"
-            value={resultReleasePolicy}
-            onChange={(e) => setResultReleasePolicy(e.target.value)}
-            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
-          >
-            <option value="AFTER_SUBMISSION">After submission</option>
-            <option value="AFTER_CLOSE">After close time</option>
-            <option value="MANUAL">Manual release</option>
-          </select>
-        </div>
-      </div>
+      </section>
 
-      <div className="flex flex-wrap gap-4 text-sm">
-        <label className="inline-flex items-center gap-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5 transition-colors hover:border-[var(--brand-primary)]">
           <input
             type="checkbox"
             checked={shuffleQuestions}
             onChange={(e) => setShuffleQuestions(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
           />
-          Shuffle questions
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-[var(--text-primary)]">
+              Randomize question order
+            </span>
+            <span className="block text-xs text-[var(--text-muted)]">
+              Each student receives the questions in a different order.
+            </span>
+          </span>
         </label>
-        <label className="inline-flex items-center gap-2">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5 transition-colors hover:border-[var(--brand-primary)]">
           <input
             type="checkbox"
             checked={shuffleOptions}
             onChange={(e) => setShuffleOptions(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
           />
-          Shuffle options
-        </label>
-        <label className="inline-flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={allowNegativeMarking}
-            onChange={(e) => setAllowNegativeMarking(e.target.checked)}
-          />
-          Negative marking
-        </label>
-        <label className="inline-flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={allowPartialCredit}
-            onChange={(e) => setAllowPartialCredit(e.target.checked)}
-          />
-          Partial credit
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-[var(--text-primary)]">
+              Randomize answer choices
+            </span>
+            <span className="block text-xs text-[var(--text-muted)]">
+              Answer choices appear in a different order for each student.
+            </span>
+          </span>
         </label>
       </div>
 
       {activeCourse ? (
-        <div className="space-y-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-          <p className="text-sm font-semibold">Assign sections</p>
-          <div className="flex flex-wrap gap-3">
-            {activeCourse.sections.map((sec) => (
-              <label key={sec.id} className="inline-flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={selectedSectionIds.includes(sec.id)}
-                  onChange={() => toggleItem(selectedSectionIds, sec.id, setSelectedSectionIds)}
-                />
-                {sec.code} ({sec.name})
-              </label>
-            ))}
+        <section className="space-y-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Assign sections</h2>
+            <span className="text-xs text-[var(--text-muted)]">
+              {selectedSectionIds.length} selected
+            </span>
           </div>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            {activeCourse.sections.map((sec) => {
+              const checked = selectedSectionIds.includes(sec.id);
+              return (
+                <label
+                  key={sec.id}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-[8px] border px-3 py-2 text-xs font-medium transition-colors ${
+                    checked
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleItem(selectedSectionIds, sec.id, setSelectedSectionIds)}
+                    className="h-3.5 w-3.5 accent-[var(--brand-primary)]"
+                  />
+                  <span>
+                    {sec.code} ({sec.name})
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </section>
       ) : null}
 
-      <div className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="font-semibold">Question selection:</span>
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="radio"
-              checked={selectionMode === "FIXED"}
-              onChange={() => setSelectionMode("FIXED")}
-            />
-            Fixed questions
-          </label>
-          <label className="inline-flex items-center gap-2">
-            <input
-              type="radio"
-              checked={selectionMode === "RANDOM"}
-              onChange={() => setSelectionMode("RANDOM")}
-            />
-            Random draw
-          </label>
+      <section className="space-y-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <h2 className="font-semibold text-[var(--text-primary)]">Question selection</h2>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+              <input
+                type="radio"
+                checked={selectionMode === "FIXED"}
+                onChange={() => setSelectionMode("FIXED")}
+                className="accent-[var(--brand-primary)]"
+              />
+              Fixed questions
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+              <input
+                type="radio"
+                checked={selectionMode === "RANDOM"}
+                onChange={() => setSelectionMode("RANDOM")}
+                className="accent-[var(--brand-primary)]"
+              />
+              Random draw
+            </label>
+          </div>
+          {selectionMode === "FIXED" && activeCourse && activeCourse.questions.length > 0 ? (
+            <div className="flex items-center gap-3 text-xs font-medium">
+              <span className="text-[var(--text-muted)]">
+                {selectedQuestionIds.length} / {activeCourse.questions.length} selected
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedQuestionIds(activeCourse.questions.map((q) => q.id))}
+                className="text-[var(--brand-primary)] hover:underline"
+              >
+                Select all
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedQuestionIds([])}
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {selectionMode === "RANDOM" ? (
@@ -354,9 +477,7 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
                 />
                 <span className="flex-1 truncate">
                   {q.stem.replace(/<[^>]+>/g, "")}{" "}
-                  <span className="text-xs text-[var(--text-muted)]">
-                    ({q.type}, {q.difficulty})
-                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">({q.type})</span>
                 </span>
               </label>
             ))}
@@ -365,7 +486,7 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
             ) : null}
           </div>
         )}
-      </div>
+      </section>
 
       <Button type="submit" disabled={busy}>
         <Plus className="h-4 w-4" aria-hidden="true" />
@@ -422,6 +543,11 @@ export function QuizWorkflowActions({
         {canPublish && status === "APPROVED" ? (
           <Button disabled={busy} onClick={() => void runAction("publish")}>
             Publish quiz
+          </Button>
+        ) : null}
+        {canPublish && status === "CLOSED" ? (
+          <Button disabled={busy} onClick={() => void runAction("publish")}>
+            Reopen quiz
           </Button>
         ) : null}
         {canClose && status === "PUBLISHED" ? (

@@ -4,6 +4,7 @@ import { apiError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
+import { createNotificationsForUsers, getDeptHeadUserIdsForDepartment } from "@/lib/notifications";
 import { instructorOwnsCourse } from "@/lib/question-validation";
 import { canTransitionQuiz } from "@/lib/quiz-workflow";
 
@@ -22,10 +23,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     where: { id },
     select: {
       id: true,
+      title: true,
       courseId: true,
       status: true,
       selectionMode: true,
       randomRuleJson: true,
+      course: { select: { code: true, departmentId: true } },
       _count: { select: { questions: true } },
     },
   });
@@ -60,6 +63,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     entityType: "Quiz",
     entityId: id,
     request,
+  });
+
+  const deptHeadIds = await getDeptHeadUserIdsForDepartment(quiz.course.departmentId);
+  await createNotificationsForUsers({
+    userIds: deptHeadIds,
+    type: "QUIZ_APPROVAL_REQUESTED",
+    title: `Approval requested: ${quiz.title}`,
+    body: `${auth.session.user.fullName} submitted a quiz for ${quiz.course.code} awaiting your review.`,
+    linkUrl: "/head/approvals",
   });
 
   return NextResponse.json({ item: updated });

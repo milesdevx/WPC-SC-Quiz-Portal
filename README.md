@@ -3,19 +3,44 @@
 Production-ready, LAN-first online exam and assessment system for **Wolkite Polytechnic College and Satellite Campus (WPC-SC)**, Wolkite, Gurage Zone, Central Ethiopia Region.
 
 - **Website:** https://ict.wptc.edu.et/
-- **Contact:** 0113301693 · info@wptc.edu.et
-- **Default Timezone:** `Africa/Addis_Ababa`
+- **Contact:** info@wptc.edu.et
+- **Default Timezone:** `Africa/Nairobi` (EAT, UTC+3)
 
 ## Key Capabilities
 
 - **Roles & Strict Server-Side Access Control:** `SUPERADMIN`, `ADMIN`, `DEPT_HEAD`, `INSTRUCTOR`, `STUDENT`
-- **Authentication & Shared-Lab Safety:** Argon2id (`m=19 MiB, t=2, p=1`), database-backed HttpOnly cookies, same-origin CSRF checks, failed-only shared-IP rate limiting (500+ students behind one lab NAT IP), account lockout & admin unlock, one-time admin-issued password reset codes (no email required), forced password change, and registration switch off by default.
-- **Academic Management:** Departments (all 9 WPC-SC departments seeded), programs, terms, courses, sections, single/bulk CSV student enrollments, instructor assignments, registration approval, and UTF-8 BOM Amharic-safe CSV user import with preview and formula-injection protection.
-- **Question Bank:** All 9 question types (`SINGLE_CHOICE`, `MULTIPLE_CHOICE`, `TRUE_FALSE`, `MATCHING`, `ORDERING`, `FILL_IN_BLANK`, `NUMERIC`, `SHORT_ANSWER`, `ESSAY`), immutable version history, duplicate, archive, sanitized rich text (`sanitize-html`), scoped image upload (PNG/JPEG/WebP magic-byte check), self-hosted KaTeX math, and CSV/Excel (`.xlsx`) import with preview.
-- **Quiz Builder & Approval Workflow:** `DRAFT → SUBMITTED → APPROVED → PUBLISHED → CLOSED` (plus `REJECTED` with mandatory comment), locked question versions when published, shuffle options, access codes, random draw rules, and student accommodations (extra time / extra tries).
-- **Resilient Exam Engine & Live Monitor:** Server-owned deadline `min(start + duration + extra, close)`, 10s grace window, monotonic server-synced timer, IndexedDB offline answer queue cleared on sync/logout, revision-guarded atomic PostgreSQL UPSERT autosave, idempotent double-submit safe finalization, single active session takeover, SSE live monitor with add time/unlock/force submit, and strict stripping of correct answers/explanations.
-- **Grading, Reports & Exports:** Auto-grading for all 7 objective types (partial credit + negative marking), blind-grading manual queue for essays/short answers, released-only student results with appeals, summary statistics, and audited CSV/Excel exports.
-- **Localization & Accessibility:** English & Amharic (`EN` / `አማ`) dictionary with key parity, Gregorian & Ethiopian calendar display, light/dark mode, and WCAG 2.1 AA skip link and focus rings.
+  - **Dual Programs (Diploma & Degree):** Scoped data isolation between Main Campus (Diploma) and Satellite Campus (Degree). Global access is restricted to `SUPERADMIN` and explicitly flagged Global `ADMIN` accounts.
+  - **Department Head Management:** Multi-department support across Dashboard, Quiz Approvals (with Recent Approvals history), Reports & Exports, Question Bank, and scoped User Management (`STUDENT` and `INSTRUCTOR` accounts only).
+- **Authentication, Security & Shared-Lab Safety:**
+  - Argon2id (`m=19 MiB, t=2, p=1`), database-backed HttpOnly cookies, same-origin CSRF checks, failed-only shared-IP rate limiting (500+ students behind one lab NAT IP), account lockout & unlock.
+  - Login by **username, student ID, staff ID, or email** (email optional). Minimum password length: **4 characters**.
+  - **Superadmin Reset Password popup:** Single custom password input with show/hide toggle, optional **Require password change at next login** checkbox, session revocation, and audit logging.
+  - **Persistent User Preferences & Page Restoration:** Per-user database-backed theme, sidebar state, language, density, and last authorized visited page across all 5 roles (`GET/PATCH /api/v1/preferences`). Forced password changes and active student exams always take priority.
+- **Login Page:** Full-viewport local campus gate photo (`/images/campus-gate.jpg`) with dark-blue academic overlay, centered login card, and a floating bottom-right **Student Information (`?`)** modal (static presentation data only).
+- **Unified Academic Management (`/admin/academic`):**
+  - **Program-Based Guided Setup:** Select an active program (or click **`+ New Program`** to start from **`0 of 5 Complete`**) and follow the animated 5-step progress workflow:
+    1. **Academic Levels** (Departments)
+    2. **Study Programs**
+    3. **Courses**
+    4. **Terms** (with clickable calendar date pickers)
+    5. **Sections & Roster** (single & bulk enrollment, instructor assignments)
+  - Full **Modify (Edit)** modals and archive/delete actions across all five steps.
+- **User Management (`/admin/users`) & CSV Import (`/admin/users/import`):**
+  - Modal **Create user** popup with required `*` indicators, right-side **Edit user** drawer, KPI summary cards, 2-row filter grid, sticky Actions `⋯` menu, and drag-and-drop **CSV Import** with 3-step validation preview.
+- **Question Bank (`/teach/questions`):**
+  - Course-first card view with **Instructor filter**, question/quiz counts, all 9 question types, image preview/replace/remove, visual Matching pair builder, search/type filter, `Modify/Copy/Delete` menu, and **multi-select bulk delete**.
+- **Quiz Builder, Workflow & Live Monitor:**
+  - Grouped **Create quiz** cards with calendar pickers, exam password (access code) management, and randomization options.
+  - **Edit quiz** supports **Duration**, **Attempts allowed**, **Opening/Closing time**, **Exam password**, and **Lock attempt to one session / device** (hides non-editable fields when locked).
+  - Workflow: `DRAFT → SUBMITTED → APPROVED → PUBLISHED → CLOSED` (plus `REJECTED` with comment and **Reopen quiz** from `CLOSED`).
+  - **Live Monitor:** Real-time SSE with status filter pills, single & bulk selection across **all** rows (including submitted), `+5m/+10m/+15m/custom`, `Unlock`, `Grant +1/+2 attempts`, `Reset to base`, `Force submit`, and **`Remove attempt`** (single/bulk).
+- **Resilient Exam Engine & Grading:**
+  - Active exam **navigation lock** (blocks Back button, intercepts internal links, `beforeunload` warning, server-side redirect guard for active `IN_PROGRESS` attempts).
+  - Server-owned deadline with monotonic timer, IndexedDB offline answer queue, **automatic submission at `00:00`** (`AUTO_SUBMITTED`), centered **focus-mode submit confirmation modal**, and themed completion card.
+  - **Grading & Results:** Auto-grading for objective types, blind manual grading queue, instructor toggle **Allow students to view exam with answers** (gated `/student/results/[id]` review page), and CSV/Excel exports.
+- **Notifications & System Health:**
+  - Real notifications dispatched on quiz submit (`DEPT_HEAD`), approve/reject (`INSTRUCTOR`), publish & result release (`STUDENT`), with clickable links and live bell badge refresh.
+  - **System Health Monitoring** at `/super/health` & `/api/v1/super/health` with error boundaries (`error.tsx`, `global-error.tsx`).
 
 ## Verified 500-Student Load Test (`k6`, `wpcsc_quiz_test`)
 
@@ -37,7 +62,7 @@ pnpm install
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
-pnpm db:create-superadmin   # interactive; no default password is ever seeded
+pnpm db:create-superadmin   # interactive; email optional, min 4-char password
 
 pnpm dev                   # web app (http://localhost:3000)
 pnpm worker                # pg-boss background auto-submit worker
@@ -48,9 +73,9 @@ pnpm worker                # pg-boss background auto-submit worker
 ```bash
 pnpm typecheck             # TypeScript strict check
 pnpm lint                  # Biome format & lint check
-pnpm test                  # Vitest unit + integration tests (set TEST_DATABASE_URL for DB tests)
+pnpm test                  # Vitest unit + integration tests
 pnpm test:e2e              # Playwright E2E browser tests
 pnpm exec next build --webpack   # Production build
 ```
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTPS/backup operations and [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTPS/backup operations, [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides, and [DECISIONS.md](docs/DECISIONS.md) for architecture notes.

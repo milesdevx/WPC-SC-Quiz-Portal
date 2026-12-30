@@ -2,28 +2,51 @@
 
 ## Superadmin & Admin
 
-- **First login:** Sign in at `/login` with your email and password.
-- **System settings (Superadmin):** Toggle student self-registration at `/super/settings` and review security events at `/super/audit`.
-- **Users & CSV import:** Manage accounts at `/admin/users` (approve/reject pending registrations, unlock locked accounts, archive users). Bulk import via `/admin/users/import` — every imported user gets a **unique temporary password** and must change it on first login.
-- **Password reset codes:** Since the college LAN has no external email, issue a 30-minute one-time reset code from `/admin`. Only a Superadmin can issue codes for or unlock Admin/Superadmin accounts.
-- **Academic setup:** Manage `/admin/departments`, `/admin/programs`, `/admin/courses`, `/admin/sections` (including student enrollments and instructor assignments), and `/admin/terms`.
+- **First login:** Sign in at `/login` with your **username**, **student/staff ID**, or **email** and password.
+  - A floating **`?`** button in the bottom-right corner of the login page opens the **Student Information** popup (credits only; no database accounts).
+- **System Administration (Superadmin only):**
+  - **Settings** (`/super/settings`): Toggle student self-registration and system options.
+  - **System Health** (`/super/health`): Monitor database connectivity and recent runtime errors.
+  - **Audit Log** (`/super/audit`): Review security, administrative, and exam actions.
+- **Users (`/admin/users`):**
+  - Click **Create user** to open the creation modal (fields marked `*` are required; email is optional).
+  - Use the **`⋯` Actions** menu to view details, edit, approve/reject, activate/deactivate, unlock, revoke sessions, or archive accounts.
+  - **Reset Password (Superadmin):** Opens a custom popup with the user's details, a single **New Password** input (min 4 chars, show/hide toggle), and **Require password change at next login**. Active sessions are revoked automatically.
+- **CSV Import (`/admin/users/import`):** Drag and drop or paste a CSV file, follow the 3-step validation preview, confirm import, and download unique temporary passwords.
+- **Academic Management (`/admin/academic`):**
+  - Choose an active program from **Select an Active Program** and click **Continue →**, or click **`+ New Program`** to start from **`0 of 5 Complete`**.
+  - Follow the animated 5-step guided setup: **1. Academic Levels → 2. Study Programs → 3. Courses → 4. Terms → 5. Sections & Roster**.
+  - Every tab supports creating, editing (pencil icon), and archiving/deleting records. Terms include clickable **Calendar** buttons next to Start/End dates.
 
 ## Department Head
 
-- **Dashboard & reports:** View department counts at `/head` and quiz performance across your department at `/head/reports`.
-- **Quiz approvals:** Review submitted quizzes at `/head/approvals`. Approve to allow publishing, or reject with a required comment so the instructor can revise and resubmit.
-- **Department scope:** You can view courses, sections, question banks, and results strictly within your own department.
+- **Dashboard (`/head`):** View counts across all assigned departments (`headedDepartments` supported).
+- **Academic Management (`/admin/academic`):** Manage courses, sections, and rosters within your assigned department(s).
+- **Users (`/admin/users`):** Manage **`STUDENT`** and **`INSTRUCTOR`** accounts within your assigned department(s).
+- **Question Bank (`/teach/questions`):** Browse course cards with **Instructor filter**, question counts, and quiz counts.
+- **Quiz Approvals (`/head/approvals`):** Approve or reject pending submitted quizzes (with mandatory rejection comment) and review the **Recent approvals** history table.
+- **Reports (`/head/reports`):** View KPI summaries, per-quiz results (`/teach/quizzes/[id]/results`), and export CSV/Excel reports.
 
 ## Instructor
 
-- **Question bank:** Create, duplicate, archive, and version questions at `/teach/questions` (supports all 9 types, images, sanitized rich text, KaTeX math, Amharic Unicode, and `.csv`/`.xlsx` import with preview).
-- **Quizzes:** Create drafts at `/teach/quizzes/new`, edit at `/teach/quizzes/[id]/edit`, preview with KaTeX math at `/teach/quizzes/[id]/preview`, submit for Department Head approval, then publish once approved. Published quiz question versions are locked.
-- **Live monitor:** Watch active students at `/teach/quizzes/[id]/monitor` (real-time SSE). Record a reason to add time, unlock a session, or force-submit an attempt.
-- **Grading & exports:** Run auto-grading, grade essays/short answers (with optional blind student names), release results at `/teach/quizzes/[id]/grading`, and export CSV/Excel reports at `/teach/quizzes/[id]/results`.
+- **Question Bank (`/teach/questions`):** Select a course card to create, modify, copy, archive, or **multi-select and bulk delete** questions across all 9 question types.
+- **Create & Edit Quizzes (`/teach/quizzes/new`, `/teach/quizzes/[id]/edit`):**
+  - Configure schedule (with clickable **Calendar** buttons), duration, max attempts, pass mark, optional **exam password**, and randomization options.
+  - After submission/publishing, Edit quiz hides locked fields and allows updating **Duration**, **Attempts allowed**, **Opening/Closing time**, **Exam password**, and **Lock attempt to one session / device**.
+  - Preview quizzes at `/teach/quizzes/[id]/preview`, **Reset extra attempts**, and **Reopen** closed quizzes.
+- **Live Monitor (`/teach/quizzes/[id]/monitor`):** Real-time SSE monitor with status filter pills, single & bulk selection across **all** students (in-progress and submitted), add time, unlock session, grant `+1/+2` extra attempts, force submit, and **Remove attempt**.
+- **Grading & Results (`/teach/quizzes/[id]/grading`, `/teach/quizzes/[id]/results`):**
+  - Run auto-grading, grade essays/short answers (optional blind names), and release results.
+  - Toggle **Allow students to view exam with answers** to control whether students see only their score or can review questions and correct answers.
 
 ## Student
 
-- **Starting an exam:** Open `/student/quizzes`, select an assigned quiz, read the rules, and click **Attempt quiz** (enter the access code if required).
-- **During the exam:** Answers save automatically (`Saved` / `Saving` / `Offline`). Unsent answers are queued safely in IndexedDB and synced when reconnected. Clearing an answer, flagging questions, and reviewing the summary page before final submit are all available. The server controls the timer regardless of the computer's clock.
-- **Results & appeals:** Check `/student/results` once your instructor releases results. Use **Request review** to submit an appeal if needed.
-- **Shared lab computers:** Always click **Sign out** when finished; signing out revokes your session and clears unsent offline exam data from the browser.
+- **Starting an exam (`/student/quizzes/[id]`):** View exact opening/closing times (`Africa/Nairobi`, EAT), instructor name, total questions, total marks, duration, and status (`Upcoming`, `Available`, `In progress`, `Submitted`, `Closed`). Click **Start Quiz** (enter the access code in the centered modal if required).
+- **During the exam:**
+  - Answers save automatically (`Saved` / `Saving` / `Offline` via IndexedDB queue).
+  - Active exam **navigation lock** prevents using Back or clicking other portal links until submitted.
+  - When the server-synced timer reaches **`00:00`**, the exam **auto-submits** automatically (`AUTO_SUBMITTED`).
+  - Clicking **Submit all and finish** opens a centered **focus-mode confirmation modal** with answered/unanswered counts.
+- **Results (`/student/results`):** View released scores. If enabled by the instructor, click **View exam & answers** (`/student/results/[id]`) to inspect responses, correct answers, explanations, and feedback.
+- **Preferences:** Language, theme, sidebar state, and last visited authorized page are saved per account in the database and restored automatically on next login (except when a forced password change or active exam takes priority).
+- **Shared lab computers:** Always click **Sign out** when finished.

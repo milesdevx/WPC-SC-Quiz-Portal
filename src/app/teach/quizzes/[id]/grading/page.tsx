@@ -6,6 +6,7 @@ import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import type { RawQuestionSnapshot } from "@/lib/exam-engine";
 import { instructorOwnsCourse } from "@/lib/question-validation";
+import { getQuizShowAnswers } from "@/lib/quiz-review";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,8 @@ export default async function QuizGradingPage({ params }: { params: Promise<{ id
     }
   }
 
+  const showAnswers = await getQuizShowAnswers(db, quiz.id);
+
   return (
     <AppShell
       user={{
@@ -77,6 +80,7 @@ export default async function QuizGradingPage({ params }: { params: Promise<{ id
           quizId={quiz.id}
           manualItems={manualItems}
           isReleased={quiz.resultsReleasedAt !== null}
+          initialShowAnswers={showAnswers}
         />
       </div>
     </AppShell>

@@ -15,6 +15,7 @@ import {
   type RawQuestionSnapshot,
   shuffleArray,
 } from "@/lib/exam-engine";
+import { getQuizLockSingleSession } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
 
@@ -88,7 +89,16 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const sessionTokenHash = hashToken(generateOpaqueToken(24));
 
   if (existingActive) {
-    // New login/start takes over the attempt and logs SESSION_TAKEOVER
+    const lockSingleSession = await getQuizLockSingleSession(db, quizId);
+    if (lockSingleSession && existingActive.activeSessionToken) {
+      return apiError(
+        409,
+        "CONFLICT",
+        "This quiz attempt is already open on another device or browser. Ask your instructor to unlock your session in Live Monitor.",
+      );
+    }
+
+    // Resume (unlocked by instructor or takeover allowed) and record SESSION_TAKEOVER
     await db.$transaction([
       db.attempt.update({
         where: { id: existingActive.id },
@@ -135,10 +145,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const accomm = quiz.accommodations[0];
   const maxAllowed = quiz.maxAttempts + (accomm?.extraTries ?? 0);
-  const priorCount = await db.attempt.count({ where: { quizId, studentId } });
+  const [priorCount, lastAttempt] = await Promise.all([
+    db.attempt.count({ where: { quizId, studentId } }),
+    db.attempt.findFirst({
+      where: { quizId, studentId },
+      orderBy: { attemptNumber: "desc" },
+      select: { attemptNumber: true },
+    }),
+  ]);
   if (priorCount >= maxAllowed) {
     return apiError(403, "FORBIDDEN", "You have reached the maximum number of attempts.");
   }
+  const nextAttemptNumber = (lastAttempt?.attemptNumber ?? 0) + 1;
 
   const extraMinutes = accomm?.extraMinutes ?? 0;
   const deadlineAt = computeAttemptDeadline(now, quiz.durationMinutes, extraMinutes, quiz.closeAt);
@@ -224,7 +242,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       data: {
         quizId,
         studentId,
-        attemptNumber: priorCount + 1,
+        attemptNumber: nextAttemptNumber,
         status: AttemptStatus.IN_PROGRESS,
         startedAt: now,
         deadlineAt,
@@ -250,7 +268,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         events: {
           create: {
             eventType: AttemptEventType.ATTEMPT_STARTED,
-            metadataJson: { attemptNumber: priorCount + 1 },
+            metadataJson: { attemptNumber: nextAttemptNumber },
           },
         },
       },

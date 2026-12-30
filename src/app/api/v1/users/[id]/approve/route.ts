@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canAccessDivision } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -30,9 +31,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const user = await db.user.findUnique({
     where: { id },
-    select: { id: true, status: true, role: true },
+    select: { id: true, status: true, role: true, divisionId: true },
   });
   if (!user) return apiError(404, "NOT_FOUND", "User not found.");
+  if (user.divisionId && !canAccessDivision(auth.session.user, user.divisionId)) {
+    return apiError(403, "FORBIDDEN", "You cannot approve users outside your assigned program.");
+  }
   if (user.status !== "PENDING_APPROVAL") {
     return apiError(400, "BAD_REQUEST", "This user is not pending approval.");
   }

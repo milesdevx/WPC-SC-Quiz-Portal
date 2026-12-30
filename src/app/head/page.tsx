@@ -1,6 +1,8 @@
 import { CheckSquare } from "lucide-react";
+import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { requirePageRole } from "@/lib/auth/guards";
+import { getDeptHeadDepartmentIds } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 
@@ -8,25 +10,32 @@ export const dynamic = "force-dynamic";
 
 export default async function HeadDashboardPage() {
   const session = await requirePageRole(["DEPT_HEAD"]);
-  const department = session.user.departmentId
-    ? await db.department.findUnique({
-        where: { id: session.user.departmentId },
-        select: { id: true, name: true, code: true },
-      })
-    : null;
+  const deptIds = getDeptHeadDepartmentIds(session.user);
 
-  const [courseCount, pendingQuizzes] = department
-    ? await Promise.all([
-        db.course.count({ where: { departmentId: department.id, archivedAt: null } }),
-        db.quiz.count({
-          where: {
-            course: { departmentId: department.id },
-            status: "SUBMITTED",
-            archivedAt: null,
-          },
-        }),
-      ])
-    : [0, 0];
+  const departments =
+    deptIds.length > 0
+      ? await db.department.findMany({
+          where: { id: { in: deptIds }, archivedAt: null },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true, code: true },
+        })
+      : [];
+
+  const activeDeptIds = departments.map((d) => d.id);
+
+  const [courseCount, pendingQuizzes] =
+    activeDeptIds.length > 0
+      ? await Promise.all([
+          db.course.count({ where: { departmentId: { in: activeDeptIds }, archivedAt: null } }),
+          db.quiz.count({
+            where: {
+              course: { departmentId: { in: activeDeptIds } },
+              status: "SUBMITTED",
+              archivedAt: null,
+            },
+          }),
+        ])
+      : [0, 0];
 
   return (
     <AppShell
@@ -45,7 +54,9 @@ export default async function HeadDashboardPage() {
           Department head dashboard
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          {department ? `${department.name} (${department.code})` : "No department assigned yet."}
+          {departments.length > 0
+            ? departments.map((d) => d.name).join(" · ")
+            : "No department assigned yet."}
         </p>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -72,10 +83,23 @@ export default async function HeadDashboardPage() {
               No quizzes awaiting approval
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Submitted quizzes from your department will appear here in Phase 5.
+              Submitted quizzes from your assigned department(s) will appear in{" "}
+              <Link href="/head/approvals" className="text-[var(--brand-primary)] hover:underline">
+                Approvals
+              </Link>
+              .
             </p>
           </div>
-        ) : null}
+        ) : (
+          <div className="mt-6">
+            <Link
+              href="/head/approvals"
+              className="inline-flex h-10 items-center rounded-[8px] bg-[var(--brand-primary)] px-4 text-sm font-medium text-white hover:opacity-95"
+            >
+              Review {pendingQuizzes} pending quiz{pendingQuizzes === 1 ? "" : "zes"}
+            </Link>
+          </div>
+        )}
       </div>
     </AppShell>
   );

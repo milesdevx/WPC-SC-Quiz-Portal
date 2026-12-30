@@ -35,7 +35,7 @@ curl -k https://quiz.wptc.local/api/v1/health
 
 ## 4. Backups & Tested Restore Procedure
 
-The `backup` service runs `scripts/backup.sh` nightly at 02:00 `Africa/Addis_Ababa`, compresses with `gzip -9`, verifies integrity via `gzip -t`, and deletes archives older than 14 days.
+The `backup` service runs `scripts/backup.sh` nightly at 02:00 `Africa/Nairobi`, compresses with `gzip -9`, verifies integrity via `gzip -t`, and deletes archives older than 14 days.
 
 Manual backup:
 

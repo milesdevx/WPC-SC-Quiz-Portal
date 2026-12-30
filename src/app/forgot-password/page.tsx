@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
 
         <div className="mt-4 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3 text-sm text-[var(--text-secondary)]">
           <p className="font-medium text-[var(--text-primary)]">Contact support</p>
-          <p className="mt-1">{COLLEGE_INFO.phone}</p>
+          <p className="mt-1">{COLLEGE_INFO.email}</p>
           <p>{COLLEGE_INFO.email}</p>
         </div>
 

@@ -19,7 +19,7 @@ export const createQuizSchema = z.object({
   durationMinutes: z.coerce.number().int().min(1).max(600),
   maxAttempts: z.coerce.number().int().min(1).max(10).default(1),
   passMarkPercent: z.coerce.number().min(0).max(100).default(50),
-  accessCode: z.string().trim().min(4).max(32).optional().or(z.literal("")),
+  accessCode: z.string().trim().min(4).max(32).nullable().optional().or(z.literal("")),
   shuffleQuestions: z.boolean().default(true),
   shuffleOptions: z.boolean().default(true),
   allowNegativeMarking: z.boolean().default(false),
@@ -29,7 +29,27 @@ export const createQuizSchema = z.object({
   questionIds: z.array(z.string().uuid()).default([]),
 });
 
-export const updateQuizSchema = createQuizSchema.partial().omit({ courseId: true });
+export const updateQuizSchema = z.object({
+  title: z.string().trim().min(2, "Title is required").max(200).optional(),
+  titleAm: z.string().trim().max(200).optional().or(z.literal("")),
+  instructions: z.string().trim().max(5000).optional().or(z.literal("")),
+  selectionMode: z.enum(["FIXED", "RANDOM"]).optional(),
+  randomRules: z.array(randomRuleSchema).max(20).optional(),
+  openAt: z.string().min(1, "Opening time is required").optional(),
+  closeAt: z.string().min(1, "Closing time is required").optional(),
+  durationMinutes: z.coerce.number().int().min(1).max(600).optional(),
+  maxAttempts: z.coerce.number().int().min(1).max(10).optional(),
+  passMarkPercent: z.coerce.number().min(0).max(100).optional(),
+  accessCode: z.string().trim().min(4).max(32).nullable().optional().or(z.literal("")),
+  shuffleQuestions: z.boolean().optional(),
+  shuffleOptions: z.boolean().optional(),
+  allowNegativeMarking: z.boolean().optional(),
+  allowPartialCredit: z.boolean().optional(),
+  lockSingleSession: z.boolean().optional(),
+  resultReleasePolicy: z.enum(["AFTER_SUBMISSION", "AFTER_CLOSE", "MANUAL"]).optional(),
+  sectionIds: z.array(z.string().uuid()).min(1, "Assign at least one section").optional(),
+  questionIds: z.array(z.string().uuid()).optional(),
+});
 
 export const accommodationSchema = z.object({
   studentIdentifier: z.string().trim().min(1, "Enter student ID or email"),
@@ -54,7 +74,9 @@ export function canTransitionQuiz(from: QuizStatus, to: QuizStatus, role: Role):
     return role === "DEPT_HEAD" && from === "SUBMITTED";
   }
   if (to === "PUBLISHED") {
-    return (role === "INSTRUCTOR" || role === "DEPT_HEAD") && from === "APPROVED";
+    return (
+      (role === "INSTRUCTOR" || role === "DEPT_HEAD") && (from === "APPROVED" || from === "CLOSED")
+    );
   }
   if (to === "CLOSED") {
     return (role === "INSTRUCTOR" || role === "DEPT_HEAD") && from === "PUBLISHED";

@@ -59,7 +59,7 @@ export function LoginForm({ selfRegistrationEnabled }: { selfRegistrationEnabled
           htmlFor="identifier"
           className="block text-sm font-medium text-[var(--text-primary)]"
         >
-          Student ID or email
+          Username, Student ID, or email
         </label>
         <Input
           id="identifier"
@@ -69,25 +69,13 @@ export function LoginForm({ selfRegistrationEnabled }: { selfRegistrationEnabled
           required
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="e.g. WPC/2026/001 or name@wptc.edu.et"
         />
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-[var(--text-primary)]"
-          >
-            Password
-          </label>
-          <Link
-            href="/forgot-password"
-            className="text-xs font-medium text-[var(--brand-primary)] hover:underline underline-offset-4"
-          >
-            Forgot password?
-          </Link>
-        </div>
+        <label htmlFor="password" className="block text-sm font-medium text-[var(--text-primary)]">
+          Password
+        </label>
         <div className="relative">
           <Input
             id="password"

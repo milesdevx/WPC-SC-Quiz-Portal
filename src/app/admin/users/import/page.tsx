@@ -24,9 +24,7 @@ export default async function AdminUsersImportPage() {
         { label: "CSV import" },
       ]}
     >
-      <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-        <CsvImportClient />
-      </div>
+      <CsvImportClient />
     </AppShell>
   );
 }

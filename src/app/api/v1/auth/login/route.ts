@@ -11,12 +11,13 @@ import {
   LAB_IP_WINDOW_MS,
   resetRateLimitKey,
 } from "@/lib/auth/rate-limit";
-import { createSession, roleHomePath, setSessionCookie } from "@/lib/auth/session";
+import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { getLoginLockoutConfig } from "@/lib/auth/settings";
 import { db } from "@/lib/db";
+import { resolvePostLoginRedirect } from "@/lib/user-preferences";
 
 const loginSchema = z.object({
-  identifier: z.string().trim().min(1, "Enter your student ID or email"),
+  identifier: z.string().trim().min(1, "Enter your username, student ID, or email"),
   password: z.string().min(1, "Enter your password"),
 });
 
@@ -33,7 +34,10 @@ export async function POST(request: Request) {
 
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
-    return zodValidationError(parsed.error, "Enter your student ID or email and password.");
+    return zodValidationError(
+      parsed.error,
+      "Enter your username, student ID, or email and password.",
+    );
   }
 
   const { ipAddress, userAgent } = extractRequestMeta(request);
@@ -55,11 +59,17 @@ export async function POST(request: Request) {
   const user = await db.user.findFirst({
     where: {
       archivedAt: null,
-      OR: [{ email: normalizedLower }, { studentId: { equals: identifier, mode: "insensitive" } }],
+      OR: [
+        { username: { equals: identifier, mode: "insensitive" } },
+        { email: normalizedLower },
+        { studentId: { equals: identifier, mode: "insensitive" } },
+        { employeeId: { equals: identifier, mode: "insensitive" } },
+      ],
     },
     select: {
       id: true,
       role: true,
+      username: true,
       email: true,
       studentId: true,
       fullName: true,
@@ -79,7 +89,7 @@ export async function POST(request: Request) {
       metaJson: { reason: "user_not_found", identifier },
       request,
     });
-    return apiError(401, "UNAUTHORIZED", "Invalid student ID, email, or password.");
+    return apiError(401, "UNAUTHORIZED", "Invalid username, student ID, email, or password.");
   }
 
   const now = new Date();
@@ -147,7 +157,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return apiError(401, "UNAUTHORIZED", "Invalid student ID, email, or password.");
+    return apiError(401, "UNAUTHORIZED", "Invalid username, student ID, email, or password.");
   }
 
   await db.user.update({
@@ -172,7 +182,12 @@ export async function POST(request: Request) {
     request,
   });
 
-  const redirectTo = user.mustChangePassword ? "/change-password" : roleHomePath(user.role);
+  const redirectTo = await resolvePostLoginRedirect({
+    prisma: db,
+    userId: user.id,
+    role: user.role,
+    mustChangePassword: user.mustChangePassword,
+  });
   const response = NextResponse.json({
     user: {
       id: user.id,

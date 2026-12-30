@@ -1,39 +1,29 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { logger } from "@/lib/logger";
+import { checkDatabaseHealth, getUptimeSeconds } from "@/lib/system-health";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const startedAt = Date.now();
-  try {
-    await db.$queryRaw`SELECT 1`;
-    return NextResponse.json(
-      {
-        status: "ok",
-        service: "wpc-sc-quiz-portal",
-        timestamp: new Date().toISOString(),
-        database: {
-          status: "connected",
-          latencyMs: Date.now() - startedAt,
-        },
-      },
-      { status: 200 },
-    );
-  } catch (error) {
-    logger.error("Health check database failure", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return NextResponse.json(
-      {
-        status: "degraded",
-        service: "wpc-sc-quiz-portal",
-        timestamp: new Date().toISOString(),
-        database: {
-          status: "disconnected",
-        },
-      },
-      { status: 503 },
-    );
-  }
+  const dbHealth = await checkDatabaseHealth();
+  const isHealthy = dbHealth.status === "connected";
+
+  return NextResponse.json(
+    {
+      status: isHealthy ? "ok" : "degraded",
+      service: "wpc-sc-quiz-portal",
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: getUptimeSeconds(),
+      database: isHealthy
+        ? {
+            status: "connected",
+            latencyMs: dbHealth.latencyMs,
+          }
+        : {
+            status: "disconnected",
+            errorCode: dbHealth.error?.code ?? "UNKNOWN",
+            errorTitle: dbHealth.error?.title ?? "Database unavailable",
+          },
+    },
+    { status: isHealthy ? 200 : 503 },
+  );
 }

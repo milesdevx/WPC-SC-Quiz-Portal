@@ -28,8 +28,8 @@ Built specifically for WPC-SC's 9 departments, Ethiopian/Gregorian calendar and 
 
 - Shared computer labs (multiple users behind one IP) and mobile phones (360px+).
 - Unstable power and LAN connectivity; no internet at runtime.
-- Local time zone: `Africa/Addis_Ababa`.
-- Self-hosted assets only (college logo in `/public/logo.png`).
+- Local time zone: `Africa/Nairobi` (EAT, UTC+3).
+- Self-hosted assets only (college logo in `/public/logo.png`, login campus photo in `/public/images/campus-gate.jpg`).
 
 ## Capabilities and Constraints
 
@@ -41,7 +41,7 @@ Built specifically for WPC-SC's 9 departments, Ethiopian/Gregorian calendar and 
 ## Brand Commitments
 
 - **Name:** WPC-SC Quiz Portal — Wolkite Polytechnic College and Satellite Campus (ወልቂጤ ፖሊ-ቴክኒክ ኮሌጅ).
-- **Website & contact:** https://ict.wptc.edu.et/ · 0113301693 · info@wptc.edu.et.
+- **Website & contact:** https://ict.wptc.edu.et/ · info@wptc.edu.et.
 - **Asset:** `/public/logo.png`. No Moodle logo or Moodle assets.
 - **Palette:** Derived from `/public/logo.png` — primary deep blue (`#1b528c`), accent crimson (`#a61c1c`), neutral light gray canvas (`#f3f5f8`), crisp white cards, thin borders, 8px corners.
 - **Mode:** Calm, clear, fast, Moodle-style (`Operate` mode — scannability, restraint, familiar patterns). No decorative animation on the exam screen.

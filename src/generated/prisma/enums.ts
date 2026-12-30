@@ -20,6 +20,14 @@ export const Role = {
 export type Role = (typeof Role)[keyof typeof Role]
 
 
+export const AcademicLevel = {
+  DIPLOMA: 'DIPLOMA',
+  DEGREE: 'DEGREE'
+} as const
+
+export type AcademicLevel = (typeof AcademicLevel)[keyof typeof AcademicLevel]
+
+
 export const UserStatus = {
   ACTIVE: 'ACTIVE',
   PENDING_APPROVAL: 'PENDING_APPROVAL',

@@ -1,0 +1,1083 @@
+"use client";
+
+import { Building2, CalendarDays, CheckCircle2, Layers, Library, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  EditDepartmentButton,
+  EditProgramButton,
+  EditTermButton,
+} from "@/components/admin/edit-academic-modals";
+import { EditCourseButton } from "@/components/admin/edit-course-modal";
+import { EditSectionButton } from "@/components/admin/edit-section-modal";
+import { SectionRosterPanel } from "@/components/admin/section-roster-panel";
+import {
+  ArchiveButton,
+  CreateCourseForm,
+  CreateDepartmentForm,
+  CreateProgramForm,
+  CreateSectionForm,
+  CreateTermForm,
+} from "@/components/admin/simple-crud-managers";
+import { Badge } from "@/components/ui/badge";
+
+export type AcademicTab = "departments" | "programs" | "courses" | "sections" | "terms";
+
+export interface HubDivision {
+  id: string;
+  code: string;
+  shortName: string;
+}
+
+export interface HubDepartment {
+  id: string;
+  code: string;
+  name: string;
+  colorHex: string;
+  divisionId: string | null;
+  division: { code: string; shortName: string } | null;
+  campus: { name: string } | null;
+  _count: { courses: number; programs: number; users: number };
+}
+
+export interface HubProgram {
+  id: string;
+  code: string;
+  name: string;
+  divisionId: string | null;
+  departmentId: string;
+  department: { code: string; name: string };
+}
+
+export interface HubCourse {
+  id: string;
+  code: string;
+  title: string;
+  creditHours: number;
+  divisionId: string | null;
+  departmentId: string;
+  department: { code: string; name: string };
+  _count: { sections: number };
+}
+
+export interface HubSection {
+  id: string;
+  code: string;
+  name: string;
+  courseId: string;
+  course: { code: string; title: string; divisionId: string | null };
+  term: { code: string };
+  _count: { enrollments: number };
+}
+
+export interface HubTerm {
+  id: string;
+  code: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  isCurrent: boolean;
+}
+
+export function AcademicHub({
+  actorRole,
+  isGlobal,
+  initialTab,
+  initialDeptId,
+  divisions,
+  departments,
+  programs,
+  courses,
+  sections,
+  terms,
+}: {
+  actorRole: string;
+  isGlobal: boolean;
+  initialTab: AcademicTab;
+  initialDeptId?: string | null;
+  divisions: HubDivision[];
+  departments: HubDepartment[];
+  programs: HubProgram[];
+  courses: HubCourse[];
+  sections: HubSection[];
+  terms: HubTerm[];
+}) {
+  const router = useRouter();
+  const isDeptHead = actorRole === "DEPT_HEAD";
+  const allowedTabs: { id: AcademicTab; label: string; icon: typeof Building2; count: number }[] =
+    useMemo(() => {
+      const all: { id: AcademicTab; label: string; icon: typeof Building2; count: number }[] = [
+        { id: "departments", label: "Departments", icon: Building2, count: departments.length },
+        { id: "programs", label: "Programs", icon: Layers, count: programs.length },
+        { id: "courses", label: "Courses", icon: Library, count: courses.length },
+        { id: "terms", label: "Terms", icon: CalendarDays, count: terms.length },
+        { id: "sections", label: "Sections & Roster", icon: Users, count: sections.length },
+      ];
+      return isDeptHead ? all.filter((t) => t.id === "courses" || t.id === "sections") : all;
+    }, [
+      isDeptHead,
+      departments.length,
+      programs.length,
+      courses.length,
+      sections.length,
+      terms.length,
+    ]);
+
+  const safeInitial = allowedTabs.some((t) => t.id === initialTab)
+    ? initialTab
+    : (allowedTabs[0]?.id ?? "courses");
+  const [activeTab, setActiveTab] = useState<AcademicTab>(safeInitial);
+  const [divisionFilter, setDivisionFilter] = useState<string>("ALL");
+  const validInitialDept =
+    initialDeptId && departments.some((d) => d.id === initialDeptId) ? initialDeptId : null;
+  const [selectedDeptId, setSelectedDeptId] = useState<string | null>(validInitialDept);
+  const [setupStarted, setSetupStarted] = useState<boolean>(
+    isDeptHead || Boolean(validInitialDept),
+  );
+  const [isNewSetupMode, setIsNewSetupMode] = useState<boolean>(false);
+
+  function switchTab(tab: AcademicTab) {
+    setActiveTab(tab);
+    const deptParam = selectedDeptId ? `&deptId=${encodeURIComponent(selectedDeptId)}` : "";
+    router.replace(`/admin/academic?tab=${tab}${deptParam}`, { scroll: false });
+  }
+
+  function startGuidedSetup(deptId: string) {
+    setIsNewSetupMode(false);
+    setSelectedDeptId(deptId);
+    setSetupStarted(true);
+    setActiveTab("departments");
+    router.replace(`/admin/academic?tab=departments&deptId=${encodeURIComponent(deptId)}`, {
+      scroll: false,
+    });
+  }
+
+  function startNewProgramSetup() {
+    setIsNewSetupMode(true);
+    setSelectedDeptId(null);
+    setSetupStarted(true);
+    setActiveTab("departments");
+    router.replace("/admin/academic?tab=departments", { scroll: false });
+  }
+
+  function switchProgramContext() {
+    setIsNewSetupMode(false);
+    setSetupStarted(false);
+    router.replace("/admin/academic", { scroll: false });
+  }
+
+  const scopedDepartments = useMemo(
+    () =>
+      divisionFilter === "ALL"
+        ? departments
+        : departments.filter((d) => d.divisionId === divisionFilter),
+    [departments, divisionFilter],
+  );
+  const selectedDept = useMemo(
+    () => departments.find((d) => d.id === selectedDeptId) ?? null,
+    [departments, selectedDeptId],
+  );
+  const activeDeptIdForScope = setupStarted && !isDeptHead && selectedDept ? selectedDept.id : null;
+  const scopedPrograms = useMemo(
+    () =>
+      activeDeptIdForScope
+        ? programs.filter((p) => p.departmentId === activeDeptIdForScope)
+        : divisionFilter === "ALL"
+          ? programs
+          : programs.filter((p) => p.divisionId === divisionFilter),
+    [programs, divisionFilter, activeDeptIdForScope],
+  );
+  const scopedCourses = useMemo(
+    () =>
+      activeDeptIdForScope
+        ? courses.filter((c) => c.departmentId === activeDeptIdForScope)
+        : divisionFilter === "ALL"
+          ? courses
+          : courses.filter((c) => c.divisionId === divisionFilter),
+    [courses, divisionFilter, activeDeptIdForScope],
+  );
+  const scopedSections = useMemo(() => {
+    if (activeDeptIdForScope) {
+      const courseIds = new Set(scopedCourses.map((c) => c.id));
+      return sections.filter((s) => courseIds.has(s.courseId));
+    }
+    return divisionFilter === "ALL"
+      ? sections
+      : sections.filter((s) => s.course.divisionId === divisionFilter);
+  }, [sections, divisionFilter, activeDeptIdForScope, scopedCourses]);
+
+  const scopedDivisions =
+    divisionFilter === "ALL" ? divisions : divisions.filter((d) => d.id === divisionFilter);
+
+  const setupSteps = [
+    {
+      step: 1,
+      tab: "departments" as AcademicTab,
+      title: "Academic Levels",
+      hint: isNewSetupMode
+        ? "Create your first academic level"
+        : scopedDepartments.length > 0
+          ? `${scopedDepartments.length} added`
+          : "Diploma or Degree",
+      done: isNewSetupMode ? false : scopedDepartments.length > 0,
+    },
+    {
+      step: 2,
+      tab: "programs" as AcademicTab,
+      title: "Study Programs",
+      hint: isNewSetupMode
+        ? "Optional Degree / TVET"
+        : scopedPrograms.length > 0
+          ? `${scopedPrograms.length} added`
+          : "Optional Degree / TVET",
+      done: isNewSetupMode ? false : scopedPrograms.length > 0,
+    },
+    {
+      step: 3,
+      tab: "courses" as AcademicTab,
+      title: "Courses",
+      hint: isNewSetupMode
+        ? "Add courses"
+        : scopedCourses.length > 0
+          ? `${scopedCourses.length} added`
+          : "Add courses",
+      done: isNewSetupMode ? false : scopedCourses.length > 0,
+    },
+    {
+      step: 4,
+      tab: "terms" as AcademicTab,
+      title: "Terms",
+      hint: isNewSetupMode
+        ? "Academic year & semester"
+        : terms.length > 0
+          ? `${terms.length} added`
+          : "Academic year & semester",
+      done: isNewSetupMode ? false : terms.length > 0,
+    },
+    {
+      step: 5,
+      tab: "sections" as AcademicTab,
+      title: "Sections & Roster",
+      hint: isNewSetupMode
+        ? "Assign staff & students"
+        : scopedSections.length > 0
+          ? `${scopedSections.length} added`
+          : "Assign staff & students",
+      done: isNewSetupMode ? false : scopedSections.length > 0,
+    },
+  ];
+  const completedSteps = setupSteps.filter((s) => s.done).length;
+  const progressPercent =
+    setupSteps.length > 0 ? Math.round((completedSteps / setupSteps.length) * 100) : 0;
+  const activeStepIndex = setupSteps.findIndex((s) => s.tab === activeTab);
+  const prevStep = activeStepIndex > 0 ? setupSteps[activeStepIndex - 1] : undefined;
+  const nextStep = activeStepIndex >= 0 ? setupSteps[activeStepIndex + 1] : undefined;
+
+  // Smooth animated bar width and completion percentage (starts at 0% on first mount only)
+  const [animatedPercent, setAnimatedPercent] = useState(0);
+  const [displayPercent, setDisplayPercent] = useState(0);
+  const prevPercentRef = useRef(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setAnimatedPercent(progressPercent);
+      setDisplayPercent(progressPercent);
+      prevPercentRef.current = progressPercent;
+      return;
+    }
+
+    const barRaf = window.requestAnimationFrame(() => {
+      setAnimatedPercent(progressPercent);
+    });
+
+    const start = prevPercentRef.current;
+    const target = progressPercent;
+    prevPercentRef.current = target;
+
+    if (start === target) {
+      return () => window.cancelAnimationFrame(barRaf);
+    }
+
+    const durationMs = 550;
+    const startTime = performance.now();
+    let countRaf = 0;
+
+    const tick = (now: number) => {
+      const elapsed = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - (1 - elapsed) ** 3;
+      setDisplayPercent(Math.round(start + (target - start) * eased));
+      if (elapsed < 1) {
+        countRaf = window.requestAnimationFrame(tick);
+      }
+    };
+
+    countRaf = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(barRaf);
+      window.cancelAnimationFrame(countRaf);
+    };
+  }, [progressPercent]);
+
+  return (
+    <div className="space-y-6 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            Academic Management
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {isDeptHead
+              ? "Manage your department's courses, sections, and student/instructor rosters."
+              : "Manage departments, study programs, courses, sections, rosters, and terms in one place."}
+          </p>
+        </div>
+
+        {isGlobal && divisions.length > 1 ? (
+          <fieldset
+            className="inline-flex flex-wrap items-center gap-1 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-1"
+            aria-label="Program filter"
+          >
+            <button
+              type="button"
+              onClick={() => setDivisionFilter("ALL")}
+              className={`rounded-[7px] px-3 py-1.5 text-xs font-semibold transition-all ${
+                divisionFilter === "ALL"
+                  ? "bg-[var(--brand-primary)] text-white shadow-xs"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              All Programs
+            </button>
+            {divisions.map((div) => (
+              <button
+                key={div.id}
+                type="button"
+                onClick={() => setDivisionFilter(div.id)}
+                className={`rounded-[7px] px-3 py-1.5 text-xs font-semibold transition-all ${
+                  divisionFilter === div.id
+                    ? "bg-[var(--brand-primary)] text-white shadow-xs"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {div.shortName}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
+      </div>
+
+      {/* Program Selection Step (before Setup Progress) */}
+      {!isDeptHead && !setupStarted ? (
+        <section
+          aria-label="Select an active program"
+          className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/35 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Select an Active Program
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Choose a program below to start its 5-step guided academic setup.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={startNewProgramSetup}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-muted)]"
+              >
+                <span aria-hidden="true">+</span>
+                <span>New Program</span>
+              </button>
+              {selectedDeptId ? (
+                <button
+                  type="button"
+                  onClick={() => startGuidedSetup(selectedDeptId)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white shadow-xs transition-opacity hover:opacity-95"
+                >
+                  <span>Continue</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {scopedDepartments.length > 0 ? (
+            <div className="overflow-x-auto rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                    <th className="py-2.5 pl-4 pr-3">Name</th>
+                    <th className="py-2.5 pr-3">Program</th>
+                    <th className="py-2.5 pr-3">Campus</th>
+                    <th className="py-2.5 pr-3">Courses</th>
+                    <th className="py-2.5 pr-3">Users</th>
+                    <th className="py-2.5 pr-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {scopedDepartments.map((d) => {
+                    const isSelected = selectedDeptId === d.id;
+                    return (
+                      <tr
+                        key={d.id}
+                        onClick={() => setSelectedDeptId(d.id)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-[var(--brand-primary-soft)]/70"
+                            : "hover:bg-[var(--bg-muted)]/50"
+                        }`}
+                      >
+                        <td className="py-3 pl-4 pr-3">
+                          <span className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+                            <span
+                              className="inline-block h-3 w-3 shrink-0 rounded-full"
+                              style={{ backgroundColor: d.colorHex }}
+                            />
+                            {d.name}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-3">
+                          {d.division ? (
+                            <Badge tone={d.division.code === "DEGREE" ? "info" : "neutral"}>
+                              {d.division.shortName}
+                            </Badge>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="py-3 pr-3 text-xs text-[var(--text-secondary)]">
+                          {d.campus?.name ?? "—"}
+                        </td>
+                        <td className="py-3 pr-3 tabular-nums">{d._count.courses}</td>
+                        <td className="py-3 pr-3 tabular-nums">{d._count.users}</td>
+                        <td className="py-3 pr-4 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedDeptId(d.id);
+                            }}
+                            className={`rounded-[7px] border px-3 py-1 text-xs font-semibold transition-colors ${
+                              isSelected
+                                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
+                                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                            }`}
+                          >
+                            {isSelected ? "Selected" : "Select"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                No active programs found yet.
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Create your first department/program to begin the guided academic setup.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSetupStarted(true);
+                  setActiveTab("departments");
+                }}
+                className="mt-4 inline-flex h-9 items-center rounded-[8px] bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white hover:opacity-95"
+              >
+                Create first program
+              </button>
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      {/* Selected Program Context Banner */}
+      {!isDeptHead && setupStarted && selectedDept ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--brand-primary)]/30 bg-[var(--brand-primary-soft)]/50 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2.5 text-sm">
+            <span
+              className="inline-block h-3 w-3 rounded-full"
+              style={{ backgroundColor: selectedDept.colorHex }}
+            />
+            <span className="font-semibold text-[var(--text-primary)]">
+              Academic Setup: {selectedDept.name}
+            </span>
+            {selectedDept.division ? (
+              <Badge tone={selectedDept.division.code === "DEGREE" ? "info" : "neutral"}>
+                {selectedDept.division.shortName}
+              </Badge>
+            ) : null}
+            {selectedDept.campus ? (
+              <span className="text-xs text-[var(--text-secondary)]">
+                {selectedDept.campus.name}
+              </span>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={switchProgramContext}
+            className="rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+          >
+            Switch program
+          </button>
+        </div>
+      ) : null}
+
+      {/* Guided Setup Progress (SUPERADMIN / ADMIN) */}
+      {!isDeptHead && setupStarted ? (
+        <section
+          aria-label="Academic setup progress"
+          className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-4 sm:p-5"
+        >
+          {/* Header Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Setup Progress — {completedSteps} of {setupSteps.length} Complete
+              </h2>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors duration-300 ${
+                  progressPercent === 100
+                    ? "bg-[var(--status-success-bg)] text-[var(--status-success)]"
+                    : "bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"
+                }`}
+              >
+                {displayPercent}%
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {prevStep ? (
+                <button
+                  type="button"
+                  onClick={() => switchTab(prevStep.tab)}
+                  className="inline-flex h-8 items-center rounded-[7px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  ← Step {prevStep.step}: {prevStep.title}
+                </button>
+              ) : null}
+              {nextStep ? (
+                <button
+                  type="button"
+                  onClick={() => switchTab(nextStep.tab)}
+                  className="inline-flex h-8 items-center rounded-[7px] border border-[var(--brand-primary)]/30 bg-[var(--brand-primary-soft)] px-2.5 text-xs font-semibold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-white"
+                >
+                  Next: Step {nextStep.step} ({nextStep.title}) →
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Slim Progress Bar */}
+          <div
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)] ring-1 ring-[var(--border-subtle)]"
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Setup completion progress"
+          >
+            <div
+              className={`h-full rounded-full transition-all duration-700 ease-out motion-reduce:transition-none ${
+                progressPercent === 100 ? "bg-[var(--status-success)]" : "bg-[var(--brand-primary)]"
+              }`}
+              style={{ width: `${animatedPercent}%` }}
+            />
+          </div>
+
+          {/* 5-Step Responsive Navigation */}
+          <ol
+            aria-label="Academic setup steps"
+            className="flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-5"
+          >
+            {setupSteps.map((item) => {
+              const isCurrent = activeTab === item.tab;
+              return (
+                <li key={item.tab} className="min-w-[180px] flex-1 sm:min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => switchTab(item.tab)}
+                    aria-current={isCurrent ? "step" : undefined}
+                    className={`group flex h-full w-full items-center gap-3 rounded-[10px] border px-3.5 py-3 text-left transition-all ${
+                      isCurrent
+                        ? "border-[var(--brand-primary)] bg-[var(--bg-surface)] shadow-sm ring-2 ring-[var(--brand-primary)]/15"
+                        : item.done
+                          ? "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--status-success)]/40 hover:shadow-xs"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 hover:border-[var(--border-strong)]"
+                    }`}
+                  >
+                    {item.done ? (
+                      <span className="wpcsc-check-pop flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--status-success-bg)] text-[var(--status-success)]">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-300 ${
+                          isCurrent
+                            ? "bg-[var(--brand-primary)] text-white"
+                            : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {item.step}
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={`block truncate text-xs font-semibold ${
+                          isCurrent ? "text-[var(--brand-primary)]" : "text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {item.step}. {item.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-[var(--text-muted)]">
+                        {item.hint}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ) : isDeptHead ? (
+        <nav
+          aria-label="Academic sections"
+          className="flex flex-wrap gap-1 border-b border-[var(--border-subtle)] pb-2"
+        >
+          {allowedTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchTab(tab.id)}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex items-center gap-2 rounded-[8px] px-3.5 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{tab.label}</span>
+                <span className="rounded-full bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs tabular-nums text-[var(--text-muted)]">
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      ) : null}
+
+      {isDeptHead || setupStarted ? (
+        <div key={activeTab} className="wpcsc-step-fade-in">
+          {/* DEPARTMENTS */}
+          {activeTab === "departments" && !isDeptHead ? (
+            <div className="space-y-5">
+              <CreateDepartmentForm divisions={scopedDivisions} />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Name</th>
+                      <th className="py-2 pr-4">Program</th>
+                      <th className="py-2 pr-4">Campus</th>
+                      <th className="py-2 pr-4">Courses</th>
+                      <th className="py-2 pr-4">Users</th>
+                      <th className="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {scopedDepartments.map((d) => (
+                      <tr key={d.id}>
+                        <td className="py-2.5 pr-4">
+                          <span className="inline-flex items-center gap-2 font-medium">
+                            <span
+                              className="inline-block h-3 w-3 rounded-full"
+                              style={{ backgroundColor: d.colorHex }}
+                            />
+                            {d.name}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          {d.division ? (
+                            <Badge tone={d.division.code === "DEGREE" ? "info" : "neutral"}>
+                              {d.division.shortName}
+                            </Badge>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
+                          {d.campus?.name ?? "—"}
+                        </td>
+                        <td className="py-2.5 pr-4 tabular-nums">{d._count.courses}</td>
+                        <td className="py-2.5 pr-4 tabular-nums">{d._count.users}</td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <EditDepartmentButton
+                              department={{ id: d.id, name: d.name, colorHex: d.colorHex }}
+                            />
+                            <ArchiveButton
+                              endpoint={`/api/v1/departments/${d.id}`}
+                              label={`Archive ${d.name}`}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {scopedDepartments.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
+                          No departments in this program yet.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
+          {/* PROGRAMS */}
+          {activeTab === "programs" && !isDeptHead ? (
+            <div className="space-y-5">
+              <CreateProgramForm
+                departments={scopedDepartments.map((d) => ({
+                  id: d.id,
+                  code: d.code,
+                  name: d.name,
+                }))}
+              />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Code</th>
+                      <th className="py-2 pr-4">Study Program Name</th>
+                      <th className="py-2 pr-4">Department</th>
+                      <th className="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {scopedPrograms.map((p) => (
+                      <tr key={p.id}>
+                        <td className="py-2.5 pr-4 font-mono text-xs">{p.code}</td>
+                        <td className="py-2.5 pr-4 font-medium">{p.name}</td>
+                        <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
+                          {p.department.name} ({p.department.code})
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <EditProgramButton program={{ id: p.id, code: p.code, name: p.name }} />
+                            <ArchiveButton
+                              endpoint={`/api/v1/programs/${p.id}`}
+                              label={`Delete ${p.name}`}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {scopedPrograms.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
+                          No study programs added yet.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
+          {/* COURSES */}
+          {activeTab === "courses" ? (
+            <div className="space-y-5">
+              <CreateCourseForm
+                departments={scopedDepartments.map((d) => ({
+                  id: d.id,
+                  code: d.code,
+                  name: d.name,
+                }))}
+              />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[580px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Code</th>
+                      <th className="py-2 pr-4">Title</th>
+                      <th className="py-2 pr-4">Department</th>
+                      <th className="py-2 pr-4">Credits</th>
+                      <th className="py-2 pr-4">Sections</th>
+                      <th className="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {scopedCourses.map((c) => (
+                      <tr key={c.id}>
+                        <td className="py-2.5 pr-4 font-mono text-xs">{c.code}</td>
+                        <td className="py-2.5 pr-4 font-medium">{c.title}</td>
+                        <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
+                          {c.department.name} ({c.department.code})
+                        </td>
+                        <td className="py-2.5 pr-4 tabular-nums">{c.creditHours}</td>
+                        <td className="py-2.5 pr-4 tabular-nums">{c._count.sections}</td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <EditCourseButton
+                              course={{
+                                id: c.id,
+                                code: c.code,
+                                title: c.title,
+                                creditHours: c.creditHours,
+                              }}
+                            />
+                            <ArchiveButton
+                              endpoint={`/api/v1/courses/${c.id}`}
+                              label={`Archive ${c.title}`}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {scopedCourses.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
+                          No courses added yet.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
+          {/* SECTIONS & ROSTER */}
+          {activeTab === "sections" ? (
+            <div className="space-y-5">
+              {terms.length === 0 ? (
+                <p className="rounded-[8px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                  Add an academic term in the <strong>Terms</strong> tab before creating sections.
+                </p>
+              ) : null}
+              <CreateSectionForm
+                courses={scopedCourses.map((c) => ({ id: c.id, code: c.code, title: c.title }))}
+                terms={terms.map((t) => ({ id: t.id, code: t.code, name: t.name }))}
+              />
+              <SectionRosterPanel
+                sections={scopedSections.map((s) => ({
+                  id: s.id,
+                  courseId: s.courseId,
+                  label: `${s.course.code} — ${s.code} (${s.term.code})`,
+                }))}
+                courses={scopedCourses.map((c) => ({
+                  id: c.id,
+                  code: c.code,
+                  title: c.title,
+                  departmentId: c.departmentId,
+                }))}
+                departments={scopedDepartments.map((d) => ({
+                  id: d.id,
+                  name: d.name,
+                  divisionId: d.divisionId,
+                }))}
+                programs={scopedPrograms.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  departmentId: p.departmentId,
+                  divisionId: p.divisionId,
+                }))}
+              />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[540px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Course</th>
+                      <th className="py-2 pr-4">Term</th>
+                      <th className="py-2 pr-4">Code</th>
+                      <th className="py-2 pr-4">Name</th>
+                      <th className="py-2 pr-4">Students</th>
+                      <th className="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {scopedSections.map((s) => (
+                      <tr key={s.id}>
+                        <td className="py-2.5 pr-4 font-medium">
+                          {s.course.code} — {s.course.title}
+                        </td>
+                        <td className="py-2.5 pr-4 text-xs">{s.term.code}</td>
+                        <td className="py-2.5 pr-4 font-mono text-xs">{s.code}</td>
+                        <td className="py-2.5 pr-4">{s.name}</td>
+                        <td className="py-2.5 pr-4 tabular-nums">{s._count.enrollments}</td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <EditSectionButton
+                              section={{
+                                id: s.id,
+                                code: s.code,
+                                name: s.name,
+                                courseLabel: `${s.course.code} — ${s.course.title}`,
+                              }}
+                            />
+                            <ArchiveButton
+                              endpoint={`/api/v1/sections/${s.id}`}
+                              label={`Delete ${s.course.code} ${s.code}`}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {scopedSections.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
+                          No sections added yet.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+
+          {/* TERMS */}
+          {activeTab === "terms" && !isDeptHead ? (
+            <div className="space-y-5">
+              <CreateTermForm />
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="py-2 pr-4">Code</th>
+                      <th className="py-2 pr-4">Name</th>
+                      <th className="py-2 pr-4">Dates</th>
+                      <th className="py-2 pr-4">Current</th>
+                      <th className="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {terms.map((t) => (
+                      <tr key={t.id}>
+                        <td className="py-2.5 pr-4 font-mono text-xs">{t.code}</td>
+                        <td className="py-2.5 pr-4 font-medium">{t.name}</td>
+                        <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
+                          {t.startDate.slice(0, 10)} → {t.endDate.slice(0, 10)}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          {t.isCurrent ? <Badge tone="success">Current</Badge> : "—"}
+                        </td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <EditTermButton
+                              term={{
+                                id: t.id,
+                                code: t.code,
+                                name: t.name,
+                                startDate: t.startDate,
+                                endDate: t.endDate,
+                                isCurrent: t.isCurrent,
+                              }}
+                            />
+                            <ArchiveButton
+                              endpoint={`/api/v1/terms/${t.id}`}
+                              label={`Delete ${t.name}`}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {terms.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={5}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
+                          No academic terms added yet.
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Bottom Sequential Navigation & Completion Summary */}
+      {!isDeptHead && setupStarted ? (
+        <div className="space-y-4 border-t border-[var(--border-subtle)] pt-4">
+          {progressPercent === 100 && activeTab === "sections" ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] px-4 py-3.5">
+              <div className="flex items-center gap-2.5 text-sm">
+                <CheckCircle2
+                  className="wpcsc-check-pop h-5 w-5 shrink-0 text-[var(--status-success)]"
+                  aria-hidden="true"
+                />
+                <span className="font-semibold text-[var(--status-success)]">
+                  Setup Complete{selectedDept ? ` for ${selectedDept.name}` : ""}! All 5 steps are
+                  configured.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={switchProgramContext}
+                className="rounded-[7px] border border-[var(--status-success)]/40 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--status-success)] hover:bg-[var(--bg-muted)]"
+              >
+                Select another program
+              </button>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {prevStep ? (
+              <button
+                type="button"
+                onClick={() => switchTab(prevStep.tab)}
+                className="inline-flex h-9 items-center rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+              >
+                ← Previous: {prevStep.title}
+              </button>
+            ) : (
+              <span />
+            )}
+            {nextStep ? (
+              <button
+                type="button"
+                onClick={() => switchTab(nextStep.tab)}
+                className="inline-flex h-9 items-center rounded-[8px] bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white hover:opacity-95"
+              >
+                Continue to {nextStep.title} →
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

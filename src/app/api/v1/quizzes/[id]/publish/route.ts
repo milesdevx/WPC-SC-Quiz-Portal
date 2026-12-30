@@ -4,6 +4,7 @@ import { apiError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
+import { createNotificationsForUsers } from "@/lib/notifications";
 import { instructorOwnsCourse } from "@/lib/question-validation";
 import { canTransitionQuiz } from "@/lib/quiz-workflow";
 
@@ -20,7 +21,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const quiz = await db.quiz.findUnique({
     where: { id },
-    select: { id: true, courseId: true, status: true, course: { select: { departmentId: true } } },
+    select: {
+      id: true,
+      title: true,
+      courseId: true,
+      status: true,
+      course: { select: { code: true, departmentId: true } },
+      assignments: { select: { sectionId: true } },
+    },
   });
   if (!quiz) return apiError(404, "NOT_FOUND", "Quiz not found.");
 
@@ -55,6 +63,21 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     entityId: id,
     request,
   });
+
+  const sectionIds = quiz.assignments.map((a) => a.sectionId);
+  if (sectionIds.length > 0) {
+    const enrollments = await db.enrollment.findMany({
+      where: { sectionId: { in: sectionIds } },
+      select: { studentId: true },
+    });
+    await createNotificationsForUsers({
+      userIds: enrollments.map((e) => e.studentId),
+      type: "QUIZ_PUBLISHED",
+      title: `New quiz published: ${quiz.title}`,
+      body: `${quiz.course.code} — A new quiz is now scheduled and available for your section.`,
+      linkUrl: `/student/quizzes/${quiz.id}`,
+    });
+  }
 
   return NextResponse.json({ item: updated });
 }

@@ -25,6 +25,9 @@ import {
 } from "@/lib/exam-offline-queue";
 import { cn } from "@/lib/utils";
 
+const ACTIVE_EXAM_LOCK_MESSAGE =
+  "Your exam is in progress. You cannot leave this page until you submit your exam.";
+
 interface AnswerState {
   answerJson: unknown;
   isFlagged: boolean;
@@ -90,6 +93,7 @@ export function ExamRunner({
   });
 
   const textDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSubmittedRef = useRef(false);
 
   const sendEvent = useCallback(
     (
@@ -173,6 +177,59 @@ export function ExamRunner({
     return () => clearInterval(timer);
   }, [initialRemainingMs, submitted]);
 
+  // Prevent leaving an active exam via Back button, internal links, or closing the tab
+  useEffect(() => {
+    if (submitted) return;
+
+    const currentUrl = window.location.href;
+    const examPath = `/student/attempts/${attemptId}`;
+    window.history.pushState({ examGuard: true, attemptId }, "", currentUrl);
+
+    const onPopState = () => {
+      window.history.pushState({ examGuard: true, attemptId }, "", currentUrl);
+      setWarningMessage(ACTIVE_EXAM_LOCK_MESSAGE);
+      sendEvent("WINDOW_BLUR");
+    };
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = ACTIVE_EXAM_LOCK_MESSAGE;
+      return ACTIVE_EXAM_LOCK_MESSAGE;
+    };
+
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+
+      try {
+        const resolved = new URL(anchor.href, window.location.origin);
+        if (resolved.pathname !== examPath) {
+          event.preventDefault();
+          event.stopPropagation();
+          setWarningMessage(ACTIVE_EXAM_LOCK_MESSAGE);
+          sendEvent("WINDOW_BLUR");
+        }
+      } catch {
+        event.preventDefault();
+        event.stopPropagation();
+        setWarningMessage(ACTIVE_EXAM_LOCK_MESSAGE);
+      }
+    };
+
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onDocumentClick, true);
+
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onDocumentClick, true);
+    };
+  }, [attemptId, sendEvent, submitted]);
+
   // Log tab switches, blur, copy, and paste as instructor signals (no harsh accusations)
   useEffect(() => {
     if (submitted) return;
@@ -237,9 +294,13 @@ export function ExamRunner({
     return true;
   }
 
-  async function handleSubmitExam() {
+  const handleSubmitExam = useCallback(async () => {
     setSubmitting(true);
     try {
+      if (textDebounceRef.current) {
+        clearTimeout(textDebounceRef.current);
+        textDebounceRef.current = null;
+      }
       const res = await fetch(`/api/v1/attempts/${attemptId}/submit`, { method: "POST" });
       if (res.ok) {
         await clearAllOfflineExamData();
@@ -250,7 +311,15 @@ export function ExamRunner({
     } finally {
       setSubmitting(false);
     }
-  }
+  }, [attemptId, router]);
+
+  // Automatically submit as soon as the server-synced timer reaches 00:00
+  useEffect(() => {
+    if (submitted || remainingSeconds > 0 || autoSubmittedRef.current) return;
+    autoSubmittedRef.current = true;
+    setWarningMessage("Time is up. Submitting your exam automatically...");
+    void handleSubmitExam();
+  }, [handleSubmitExam, remainingSeconds, submitted]);
 
   const mm = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
   const ss = String(remainingSeconds % 60).padStart(2, "0");
@@ -262,22 +331,58 @@ export function ExamRunner({
   const unansweredCount = questions.filter((q) => !hasAnswer(q.questionId)).length;
 
   if (submitted) {
+    const answeredTotal = questions.filter((q) => hasAnswer(q.questionId)).length;
+    const isAuto = initialStatus === "AUTO_SUBMITTED" || remainingSeconds === 0;
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4">
-        <div className="w-full max-w-md rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-          <CheckCircle2
-            className="mx-auto h-10 w-10 text-[var(--status-success)]"
-            aria-hidden="true"
-          />
-          <h1 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">
-            Attempt submitted
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            Your answers for <strong>{quizTitle}</strong> have been saved on the server.
-          </p>
-          <Button className="mt-6" onClick={() => router.push("/student/quizzes")}>
-            Back to my quizzes
-          </Button>
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-12">
+        <div className="w-full max-w-lg overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
+          <div className="border-b border-[var(--border-subtle)] bg-[var(--status-success-bg)] px-6 py-7 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[var(--status-success)]/30 bg-[var(--bg-surface)] text-[var(--status-success)]">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--status-success)]">
+              {isAuto ? "Time expired · Auto-submitted" : "Submitted successfully"}
+            </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Attempt submitted
+            </h1>
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              Your answers for <strong>{quizTitle}</strong> have been securely saved on the server.
+            </p>
+          </div>
+
+          <div className="space-y-5 px-6 py-5">
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 px-4 py-3">
+                <dt className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                  Course
+                </dt>
+                <dd className="mt-0.5 truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {courseLabel}
+                </dd>
+              </div>
+              <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 px-4 py-3">
+                <dt className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                  Questions answered
+                </dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                  {answeredTotal} / {questions.length}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="text-center text-xs text-[var(--text-muted)]">
+              Scores will appear on your <strong>Results</strong> page once your instructor releases
+              them.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Button onClick={() => router.push("/student/quizzes")}>Back to my quizzes</Button>
+              <Button variant="secondary" onClick={() => router.push("/student/results")}>
+                View my results
+              </Button>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -450,25 +555,9 @@ export function ExamRunner({
                 </table>
               </div>
 
-              {!showConfirmSubmit ? (
-                <Button size="lg" onClick={() => setShowConfirmSubmit(true)}>
-                  Submit all and finish
-                </Button>
-              ) : (
-                <div className="space-y-3 rounded-[8px] border border-[var(--status-warning)]/40 bg-[var(--status-warning-bg)] p-4">
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    Submit your exam now? ({unansweredCount} unanswered)
-                  </p>
-                  <div className="flex gap-2">
-                    <Button disabled={submitting} onClick={() => void handleSubmitExam()}>
-                      {submitting ? "Submitting..." : "Confirm submit"}
-                    </Button>
-                    <Button variant="secondary" onClick={() => setShowConfirmSubmit(false)}>
-                      Return to attempt
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <Button size="lg" onClick={() => setShowConfirmSubmit(true)}>
+                Submit all and finish
+              </Button>
             </section>
           ) : currentQuestion ? (
             <div className="grid gap-4 md:grid-cols-[180px_1fr]">
@@ -804,6 +893,81 @@ export function ExamRunner({
             >
               Finish attempt...
             </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Centered Focus-Mode Submit Confirmation Modal */}
+      {showConfirmSubmit ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-submit-title"
+        >
+          <button
+            type="button"
+            aria-label="Return to attempt"
+            disabled={submitting}
+            onClick={() => setShowConfirmSubmit(false)}
+            className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-[2px]"
+          />
+          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
+            <div className="border-b border-[var(--border-subtle)] bg-[var(--status-warning-bg)] px-6 py-5 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--status-warning)]/30 bg-[var(--bg-surface)] text-[var(--status-warning)]">
+                <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2
+                id="confirm-submit-title"
+                className="mt-3 text-lg font-semibold text-[var(--text-primary)]"
+              >
+                Submit your exam now?
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Once submitted, you cannot change your answers for this attempt.
+              </p>
+            </div>
+
+            <div className="space-y-4 px-6 py-5">
+              <dl className="grid grid-cols-2 gap-3 text-center text-sm">
+                <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    Answered
+                  </dt>
+                  <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--status-success)]">
+                    {questions.length - unansweredCount}
+                  </dd>
+                </div>
+                <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-3">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    Unanswered
+                  </dt>
+                  <dd
+                    className={`mt-0.5 text-lg font-bold tabular-nums ${
+                      unansweredCount > 0
+                        ? "text-[var(--status-warning)]"
+                        : "text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {unansweredCount}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={submitting}
+                  onClick={() => setShowConfirmSubmit(false)}
+                >
+                  Return to attempt
+                </Button>
+                <Button type="button" disabled={submitting} onClick={() => void handleSubmitExam()}>
+                  {submitting ? "Submitting..." : "Confirm submit"}
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       ) : null}

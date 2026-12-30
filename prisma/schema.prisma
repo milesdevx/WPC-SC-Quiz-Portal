@@ -19,6 +19,11 @@ enum Role {
   STUDENT
 }
 
+enum AcademicLevel {
+  DIPLOMA
+  DEGREE
+}
+
 enum UserStatus {
   ACTIVE
   PENDING_APPROVAL
@@ -120,6 +125,7 @@ enum NotificationType {
 model User {
   id                 String     @id @default(uuid()) @db.Uuid
   role               Role
+  username           String?    @unique @db.VarChar(64)
   studentId          String?    @unique @db.VarChar(64)
   employeeId         String?    @unique @db.VarChar(64)
   email              String?    @unique @db.VarChar(255)
@@ -129,17 +135,27 @@ model User {
   passwordHash       String
   status             UserStatus @default(ACTIVE)
   mustChangePassword Boolean    @default(false)
+  hasGlobalAccess    Boolean    @default(false)
   failedLoginCount   Int        @default(0)
   lockedUntil        DateTime?  @db.Timestamptz(3)
   lastLoginAt        DateTime?  @db.Timestamptz(3)
   preferredLocale    String     @default("en") @db.VarChar(8)
+  divisionId         String?    @db.Uuid
+  campusId           String?    @db.Uuid
   departmentId       String?    @db.Uuid
+  programId          String?    @db.Uuid
+  levelId            String?    @db.Uuid
   archivedAt         DateTime?  @db.Timestamptz(3)
   createdAt          DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime   @updatedAt @db.Timestamptz(3)
 
-  department          Department?          @relation("DepartmentUsers", fields: [departmentId], references: [id], onDelete: SetNull)
-  headedDepartments   Department[]         @relation("DepartmentHead")
+  division            AcademicDivision?        @relation("DivisionUsers", fields: [divisionId], references: [id], onDelete: SetNull)
+  campus              Campus?                  @relation("CampusUsers", fields: [campusId], references: [id], onDelete: SetNull)
+  department          Department?              @relation("DepartmentUsers", fields: [departmentId], references: [id], onDelete: SetNull)
+  program             Program?                 @relation("ProgramUsers", fields: [programId], references: [id], onDelete: SetNull)
+  level               Level?                   @relation("LevelUsers", fields: [levelId], references: [id], onDelete: SetNull)
+  divisionAssignments UserDivisionAssignment[]
+  headedDepartments   Department[]             @relation("DepartmentHead")
   sessions            Session[]
   passwordResetTokens PasswordResetToken[] @relation("ResetTarget")
   issuedResetTokens   PasswordResetToken[] @relation("ResetIssuer")
@@ -161,7 +177,11 @@ model User {
 
   @@index([role])
   @@index([status])
+  @@index([divisionId])
+  @@index([campusId])
   @@index([departmentId])
+  @@index([programId])
+  @@index([levelId])
   @@index([archivedAt])
 }
 
@@ -203,11 +223,85 @@ model PasswordResetToken {
 }
 
 // ---------------------------------------------------------------------------
+// Academic Divisions & Campuses
+// ---------------------------------------------------------------------------
+
+model AcademicDivision {
+  id            String        @id @default(uuid()) @db.Uuid
+  code          String        @unique @db.VarChar(32)
+  shortName     String        @db.VarChar(60)
+  name          String        @db.VarChar(180)
+  nameAm        String?       @db.VarChar(180)
+  academicLevel AcademicLevel
+  description   String?
+  isActive      Boolean       @default(true)
+  archivedAt    DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  campuses            Campus[]
+  departments         Department[]
+  programs            Program[]
+  courses             Course[]
+  users               User[]                   @relation("DivisionUsers")
+  userAssignments     UserDivisionAssignment[]
+
+  @@index([academicLevel])
+  @@index([archivedAt])
+}
+
+model Campus {
+  id         String    @id @default(uuid()) @db.Uuid
+  divisionId String    @db.Uuid
+  code       String    @unique @db.VarChar(32)
+  name       String    @db.VarChar(140)
+  nameAm     String?   @db.VarChar(140)
+  location   String?   @db.VarChar(180)
+  isActive   Boolean   @default(true)
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+
+  division        AcademicDivision         @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  departments     Department[]
+  courses         Course[]
+  users           User[]                   @relation("CampusUsers")
+  userAssignments UserDivisionAssignment[]
+
+  @@index([divisionId])
+  @@index([archivedAt])
+}
+
+model UserDivisionAssignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  divisionId   String   @db.Uuid
+  campusId     String?  @db.Uuid
+  departmentId String?  @db.Uuid
+  isPrimary    Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  division   AcademicDivision @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  campus     Campus?          @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  department Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, divisionId])
+  @@index([userId])
+  @@index([divisionId])
+  @@index([campusId])
+  @@index([departmentId])
+}
+
+// ---------------------------------------------------------------------------
 // Academic
 // ---------------------------------------------------------------------------
 
 model Department {
   id          String    @id @default(uuid()) @db.Uuid
+  divisionId  String?   @db.Uuid
+  campusId    String?   @db.Uuid
   code        String    @unique @db.VarChar(24)
   name        String    @db.VarChar(140)
   nameAm      String?   @db.VarChar(140)
@@ -218,17 +312,23 @@ model Department {
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
 
-  head     User?     @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
-  users    User[]    @relation("DepartmentUsers")
-  programs Program[]
-  courses  Course[]
+  division            AcademicDivision?        @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  campus              Campus?                  @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  head                User?                    @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  users               User[]                   @relation("DepartmentUsers")
+  divisionAssignments UserDivisionAssignment[]
+  programs            Program[]
+  courses             Course[]
 
+  @@index([divisionId])
+  @@index([campusId])
   @@index([headId])
   @@index([archivedAt])
 }
 
 model Program {
   id           String    @id @default(uuid()) @db.Uuid
+  divisionId   String?   @db.Uuid
   departmentId String    @db.Uuid
   code         String    @unique @db.VarChar(32)
   name         String    @db.VarChar(160)
@@ -237,10 +337,13 @@ model Program {
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
-  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  division   AcademicDivision? @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  department Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   levels     Level[]
   courses    Course[]
+  users      User[]            @relation("ProgramUsers")
 
+  @@index([divisionId])
   @@index([departmentId])
   @@index([archivedAt])
 }
@@ -256,6 +359,7 @@ model Level {
 
   program  Program   @relation(fields: [programId], references: [id], onDelete: Restrict)
   sections Section[]
+  users    User[]    @relation("LevelUsers")
 
   @@unique([programId, rank])
   @@index([programId])
@@ -281,6 +385,8 @@ model Term {
 
 model Course {
   id           String    @id @default(uuid()) @db.Uuid
+  divisionId   String?   @db.Uuid
+  campusId     String?   @db.Uuid
   departmentId String    @db.Uuid
   programId    String?   @db.Uuid
   code         String    @unique @db.VarChar(32)
@@ -292,13 +398,17 @@ model Course {
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
-  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  program    Program?   @relation(fields: [programId], references: [id], onDelete: SetNull)
+  division   AcademicDivision? @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  campus     Campus?           @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  department Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  program    Program?          @relation(fields: [programId], references: [id], onDelete: SetNull)
   sections   Section[]
   topics     Topic[]
   questions  Question[]
   quizzes    Quiz[]
 
+  @@index([divisionId])
+  @@index([campusId])
   @@index([departmentId])
   @@index([programId])
   @@index([archivedAt])

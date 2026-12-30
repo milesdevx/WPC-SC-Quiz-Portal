@@ -234,6 +234,7 @@ export type LevelWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   program?: Prisma.XOR<Prisma.ProgramScalarRelationFilter, Prisma.ProgramWhereInput>
   sections?: Prisma.SectionListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }
 
 export type LevelOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type LevelOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   program?: Prisma.ProgramOrderByWithRelationInput
   sections?: Prisma.SectionOrderByRelationAggregateInput
+  users?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type LevelWhereUniqueInput = Prisma.AtLeast<{
@@ -262,6 +264,7 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   program?: Prisma.XOR<Prisma.ProgramScalarRelationFilter, Prisma.ProgramWhereInput>
   sections?: Prisma.SectionListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }, "id" | "programId_rank">
 
 export type LevelOrderByWithAggregationInput = {
@@ -301,6 +304,7 @@ export type LevelCreateInput = {
   updatedAt?: Date | string
   program: Prisma.ProgramCreateNestedOneWithoutLevelsInput
   sections?: Prisma.SectionCreateNestedManyWithoutLevelInput
+  users?: Prisma.UserCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateInput = {
@@ -312,6 +316,7 @@ export type LevelUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutLevelInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUpdateInput = {
@@ -323,6 +328,7 @@ export type LevelUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   program?: Prisma.ProgramUpdateOneRequiredWithoutLevelsNestedInput
   sections?: Prisma.SectionUpdateManyWithoutLevelNestedInput
+  users?: Prisma.UserUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateInput = {
@@ -334,6 +340,7 @@ export type LevelUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.SectionUncheckedUpdateManyWithoutLevelNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelCreateManyInput = {
@@ -363,6 +370,11 @@ export type LevelUncheckedUpdateManyInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LevelNullableScalarRelationFilter = {
+  is?: Prisma.LevelWhereInput | null
+  isNot?: Prisma.LevelWhereInput | null
 }
 
 export type LevelListRelationFilter = {
@@ -418,9 +430,20 @@ export type LevelSumOrderByAggregateInput = {
   rank?: Prisma.SortOrder
 }
 
-export type LevelNullableScalarRelationFilter = {
-  is?: Prisma.LevelWhereInput | null
-  isNot?: Prisma.LevelWhereInput | null
+export type LevelCreateNestedOneWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.LevelCreateWithoutUsersInput, Prisma.LevelUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutUsersInput
+  connect?: Prisma.LevelWhereUniqueInput
+}
+
+export type LevelUpdateOneWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.LevelCreateWithoutUsersInput, Prisma.LevelUncheckedCreateWithoutUsersInput>
+  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutUsersInput
+  upsert?: Prisma.LevelUpsertWithoutUsersInput
+  disconnect?: Prisma.LevelWhereInput | boolean
+  delete?: Prisma.LevelWhereInput | boolean
+  connect?: Prisma.LevelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LevelUpdateToOneWithWhereWithoutUsersInput, Prisma.LevelUpdateWithoutUsersInput>, Prisma.LevelUncheckedUpdateWithoutUsersInput>
 }
 
 export type LevelCreateNestedManyWithoutProgramInput = {
@@ -481,6 +504,66 @@ export type LevelUpdateOneWithoutSectionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LevelUpdateToOneWithWhereWithoutSectionsInput, Prisma.LevelUpdateWithoutSectionsInput>, Prisma.LevelUncheckedUpdateWithoutSectionsInput>
 }
 
+export type LevelCreateWithoutUsersInput = {
+  id?: string
+  name: string
+  rank: number
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  program: Prisma.ProgramCreateNestedOneWithoutLevelsInput
+  sections?: Prisma.SectionCreateNestedManyWithoutLevelInput
+}
+
+export type LevelUncheckedCreateWithoutUsersInput = {
+  id?: string
+  programId: string
+  name: string
+  rank: number
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutLevelInput
+}
+
+export type LevelCreateOrConnectWithoutUsersInput = {
+  where: Prisma.LevelWhereUniqueInput
+  create: Prisma.XOR<Prisma.LevelCreateWithoutUsersInput, Prisma.LevelUncheckedCreateWithoutUsersInput>
+}
+
+export type LevelUpsertWithoutUsersInput = {
+  update: Prisma.XOR<Prisma.LevelUpdateWithoutUsersInput, Prisma.LevelUncheckedUpdateWithoutUsersInput>
+  create: Prisma.XOR<Prisma.LevelCreateWithoutUsersInput, Prisma.LevelUncheckedCreateWithoutUsersInput>
+  where?: Prisma.LevelWhereInput
+}
+
+export type LevelUpdateToOneWithWhereWithoutUsersInput = {
+  where?: Prisma.LevelWhereInput
+  data: Prisma.XOR<Prisma.LevelUpdateWithoutUsersInput, Prisma.LevelUncheckedUpdateWithoutUsersInput>
+}
+
+export type LevelUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  rank?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  program?: Prisma.ProgramUpdateOneRequiredWithoutLevelsNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutLevelNestedInput
+}
+
+export type LevelUncheckedUpdateWithoutUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  programId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  rank?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutLevelNestedInput
+}
+
 export type LevelCreateWithoutProgramInput = {
   id?: string
   name: string
@@ -489,6 +572,7 @@ export type LevelCreateWithoutProgramInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.SectionCreateNestedManyWithoutLevelInput
+  users?: Prisma.UserCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateWithoutProgramInput = {
@@ -499,6 +583,7 @@ export type LevelUncheckedCreateWithoutProgramInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.SectionUncheckedCreateNestedManyWithoutLevelInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type LevelCreateOrConnectWithoutProgramInput = {
@@ -548,6 +633,7 @@ export type LevelCreateWithoutSectionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   program: Prisma.ProgramCreateNestedOneWithoutLevelsInput
+  users?: Prisma.UserCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateWithoutSectionsInput = {
@@ -558,6 +644,7 @@ export type LevelUncheckedCreateWithoutSectionsInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type LevelCreateOrConnectWithoutSectionsInput = {
@@ -584,6 +671,7 @@ export type LevelUpdateWithoutSectionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   program?: Prisma.ProgramUpdateOneRequiredWithoutLevelsNestedInput
+  users?: Prisma.UserUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateWithoutSectionsInput = {
@@ -594,6 +682,7 @@ export type LevelUncheckedUpdateWithoutSectionsInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelCreateManyProgramInput = {
@@ -613,6 +702,7 @@ export type LevelUpdateWithoutProgramInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.SectionUpdateManyWithoutLevelNestedInput
+  users?: Prisma.UserUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateWithoutProgramInput = {
@@ -623,6 +713,7 @@ export type LevelUncheckedUpdateWithoutProgramInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.SectionUncheckedUpdateManyWithoutLevelNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateManyWithoutProgramInput = {
@@ -641,10 +732,12 @@ export type LevelUncheckedUpdateManyWithoutProgramInput = {
 
 export type LevelCountOutputType = {
   sections: number
+  users: number
 }
 
 export type LevelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sections?: boolean | LevelCountOutputTypeCountSectionsArgs
+  users?: boolean | LevelCountOutputTypeCountUsersArgs
 }
 
 /**
@@ -664,6 +757,13 @@ export type LevelCountOutputTypeCountSectionsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.SectionWhereInput
 }
 
+/**
+ * LevelCountOutputType without action
+ */
+export type LevelCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
 
 export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -675,6 +775,7 @@ export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   program?: boolean | Prisma.ProgramDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.Level$sectionsArgs<ExtArgs>
+  users?: boolean | Prisma.Level$usersArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["level"]>
 
@@ -714,6 +815,7 @@ export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   program?: boolean | Prisma.ProgramDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.Level$sectionsArgs<ExtArgs>
+  users?: boolean | Prisma.Level$usersArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -728,6 +830,7 @@ export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     program: Prisma.$ProgramPayload<ExtArgs>
     sections: Prisma.$SectionPayload<ExtArgs>[]
+    users: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1133,6 +1236,7 @@ export interface Prisma__LevelClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   program<T extends Prisma.ProgramDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProgramDefaultArgs<ExtArgs>>): Prisma.Prisma__ProgramClient<runtime.Types.Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sections<T extends Prisma.Level$sectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  users<T extends Prisma.Level$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1591,6 +1695,30 @@ export type Level$sectionsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.SectionScalarFieldEnum | Prisma.SectionScalarFieldEnum[]
+}
+
+/**
+ * Level.users
+ */
+export type Level$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

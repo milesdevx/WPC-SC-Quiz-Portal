@@ -3,8 +3,10 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { hashPassword } from "@/lib/auth/password";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
+import { setQuizLockSingleSession } from "@/lib/quiz-review";
 import { isQuizQuestionListLocked, updateQuizSchema } from "@/lib/quiz-workflow";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 
@@ -91,6 +93,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     );
   }
 
+  const nextAccessCodeHash =
+    parsed.data.accessCode !== undefined
+      ? parsed.data.accessCode
+        ? await hashPassword(parsed.data.accessCode)
+        : null
+      : undefined;
+
   const updated = await db.$transaction(async (tx) => {
     if (parsed.data.questionIds !== undefined) {
       await tx.quizQuestion.deleteMany({ where: { quizId: id } });
@@ -128,22 +137,35 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         ...(parsed.data.durationMinutes !== undefined
           ? { durationMinutes: parsed.data.durationMinutes }
           : {}),
+        ...(parsed.data.maxAttempts !== undefined ? { maxAttempts: parsed.data.maxAttempts } : {}),
+        ...(parsed.data.maxAttempts !== undefined ? { maxAttempts: parsed.data.maxAttempts } : {}),
+        ...(parsed.data.openAt !== undefined ? { openAt: new Date(parsed.data.openAt) } : {}),
+        ...(parsed.data.closeAt !== undefined ? { closeAt: new Date(parsed.data.closeAt) } : {}),
         ...(parsed.data.shuffleQuestions !== undefined
           ? { shuffleQuestions: parsed.data.shuffleQuestions }
           : {}),
         ...(parsed.data.shuffleOptions !== undefined
           ? { shuffleOptions: parsed.data.shuffleOptions }
           : {}),
+        ...(nextAccessCodeHash !== undefined ? { accessCodeHash: nextAccessCodeHash } : {}),
       },
       select: { id: true, title: true, status: true },
     });
   });
+
+  if (parsed.data.lockSingleSession !== undefined) {
+    await setQuizLockSingleSession(db, id, parsed.data.lockSingleSession);
+  }
 
   await writeAuditLog({
     actorId: auth.session.user.id,
     action: "QUIZ_UPDATED",
     entityType: "Quiz",
     entityId: id,
+    metaJson:
+      parsed.data.lockSingleSession !== undefined
+        ? { lockSingleSession: parsed.data.lockSingleSession }
+        : undefined,
     request,
   });
 

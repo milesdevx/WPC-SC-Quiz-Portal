@@ -6,12 +6,29 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
 
 const createTermSchema = z.object({
-  code: z.string().trim().min(2).max(32).toUpperCase(),
+  code: z.string().trim().min(2).max(32).toUpperCase().optional().or(z.literal("")),
   name: z.string().trim().min(2).max(120),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
   isCurrent: z.boolean().default(false),
 });
+
+async function generateUniqueTermCode(name: string): Promise<string> {
+  const base =
+    name
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 24) || "TERM";
+  const taken = await db.term.findUnique({ where: { code: base } });
+  if (!taken) return base;
+  for (let i = 2; i <= 999; i++) {
+    const candidate = `${base.slice(0, 20)}-${i}`;
+    const exists = await db.term.findUnique({ where: { code: candidate } });
+    if (!exists) return candidate;
+  }
+  return `TERM-${Date.now().toString().slice(-8)}`;
+}
 
 export async function GET() {
   const auth = await requireApiRole(["SUPERADMIN", "ADMIN", "DEPT_HEAD"]);
@@ -59,8 +76,13 @@ export async function POST(request: Request) {
     return apiError(400, "VALIDATION_ERROR", "End date must be after start date.");
   }
 
-  const existing = await db.term.findUnique({ where: { code: parsed.data.code } });
-  if (existing) return apiError(409, "CONFLICT", "A term with this code already exists.");
+  let resolvedCode = parsed.data.code?.trim().toUpperCase() || "";
+  if (resolvedCode) {
+    const existing = await db.term.findUnique({ where: { code: resolvedCode } });
+    if (existing) return apiError(409, "CONFLICT", "A term with this code already exists.");
+  } else {
+    resolvedCode = await generateUniqueTermCode(parsed.data.name);
+  }
 
   const item = await db.$transaction(async (tx) => {
     if (parsed.data.isCurrent) {
@@ -68,7 +90,7 @@ export async function POST(request: Request) {
     }
     return tx.term.create({
       data: {
-        code: parsed.data.code,
+        code: resolvedCode,
         name: parsed.data.name,
         startDate,
         endDate,

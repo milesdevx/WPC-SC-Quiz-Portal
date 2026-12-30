@@ -54,6 +54,9 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   PasswordResetToken: 'PasswordResetToken',
+  AcademicDivision: 'AcademicDivision',
+  Campus: 'Campus',
+  UserDivisionAssignment: 'UserDivisionAssignment',
   Department: 'Department',
   Program: 'Program',
   Level: 'Level',
@@ -105,6 +108,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   role: 'role',
+  username: 'username',
   studentId: 'studentId',
   employeeId: 'employeeId',
   email: 'email',
@@ -114,11 +118,16 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   status: 'status',
   mustChangePassword: 'mustChangePassword',
+  hasGlobalAccess: 'hasGlobalAccess',
   failedLoginCount: 'failedLoginCount',
   lockedUntil: 'lockedUntil',
   lastLoginAt: 'lastLoginAt',
   preferredLocale: 'preferredLocale',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   departmentId: 'departmentId',
+  programId: 'programId',
+  levelId: 'levelId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -158,8 +167,57 @@ export const PasswordResetTokenScalarFieldEnum = {
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
+export const AcademicDivisionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  shortName: 'shortName',
+  name: 'name',
+  nameAm: 'nameAm',
+  academicLevel: 'academicLevel',
+  description: 'description',
+  isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AcademicDivisionScalarFieldEnum = (typeof AcademicDivisionScalarFieldEnum)[keyof typeof AcademicDivisionScalarFieldEnum]
+
+
+export const CampusScalarFieldEnum = {
+  id: 'id',
+  divisionId: 'divisionId',
+  code: 'code',
+  name: 'name',
+  nameAm: 'nameAm',
+  location: 'location',
+  isActive: 'isActive',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampusScalarFieldEnum = (typeof CampusScalarFieldEnum)[keyof typeof CampusScalarFieldEnum]
+
+
+export const UserDivisionAssignmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
+  departmentId: 'departmentId',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserDivisionAssignmentScalarFieldEnum = (typeof UserDivisionAssignmentScalarFieldEnum)[keyof typeof UserDivisionAssignmentScalarFieldEnum]
+
+
 export const DepartmentScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   code: 'code',
   name: 'name',
   nameAm: 'nameAm',
@@ -176,6 +234,7 @@ export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof
 
 export const ProgramScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
   departmentId: 'departmentId',
   code: 'code',
   name: 'name',
@@ -219,6 +278,8 @@ export type TermScalarFieldEnum = (typeof TermScalarFieldEnum)[keyof typeof Term
 
 export const CourseScalarFieldEnum = {
   id: 'id',
+  divisionId: 'divisionId',
+  campusId: 'campusId',
   departmentId: 'departmentId',
   programId: 'programId',
   code: 'code',

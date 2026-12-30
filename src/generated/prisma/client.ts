@@ -57,6 +57,21 @@ export type Session = Prisma.SessionModel
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
+ * Model AcademicDivision
+ * 
+ */
+export type AcademicDivision = Prisma.AcademicDivisionModel
+/**
+ * Model Campus
+ * 
+ */
+export type Campus = Prisma.CampusModel
+/**
+ * Model UserDivisionAssignment
+ * 
+ */
+export type UserDivisionAssignment = Prisma.UserDivisionAssignmentModel
+/**
  * Model Department
  * 
  */

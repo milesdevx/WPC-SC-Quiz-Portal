@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canAccessDivision, divisionPrismaFilter } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createProgramSchema = z.object({
@@ -12,15 +13,23 @@ const createProgramSchema = z.object({
   nameAm: z.string().trim().max(160).optional().or(z.literal("")),
 });
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await requireApiRole(["SUPERADMIN", "ADMIN", "DEPT_HEAD"]);
   if (auth.error) return auth.error;
+
+  const { searchParams } = new URL(request.url);
+  const divisionId = searchParams.get("divisionId")?.trim() || null;
+  const departmentId = searchParams.get("departmentId")?.trim() || null;
 
   const items = await db.program.findMany({
     where: {
       archivedAt: null,
-      ...(auth.session.user.role === "DEPT_HEAD" && auth.session.user.departmentId
-        ? { departmentId: auth.session.user.departmentId }
+      ...divisionPrismaFilter(auth.session.user, divisionId),
+      ...(departmentId ? { departmentId } : {}),
+      ...(auth.session.user.role === "DEPT_HEAD"
+        ? {
+            departmentId: auth.session.user.departmentId ?? "00000000-0000-0000-0000-000000000000",
+          }
         : {}),
     },
     orderBy: { name: "asc" },
@@ -29,7 +38,9 @@ export async function GET() {
       code: true,
       name: true,
       nameAm: true,
+      divisionId: true,
       departmentId: true,
+      division: { select: { id: true, code: true, shortName: true } },
       department: { select: { name: true, code: true } },
     },
   });
@@ -52,11 +63,26 @@ export async function POST(request: Request) {
   const parsed = createProgramSchema.safeParse(body);
   if (!parsed.success) return zodValidationError(parsed.error);
 
+  const dept = await db.department.findUnique({
+    where: { id: parsed.data.departmentId },
+    select: { id: true, divisionId: true },
+  });
+  if (!dept) return apiError(404, "NOT_FOUND", "Department not found.");
+
+  if (!canAccessDivision(auth.session.user, dept.divisionId)) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot create programs for a department outside your program.",
+    );
+  }
+
   const existing = await db.program.findUnique({ where: { code: parsed.data.code } });
   if (existing) return apiError(409, "CONFLICT", "A program with this code already exists.");
 
   const item = await db.program.create({
     data: {
+      divisionId: dept.divisionId,
       departmentId: parsed.data.departmentId,
       code: parsed.data.code,
       name: parsed.data.name,
@@ -67,7 +93,9 @@ export async function POST(request: Request) {
       code: true,
       name: true,
       nameAm: true,
+      divisionId: true,
       departmentId: true,
+      division: { select: { id: true, code: true, shortName: true } },
       department: { select: { name: true, code: true } },
     },
   });
@@ -77,7 +105,7 @@ export async function POST(request: Request) {
     action: "PROGRAM_CREATED",
     entityType: "Program",
     entityId: item.id,
-    metaJson: { code: item.code },
+    metaJson: { code: item.code, divisionId: item.divisionId, departmentId: item.departmentId },
     request,
   });
 

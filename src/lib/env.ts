@@ -9,7 +9,7 @@ const serverEnvSchema = z.object({
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(12),
   UPLOAD_DIR: z.string().min(1).default("./storage/uploads"),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(50).default(10),
-  DEFAULT_TIMEZONE: z.string().min(1).default("Africa/Addis_Ababa"),
+  DEFAULT_TIMEZONE: z.string().min(1).default("Africa/Nairobi"),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

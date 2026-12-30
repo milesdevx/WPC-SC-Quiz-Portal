@@ -119,9 +119,7 @@ export function ResetPasswordForm() {
           required
           autoComplete="new-password"
         />
-        <p className="text-xs text-[var(--text-muted)]">
-          At least 10 characters with uppercase, lowercase, and a number.
-        </p>
+        <p className="text-xs text-[var(--text-muted)]">At least 4 characters.</p>
       </div>
 
       <div className="space-y-1.5">

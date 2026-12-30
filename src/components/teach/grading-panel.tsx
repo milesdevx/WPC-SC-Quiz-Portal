@@ -21,18 +21,48 @@ export function GradingPanel({
   quizId,
   manualItems,
   isReleased,
+  initialShowAnswers,
 }: {
   quizId: string;
   manualItems: ManualQueueItem[];
   isReleased: boolean;
+  initialShowAnswers: boolean;
 }) {
   const router = useRouter();
   const [hideNames, setHideNames] = useState(false);
+  const [showAnswers, setShowAnswers] = useState(initialShowAnswers);
   const [marksMap, setMarksMap] = useState<Record<string, string>>({});
   const [commentMap, setCommentMap] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function toggleShowAnswers(nextValue: boolean) {
+    setError(null);
+    setMessage(null);
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/quizzes/${quizId}/grading`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "SET_REVIEW_VISIBILITY", showAnswers: nextValue }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error?.message ?? "Could not update exam review visibility.");
+        return;
+      }
+      setShowAnswers(nextValue);
+      setMessage(
+        nextValue
+          ? "Students can now view the exam and correct answers after results are released."
+          : "Hidden exam questions and answers from students (scores only).",
+      );
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function runAutoGrade() {
     setError(null);
@@ -64,7 +94,7 @@ export function GradingPanel({
       const res = await fetch(`/api/v1/quizzes/${quizId}/grading`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "RELEASE_RESULTS" }),
+        body: JSON.stringify({ action: "RELEASE_RESULTS", showAnswers }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -123,6 +153,25 @@ export function GradingPanel({
           <span>{hideNames ? "Show student names" : "Hide names (blind grading)"}</span>
         </Button>
       </div>
+
+      <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5 text-sm">
+        <input
+          type="checkbox"
+          checked={showAnswers}
+          disabled={busy}
+          onChange={(e) => void toggleShowAnswers(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
+        />
+        <span className="space-y-0.5">
+          <span className="block font-medium text-[var(--text-primary)]">
+            Allow students to view exam with answers
+          </span>
+          <span className="block text-xs text-[var(--text-secondary)]">
+            When enabled, students can review their submitted responses and correct answers after
+            results are released. When disabled, students see only their score.
+          </span>
+        </span>
+      </label>
 
       {error ? (
         <p role="alert" className="flex items-center gap-1.5 text-sm text-[var(--status-danger)]">

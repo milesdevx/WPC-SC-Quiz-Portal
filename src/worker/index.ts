@@ -5,7 +5,7 @@ import { logger } from "../lib/logger";
 import { AUTO_SUBMIT_QUEUE, DEFAULT_GRACE_MS, processExpiredAttempts } from "./jobs";
 
 const DATABASE_URL = process.env.DATABASE_URL;
-const TIMEZONE = process.env.DEFAULT_TIMEZONE ?? "Africa/Addis_Ababa";
+const TIMEZONE = process.env.DEFAULT_TIMEZONE ?? "Africa/Nairobi";
 const AUTO_SUBMIT_CRON = process.env.WORKER_AUTO_SUBMIT_CRON ?? "* * * * *";
 
 if (!DATABASE_URL) {

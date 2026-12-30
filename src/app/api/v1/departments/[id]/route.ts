@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canAccessDivision } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -23,6 +24,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const { id } = await context.params;
   if (!uuidSchema.safeParse(id).success) return apiError(400, "BAD_REQUEST", "Invalid ID.");
+
+  const existingDept = await db.department.findUnique({
+    where: { id },
+    select: { id: true, divisionId: true },
+  });
+  if (!existingDept) return apiError(404, "NOT_FOUND", "Department not found.");
+  if (!canAccessDivision(auth.session.user, existingDept.divisionId)) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot update departments outside your assigned program.",
+    );
+  }
 
   let body: unknown;
   try {
@@ -62,6 +76,19 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const { id } = await context.params;
   if (!uuidSchema.safeParse(id).success) return apiError(400, "BAD_REQUEST", "Invalid ID.");
+
+  const existingDept = await db.department.findUnique({
+    where: { id },
+    select: { id: true, divisionId: true },
+  });
+  if (!existingDept) return apiError(404, "NOT_FOUND", "Department not found.");
+  if (!canAccessDivision(auth.session.user, existingDept.divisionId)) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot archive departments outside your assigned program.",
+    );
+  }
 
   await db.department.update({
     where: { id },

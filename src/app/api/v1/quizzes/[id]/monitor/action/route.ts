@@ -11,7 +11,7 @@ import { instructorOwnsCourse } from "@/lib/question-validation";
 const uuidSchema = z.string().uuid();
 const actionSchema = z.object({
   attemptId: z.string().uuid(),
-  action: z.enum(["ADD_TIME", "UNLOCK", "FORCE_SUBMIT"]),
+  action: z.enum(["ADD_TIME", "UNLOCK", "FORCE_SUBMIT", "REMOVE"]),
   minutes: z.coerce.number().int().min(1).max(180).optional(),
   reason: z.string().trim().min(3, "Provide a reason for this action").max(500),
 });
@@ -47,10 +47,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const attempt = await db.attempt.findFirst({
     where: { id: parsed.data.attemptId, quizId },
-    select: { id: true, deadlineAt: true, extraMinutesAdded: true },
+    select: {
+      id: true,
+      studentId: true,
+      attemptNumber: true,
+      status: true,
+      deadlineAt: true,
+      extraMinutesAdded: true,
+    },
   });
   if (!attempt) return apiError(404, "NOT_FOUND", "Attempt not found.");
 
+  let removedResult = false;
   if (parsed.data.action === "ADD_TIME") {
     const mins = parsed.data.minutes ?? 10;
     const nextDeadline = new Date(attempt.deadlineAt.getTime() + mins * 60_000);
@@ -84,6 +92,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         },
       }),
     ]);
+  } else if (parsed.data.action === "REMOVE") {
+    const resultDelete = await db.$transaction(async (tx) => {
+      const deletedResults = await tx.result.deleteMany({ where: { attemptId: attempt.id } });
+      await tx.attempt.delete({ where: { id: attempt.id } });
+      return deletedResults.count;
+    });
+    removedResult = resultDelete > 0;
   } else {
     await submitAttemptIdempotent(db, attempt.id, AttemptStatus.FORCE_SUBMITTED, {
       reason: parsed.data.reason,
@@ -96,7 +111,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     action: `ATTEMPT_MONITOR_${parsed.data.action}`,
     entityType: "Attempt",
     entityId: attempt.id,
-    metaJson: { reason: parsed.data.reason, minutes: parsed.data.minutes ?? null },
+    metaJson: {
+      quizId,
+      studentId: attempt.studentId,
+      attemptNumber: attempt.attemptNumber,
+      previousStatus: attempt.status,
+      removedResult,
+      reason: parsed.data.reason,
+      minutes: parsed.data.minutes ?? null,
+    },
     request,
   });
 

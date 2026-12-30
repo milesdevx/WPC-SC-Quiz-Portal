@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { requirePageRole } from "@/lib/auth/guards";
+import { getDeptHeadDepartmentIds } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { computeSummaryStats } from "@/lib/grading-engine";
@@ -28,7 +29,7 @@ export default async function QuizResultsPage({ params }: { params: Promise<{ id
 
   if (session.user.role === "INSTRUCTOR") {
     if (!(await instructorOwnsCourse(session.user.id, quiz.courseId))) redirect("/forbidden");
-  } else if (quiz.course.departmentId !== session.user.departmentId) {
+  } else if (!getDeptHeadDepartmentIds(session.user).includes(quiz.course.departmentId)) {
     redirect("/forbidden");
   }
 

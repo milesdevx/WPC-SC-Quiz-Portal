@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import type { Role, UserStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { recordSystemError } from "@/lib/system-health";
 
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME ?? "wpcsc_session";
 const SESSION_TTL_HOURS = Math.max(1, Number(process.env.SESSION_TTL_HOURS ?? "12"));
@@ -10,6 +11,7 @@ const SESSION_TTL_HOURS = Math.max(1, Number(process.env.SESSION_TTL_HOURS ?? "1
 export interface AuthenticatedUser {
   id: string;
   role: Role;
+  username: string | null;
   studentId: string | null;
   employeeId: string | null;
   email: string | null;
@@ -17,8 +19,19 @@ export interface AuthenticatedUser {
   fullNameAm: string | null;
   status: UserStatus;
   mustChangePassword: boolean;
+  hasGlobalAccess: boolean;
   preferredLocale: string;
+  divisionId: string | null;
+  divisionCode: string | null;
+  divisionName: string | null;
+  campusId: string | null;
+  campusCode: string | null;
+  campusName: string | null;
   departmentId: string | null;
+  headedDepartmentIds: string[];
+  programId: string | null;
+  levelId: string | null;
+  assignedDivisionIds: string[];
 }
 
 export interface SessionInfo {
@@ -134,34 +147,94 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
   if (!token || token.length < 16) return null;
   const tokenHash = hashToken(token);
 
-  const session = await db.session.findUnique({
-    where: { tokenHash },
-    select: {
-      id: true,
-      expiresAt: true,
-      revokedAt: true,
-      user: {
-        select: {
-          id: true,
-          role: true,
-          studentId: true,
-          employeeId: true,
-          email: true,
-          fullName: true,
-          fullNameAm: true,
-          status: true,
-          mustChangePassword: true,
-          preferredLocale: true,
-          departmentId: true,
-          archivedAt: true,
+  let session: {
+    id: string;
+    expiresAt: Date;
+    revokedAt: Date | null;
+    user: {
+      id: string;
+      role: Role;
+      username: string | null;
+      studentId: string | null;
+      employeeId: string | null;
+      email: string | null;
+      fullName: string;
+      fullNameAm: string | null;
+      status: UserStatus;
+      mustChangePassword: boolean;
+      hasGlobalAccess: boolean;
+      preferredLocale: string;
+      divisionId: string | null;
+      division: { code: string; shortName: string } | null;
+      campusId: string | null;
+      campus: { code: string; name: string } | null;
+      departmentId: string | null;
+      headedDepartments: { id: string }[];
+      programId: string | null;
+      levelId: string | null;
+      divisionAssignments: { divisionId: string }[];
+      archivedAt: Date | null;
+    };
+  } | null;
+
+  try {
+    session = await db.session.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        expiresAt: true,
+        revokedAt: true,
+        user: {
+          select: {
+            id: true,
+            role: true,
+            username: true,
+            studentId: true,
+            employeeId: true,
+            email: true,
+            fullName: true,
+            fullNameAm: true,
+            status: true,
+            mustChangePassword: true,
+            hasGlobalAccess: true,
+            preferredLocale: true,
+            divisionId: true,
+            division: { select: { code: true, shortName: true } },
+            campusId: true,
+            campus: { select: { code: true, name: true } },
+            departmentId: true,
+            headedDepartments: {
+              where: { archivedAt: null },
+              select: { id: true },
+            },
+            programId: true,
+            levelId: true,
+            divisionAssignments: { select: { divisionId: true } },
+            archivedAt: true,
+          },
         },
       },
-    },
-  });
+    });
+  } catch (error) {
+    recordSystemError("auth.session", error);
+    throw error;
+  }
 
   if (!session || session.revokedAt) return null;
   if (session.expiresAt.getTime() <= Date.now()) return null;
   if (session.user.archivedAt || session.user.status !== "ACTIVE") return null;
+
+  const assignedSet = new Set<string>();
+  if (session.user.divisionId) assignedSet.add(session.user.divisionId);
+  for (const a of session.user.divisionAssignments) {
+    assignedSet.add(a.divisionId);
+  }
+
+  const headedSet = new Set<string>();
+  if (session.user.departmentId) headedSet.add(session.user.departmentId);
+  for (const d of session.user.headedDepartments) {
+    headedSet.add(d.id);
+  }
 
   return {
     sessionId: session.id,
@@ -169,6 +242,7 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
     user: {
       id: session.user.id,
       role: session.user.role,
+      username: session.user.username,
       studentId: session.user.studentId,
       employeeId: session.user.employeeId,
       email: session.user.email,
@@ -176,8 +250,19 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
       fullNameAm: session.user.fullNameAm,
       status: session.user.status,
       mustChangePassword: session.user.mustChangePassword,
+      hasGlobalAccess: session.user.hasGlobalAccess,
       preferredLocale: session.user.preferredLocale,
+      divisionId: session.user.divisionId,
+      divisionCode: session.user.division?.code ?? null,
+      divisionName: session.user.division?.shortName ?? null,
+      campusId: session.user.campusId,
+      campusCode: session.user.campus?.code ?? null,
+      campusName: session.user.campus?.name ?? null,
       departmentId: session.user.departmentId,
+      headedDepartmentIds: Array.from(headedSet),
+      programId: session.user.programId,
+      levelId: session.user.levelId,
+      assignedDivisionIds: Array.from(assignedSet),
     },
   };
 }

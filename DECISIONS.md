@@ -43,3 +43,21 @@ This file records pragmatic, safe decisions made during development of the WPC-S
   - `start_attempt_duration_ms` p(95): **`181.97 ms`**
   - `submit_duration_ms` p(95): **`204.28 ms`**
   - Database verification: `500` submitted attempts, `500` unique students, `0` duplicates, `1,500` saved answers.
+
+
+## Dual Academic Divisions (Diploma & Degree) — 2026-12-29
+
+- **Structure:** Added `AcademicDivision` (`DIPLOMA`, `DEGREE`), `Campus` (`MAIN`, `SATELLITE`), and `UserDivisionAssignment` (allowing one `User` account to hold responsibilities in one or both divisions without duplicate accounts).
+- **Backward-compatible migration:** `prisma/migrations/20261229152500_dual_academic_divisions/migration.sql` adds nullable foreign keys (`divisionId`, `campusId`, `programId`, `levelId`, `username`, `hasGlobalAccess`) and idempotently backfills existing records to `DIPLOMA` / `MAIN` campus **only**. Existing Diploma data is preserved and no existing user or department is assigned to `DEGREE` automatically.
+- **Independent Degree departments:** The 9 seeded TVET departments belong strictly to `DIPLOMA` / `MAIN`. Degree (Satellite Campus) departments are configured independently by `SUPERADMIN`.
+- **Fail-closed RBAC:** `SUPERADMIN` and explicitly flagged `hasGlobalAccess` `ADMIN` accounts access both divisions. Scoped `ADMIN` accounts access only assigned divisions (and fail closed if unassigned). `DEPT_HEAD` accounts are restricted to both their assigned department and division when approving or rejecting quizzes.
+
+## 2026-12-30 — Guided Setup, Security, Preferences & Terminology Updates
+
+- **Terminology:** Renamed user-facing **Divisions → Programs** (institutional `Diploma` / `Degree` grouping), academic **Programs → Study Programs**, and Academic Management Step 1 → **Academic Levels** — keeping all Prisma models, IDs, foreign keys, and `/api/v1/divisions` / `/api/v1/programs` endpoints unchanged.
+- **Per-Quiz Settings & User Preferences via `Setting` table:** Stored `quiz_review:{quizId}` (`showAnswers`), `quiz_session_lock:{quizId}` (`lockSingleSession`), and `user_prefs:{userId}` (`preferredLocale`, `theme`, `sidebarOpen`, `density`, `lastVisitedPath`) in the existing key-value `Setting` table with zero schema migrations.
+- **Timezone & Contact:** Standardized default timezone to `Africa/Nairobi` (EAT, UTC+3) and removed phone number `0113301693`, keeping `info@wptc.edu.et`.
+- **Password Policy & Reset:** Aligned UI hints and endpoints to `MIN_PASSWORD_LENGTH = 4` (Argon2id hashed). Simplified the Superadmin custom **Reset Password** modal to a single password input + optional `mustChangePassword` checkbox, soft-revoking active sessions (`revokedAt: new Date()`).
+- **Multi-Department Head Access:** Standardized `/head/approvals`, `/head/reports`, `/teach/quizzes/[id]/results`, `/api/v1/reports/quizzes/[id]/export`, and `/admin/users` (scoped to `STUDENT`/`INSTRUCTOR`) on `getDeptHeadDepartmentIds(session.user)`.
+- **Exam Engine Hardening:** Fixed `nextAttemptNumber` calculation (`max + 1` instead of `count + 1`) after instructor attempt removal, added client + server active-exam navigation guards (`redirectIfActiveExam`), added automatic submission at `00:00` (`AUTO_SUBMITTED`), and replaced the inline submit confirmation with a centered focus-mode modal.
+- **Offline Login Page Branding:** Bundled the uploaded campus gate image locally at `public/images/campus-gate.jpg` as a full-viewport background with a centered login card and a login-page-only floating **Student Information (`?`)** modal (static credits only).

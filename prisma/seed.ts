@@ -1,7 +1,12 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { DEFAULT_SYSTEM_SETTINGS, INITIAL_DEPARTMENTS } from "../src/lib/constants";
+import {
+  DEFAULT_SYSTEM_SETTINGS,
+  INITIAL_CAMPUSES,
+  INITIAL_DEPARTMENTS,
+  INITIAL_DIVISIONS,
+} from "../src/lib/constants";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -11,7 +16,60 @@ const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("[seed] Seeding WPC-SC departments...");
+  console.log("[seed] Seeding WPC-SC academic divisions...");
+  const divisionByCode = new Map<string, string>();
+  for (const div of INITIAL_DIVISIONS) {
+    const saved = await prisma.academicDivision.upsert({
+      where: { code: div.code },
+      update: {
+        shortName: div.shortName,
+        name: div.name,
+        nameAm: div.nameAm,
+        academicLevel: div.academicLevel,
+        description: div.description,
+      },
+      create: {
+        code: div.code,
+        shortName: div.shortName,
+        name: div.name,
+        nameAm: div.nameAm,
+        academicLevel: div.academicLevel,
+        description: div.description,
+      },
+      select: { id: true, code: true },
+    });
+    divisionByCode.set(saved.code, saved.id);
+  }
+
+  console.log("[seed] Seeding WPC-SC campuses...");
+  const campusByCode = new Map<string, string>();
+  for (const campus of INITIAL_CAMPUSES) {
+    const divId = divisionByCode.get(campus.divisionCode);
+    if (!divId) continue;
+    const saved = await prisma.campus.upsert({
+      where: { code: campus.code },
+      update: {
+        divisionId: divId,
+        name: campus.name,
+        nameAm: campus.nameAm,
+        location: campus.location,
+      },
+      create: {
+        divisionId: divId,
+        code: campus.code,
+        name: campus.name,
+        nameAm: campus.nameAm,
+        location: campus.location,
+      },
+      select: { id: true, code: true },
+    });
+    campusByCode.set(saved.code, saved.id);
+  }
+
+  const diplomaDivisionId = divisionByCode.get("DIPLOMA") ?? null;
+  const mainCampusId = campusByCode.get("MAIN") ?? null;
+
+  console.log("[seed] Seeding Diploma (Main Campus) departments...");
   for (const dept of INITIAL_DEPARTMENTS) {
     await prisma.department.upsert({
       where: { code: dept.code },
@@ -19,12 +77,16 @@ async function main() {
         name: dept.name,
         nameAm: dept.nameAm,
         colorHex: dept.colorHex,
+        divisionId: diplomaDivisionId,
+        campusId: mainCampusId,
       },
       create: {
         code: dept.code,
         name: dept.name,
         nameAm: dept.nameAm,
         colorHex: dept.colorHex,
+        divisionId: diplomaDivisionId,
+        campusId: mainCampusId,
       },
     });
   }
@@ -90,6 +152,7 @@ async function main() {
   });
 
   console.log("[seed] Completed successfully.");
+  console.log("[seed] Note: Degree (Satellite Campus) departments are configured by SUPERADMIN.");
   console.log("[seed] Note: create the first SUPERADMIN via `pnpm db:create-superadmin`.");
 }
 

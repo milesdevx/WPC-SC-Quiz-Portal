@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { QuestionBankManager } from "@/components/teach/question-bank-manager";
 import { requirePageRole } from "@/lib/auth/guards";
+import { getDeptHeadDepartmentIds } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getInstructorCourseIds } from "@/lib/question-validation";
@@ -11,22 +12,79 @@ export default async function QuestionBankPage() {
   const session = await requirePageRole(["INSTRUCTOR", "DEPT_HEAD"]);
   const canEdit = session.user.role === "INSTRUCTOR";
 
-  let courses: Array<{ id: string; code: string; title: string }> = [];
+  let courses: Array<{
+    id: string;
+    code: string;
+    title: string;
+    instructorNames: string[];
+    quizCount: number;
+  }> = [];
   if (session.user.role === "INSTRUCTOR") {
     const ids = await getInstructorCourseIds(session.user.id);
     if (ids.length > 0) {
-      courses = await db.course.findMany({
+      const rows = await db.course.findMany({
         where: { id: { in: ids }, archivedAt: null },
-        select: { id: true, code: true, title: true },
+        select: {
+          id: true,
+          code: true,
+          title: true,
+          _count: { select: { quizzes: true } },
+          sections: {
+            where: { archivedAt: null },
+            select: {
+              teachingAssignments: {
+                select: { instructor: { select: { fullName: true } } },
+              },
+            },
+          },
+        },
         orderBy: { code: "asc" },
       });
+      courses = rows.map((r) => ({
+        id: r.id,
+        code: r.code,
+        title: r.title,
+        quizCount: r._count.quizzes,
+        instructorNames: Array.from(
+          new Set(
+            r.sections.flatMap((s) => s.teachingAssignments.map((i) => i.instructor.fullName)),
+          ),
+        ),
+      }));
     }
-  } else if (session.user.departmentId) {
-    courses = await db.course.findMany({
-      where: { departmentId: session.user.departmentId, archivedAt: null },
-      select: { id: true, code: true, title: true },
-      orderBy: { code: "asc" },
-    });
+  } else {
+    const deptIds = getDeptHeadDepartmentIds(session.user);
+    if (deptIds.length > 0) {
+      const rows = await db.course.findMany({
+        where: { departmentId: { in: deptIds }, archivedAt: null },
+        select: {
+          id: true,
+          code: true,
+          title: true,
+          _count: { select: { quizzes: true } },
+          sections: {
+            where: { archivedAt: null },
+            select: {
+              teachingAssignments: {
+                select: { instructor: { select: { fullName: true } } },
+              },
+            },
+          },
+        },
+        orderBy: { code: "asc" },
+      });
+      courses = rows.map((r) => ({
+        id: r.id,
+        code: r.code,
+        title: r.title,
+        quizCount: r._count.quizzes,
+        instructorNames: Array.from(
+          new Set(
+            r.sections.flatMap((s) => s.teachingAssignments.map((i) => i.instructor.fullName)),
+          ),
+        ),
+      }));
+    }
   }
 
   const courseIds = courses.map((c) => c.id);
