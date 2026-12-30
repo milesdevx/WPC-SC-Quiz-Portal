@@ -43,3 +43,7 @@ Thumbs.db
 /docker/nginx/certs/*.key
 /docker/nginx/certs/*.pem
 /docker/nginx/certs/*.crt
+
+# Local agent / tool folders
+.agents/
+.codex/
