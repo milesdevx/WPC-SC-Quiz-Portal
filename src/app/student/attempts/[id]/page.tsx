@@ -1,8 +1,16 @@
+import { Lock } from "lucide-react";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExamRunner } from "@/components/student/exam-runner";
 import { requirePageRole } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import { type RawQuestionSnapshot, sanitizeSnapshotForStudent } from "@/lib/exam-engine";
+import {
+  acquireOrVerifyExamSessionLock,
+  CONCURRENT_EXAM_MESSAGE,
+  CONCURRENT_EXAM_TITLE,
+} from "@/lib/exam-session-lock";
+import { getQuizLockSingleSession } from "@/lib/quiz-review";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +27,7 @@ export default async function StudentAttemptExamPage({
     include: {
       quiz: {
         select: {
+          id: true,
           title: true,
           course: { select: { code: true, title: true } },
         },
@@ -48,6 +57,55 @@ export default async function StudentAttemptExamPage({
     redirect("/forbidden");
   }
 
+  // Enforce atomic lease-based session lock before exposing any exam questions.
+  // Allows same session, unlocked attempts, and expired leases (after power outage / crash).
+  let recoveredAfterOutage = false;
+  if (attempt.status === "IN_PROGRESS") {
+    const enforceLock = await getQuizLockSingleSession(db, attempt.quiz.id);
+    const lockResult = await acquireOrVerifyExamSessionLock(db, {
+      attemptId: attempt.id,
+      studentId: session.user.id,
+      authSessionId: session.sessionId,
+      enforceLock,
+    });
+
+    if (!lockResult.allowed && lockResult.reason === "CONCURRENT_ACTIVE_SESSION") {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-lg">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--status-danger-bg)] text-[var(--status-danger)]">
+              <Lock className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+              {CONCURRENT_EXAM_TITLE}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {CONCURRENT_EXAM_MESSAGE}
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <Link
+                href={`/student/attempts/${attempt.id}`}
+                className="inline-flex h-10 items-center justify-center rounded-[8px] bg-[var(--brand-primary)] px-4 text-sm font-medium text-white hover:opacity-95"
+              >
+                Retry Connection
+              </Link>
+              <Link
+                href="/student/quizzes"
+                className="inline-flex h-10 items-center justify-center rounded-[8px] border border-[var(--border-strong)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+              >
+                Back to My Quizzes
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (lockResult.allowed) {
+      recoveredAfterOutage = lockResult.recovered;
+    }
+  }
+
   // Strictly strip correct answers and explanations before rendering exam screen!
   const sanitizedQuestions = attempt.questions.map((aq) =>
     sanitizeSnapshotForStudent(
@@ -69,6 +127,7 @@ export default async function StudentAttemptExamPage({
       initialStatus={attempt.status}
       questions={sanitizedQuestions}
       initialAnswers={attempt.answers}
+      recoveredAfterOutage={recoveredAfterOutage}
     />
   );
 }

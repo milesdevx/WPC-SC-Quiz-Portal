@@ -45,6 +45,7 @@ export function ExamRunner({
   initialStatus,
   questions,
   initialAnswers,
+  recoveredAfterOutage = false,
 }: {
   attemptId: string;
   courseLabel: string;
@@ -61,13 +62,17 @@ export function ExamRunner({
     isFlagged: boolean;
     revision: number;
   }>;
+  recoveredAfterOutage?: boolean;
 }) {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showSummary, setShowSummary] = useState(false);
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<"saved" | "saving" | "offline">("saved");
+  const [syncStatus, setSyncStatus] = useState<"saved" | "saving" | "offline" | "reconnecting">(
+    "saved",
+  );
+  const [showRecoveryBanner, setShowRecoveryBanner] = useState(recoveredAfterOutage);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(initialStatus !== "IN_PROGRESS");
   const [submitting, setSubmitting] = useState(false);
@@ -147,8 +152,11 @@ export function ExamRunner({
   useEffect(() => {
     async function flushQueue() {
       const pending = await getPendingAnswersForAttempt(attemptId);
-      if (pending.length === 0) return;
-      setSyncStatus("saving");
+      if (pending.length === 0) {
+        setSyncStatus("saved");
+        return;
+      }
+      setSyncStatus("reconnecting");
       for (const entry of pending) {
         await persistAnswer(entry.questionId, {
           answerJson: entry.answerJson,
@@ -157,13 +165,57 @@ export function ExamRunner({
         });
       }
     }
+    const onOffline = () => setSyncStatus("offline");
     void flushQueue();
     window.addEventListener("online", flushQueue);
-    window.addEventListener("offline", () => setSyncStatus("offline"));
+    window.addEventListener("offline", onOffline);
     return () => {
       window.removeEventListener("online", flushQueue);
+      window.removeEventListener("offline", onOffline);
     };
   }, [attemptId, persistAnswer]);
+
+  // Keep server-side exam session lease alive with a 25s heartbeat while active.
+  useEffect(() => {
+    if (submitted) return;
+    let cancelled = false;
+
+    async function sendHeartbeat() {
+      try {
+        const res = await fetch(`/api/v1/attempts/${attemptId}/heartbeat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (cancelled) return;
+        if (res.status === 409) {
+          setWarningMessage(
+            "Your examination is currently active in another session. Multiple simultaneous examination connections are not allowed.",
+          );
+          return;
+        }
+        if (!res.ok) {
+          setSyncStatus("offline");
+          return;
+        }
+        const data = (await res.json()) as { ok?: boolean; status?: string };
+        if (data.status && data.status !== "IN_PROGRESS") {
+          setSubmitted(true);
+          return;
+        }
+        setSyncStatus((prev) => (prev === "offline" || prev === "reconnecting" ? "saved" : prev));
+      } catch {
+        if (!cancelled) setSyncStatus("offline");
+      }
+    }
+
+    const interval = setInterval(() => {
+      void sendHeartbeat();
+    }, 25_000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [attemptId, submitted]);
 
   // Monotonic server-synced countdown timer
   useEffect(() => {
@@ -458,14 +510,14 @@ export function ExamRunner({
                 "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
                 syncStatus === "saved" &&
                   "border-[var(--status-success)]/30 bg-[var(--status-success-bg)] text-[var(--status-success)]",
-                syncStatus === "saving" &&
+                (syncStatus === "saving" || syncStatus === "reconnecting") &&
                   "border-[var(--brand-primary)]/30 bg-[var(--status-info-bg)] text-[var(--status-info)]",
                 syncStatus === "offline" &&
                   "border-[var(--status-warning)]/30 bg-[var(--status-warning-bg)] text-[var(--status-warning)]",
               )}
             >
-              {syncStatus === "saving" ? (
-                <Loader2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {syncStatus === "saving" || syncStatus === "reconnecting" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               ) : syncStatus === "offline" ? (
                 <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
@@ -474,9 +526,11 @@ export function ExamRunner({
               <span>
                 {syncStatus === "saving"
                   ? "Saving"
-                  : syncStatus === "offline"
-                    ? "Offline"
-                    : "Saved"}
+                  : syncStatus === "reconnecting"
+                    ? "Reconnecting"
+                    : syncStatus === "offline"
+                      ? "Connection Lost"
+                      : "Saved"}
               </span>
             </span>
 
@@ -502,6 +556,25 @@ export function ExamRunner({
           </div>
         </div>
       </header>
+
+      {showRecoveryBanner ? (
+        <div className="mx-auto mt-3 flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex flex-1 items-center justify-between gap-3 rounded-[8px] border border-[var(--status-success)]/35 bg-[var(--status-success-bg)] px-4 py-2 text-xs text-[var(--status-success)]">
+            <span>
+              Examination resumed. Your previously saved answers and original remaining time have
+              been restored.
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowRecoveryBanner(false)}
+              aria-label="Dismiss recovery notice"
+              className="rounded p-0.5 hover:bg-black/5"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {warningMessage ? (
         <div

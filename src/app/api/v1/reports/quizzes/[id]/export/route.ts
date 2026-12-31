@@ -65,7 +65,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (format === "xlsx") {
     const wb = new ExcelJS.Workbook();
     const sheet = wb.addWorksheet("Results");
-    sheet.addRow(["Wolkite Polytechnic College and Satellite Campus (WPC-SC)"]);
+    sheet.addRow(["Wolkite Polytechnic College and Satellite Campus (WPTC-SC)"]);
     sheet.addRow([`${quiz.course.code} — ${quiz.title}`]);
     sheet.addRow([]);
     sheet.addRow(["Student ID", "Student Name", "Score", "Max Score", "Percentage", "Status"]);

@@ -650,34 +650,125 @@ export function AcademicHub({
           </ol>
         </section>
       ) : isDeptHead ? (
-        <nav
-          aria-label="Academic sections"
-          className="flex flex-wrap gap-1 border-b border-[var(--border-subtle)] pb-2"
+        <section
+          aria-label="Department academic workspace"
+          className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/35 p-4 sm:p-5"
         >
-          {allowedTabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => switchTab(tab.id)}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-2 rounded-[8px] px-3.5 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{tab.label}</span>
-                <span className="rounded-full bg-[var(--bg-surface)] px-1.5 py-0.5 text-xs tabular-nums text-[var(--text-muted)]">
-                  {tab.count}
+          {/* Headed Department Context Strip */}
+          {departments.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--brand-primary)]/25 bg-[var(--brand-primary-soft)]/45 px-4 py-2.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <Building2 className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {departments.map((d) => `${d.name} (${d.code})`).join(", ")}
                 </span>
-              </button>
-            );
-          })}
-        </nav>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {departments[0]?.division ? (
+                  <Badge tone="info">{departments[0].division.shortName}</Badge>
+                ) : null}
+                {departments[0]?.campus ? (
+                  <Badge tone="neutral">{departments[0].campus.name}</Badge>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          {/* 3-Card KPI Strip */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="flex items-center gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-xs">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+                <Library className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-[var(--text-muted)]">Department courses</p>
+                <p className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+                  {courses.length}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-xs">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--status-info-bg)] text-[var(--status-info)]">
+                <Layers className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-[var(--text-muted)]">Active sections</p>
+                <p className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+                  {sections.length}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 shadow-xs">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-[var(--status-success-bg)] text-[var(--status-success)]">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-[var(--text-muted)]">Enrolled students</p>
+                <p className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+                  {sections.reduce((sum, s) => sum + s._count.enrollments, 0)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Upgraded Card-Style Section Tabs */}
+          <nav aria-label="Academic sections" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {allowedTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              const desc =
+                tab.id === "courses"
+                  ? "Create, edit, and manage courses for your department."
+                  : "Manage class sections, instructors, and student rosters.";
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => switchTab(tab.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center justify-between gap-3 rounded-[10px] border p-4 text-left transition-all ${
+                    active
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary-soft)]/50 shadow-xs ring-1 ring-[var(--brand-primary)]/20"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--brand-primary)]/40 hover:bg-[var(--bg-muted)]/40"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] ${
+                        active
+                          ? "bg-[var(--brand-primary)] text-white"
+                          : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-semibold ${
+                          active ? "text-[var(--brand-primary)]" : "text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {tab.label}
+                      </p>
+                      <p className="truncate text-xs text-[var(--text-muted)]">{desc}</p>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums ${
+                      active
+                        ? "bg-[var(--brand-primary)] text-white"
+                        : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </section>
       ) : null}
 
       {isDeptHead || setupStarted ? (
@@ -779,7 +870,7 @@ export function AcademicHub({
                         <td className="py-2.5 pr-4 font-mono text-xs">{p.code}</td>
                         <td className="py-2.5 pr-4 font-medium">{p.name}</td>
                         <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
-                          {p.department.name} ({p.department.code})
+                          {p.department.name}
                         </td>
                         <td className="py-2.5 text-right">
                           <div className="inline-flex items-center gap-1">
@@ -817,6 +908,11 @@ export function AcademicHub({
                   code: d.code,
                   name: d.name,
                 }))}
+                studyPrograms={scopedPrograms.map((p) => ({
+                  code: p.code,
+                  name: p.name,
+                  departmentId: p.departmentId,
+                }))}
               />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[580px] border-collapse text-left text-sm">
@@ -836,7 +932,7 @@ export function AcademicHub({
                         <td className="py-2.5 pr-4 font-mono text-xs">{c.code}</td>
                         <td className="py-2.5 pr-4 font-medium">{c.title}</td>
                         <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
-                          {c.department.name} ({c.department.code})
+                          {c.department.name}
                         </td>
                         <td className="py-2.5 pr-4 tabular-nums">{c.creditHours}</td>
                         <td className="py-2.5 pr-4 tabular-nums">{c._count.sections}</td>

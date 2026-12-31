@@ -5,11 +5,16 @@ export const importableRoleSchema = z.enum(["STUDENT", "INSTRUCTOR", "DEPT_HEAD"
 
 export const csvUserRowSchema = z.object({
   fullName: z.string().trim().min(2, "Full name must be at least 2 characters").max(180),
+  username: z.string().trim().max(64).optional().or(z.literal("")),
   role: importableRoleSchema,
   studentId: z.string().trim().max(64).optional().or(z.literal("")),
   employeeId: z.string().trim().max(64).optional().or(z.literal("")),
   email: z.string().trim().email("Invalid email format").toLowerCase().optional().or(z.literal("")),
-  departmentCode: z.string().trim().min(1, "Department code is required").max(24),
+  departmentCode: z.string().trim().min(1, "Department code is required").max(64),
+  divisionCode: z.string().trim().max(64).optional().or(z.literal("")),
+  campusCode: z.string().trim().max(64).optional().or(z.literal("")),
+  studyProgramCode: z.string().trim().max(64).optional().or(z.literal("")),
+  status: z.enum(["ACTIVE", "SUSPENDED", "PENDING_APPROVAL"]).optional().or(z.literal("")),
 });
 
 export type CsvUserRow = z.infer<typeof csvUserRowSchema>;

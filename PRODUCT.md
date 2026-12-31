@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Primary users are students and staff at Wolkite Polytechnic College and Satellite Campus (WPC-SC) across 9 departments (ICT, Electro Technology, Pre-construction, Construction, Hotel & Tourism, Textile, Garment, Metal Manufacturing, Automotive):
+Primary users are students and staff at Wolkite Polytechnic College and Satellite Campus (WPTC-SC) across 9 departments (ICT, Electro Technology, Pre-construction, Construction, Hotel & Tourism, Textile, Garment, Metal Manufacturing, Automotive):
 
 - **Students** taking timed quizzes and checking results on shared computer labs and phones.
 - **Instructors** building question banks, authoring quizzes, monitoring live exams, and grading.
@@ -22,7 +22,7 @@ A calm, clear, fast, Moodle-style college exam system running reliably on a coll
 
 ## Positioning
 
-Built specifically for WPC-SC's 9 departments, Ethiopian/Gregorian calendar and Amharic/English requirements, shared-lab safety (one active session per attempt, account-focused rate limiting rather than blocking shared lab IPs, clearing client drafts on logout), and zero external runtime CDN or font dependencies.
+Built specifically for WPTC-SC's 9 departments, Ethiopian/Gregorian calendar and Amharic/English requirements, shared-lab safety (one active session per attempt, account-focused rate limiting rather than blocking shared lab IPs, clearing client drafts on logout), and zero external runtime CDN or font dependencies.
 
 ## Operating Context
 
@@ -40,7 +40,7 @@ Built specifically for WPC-SC's 9 departments, Ethiopian/Gregorian calendar and 
 
 ## Brand Commitments
 
-- **Name:** WPC-SC Quiz Portal — Wolkite Polytechnic College and Satellite Campus (ወልቂጤ ፖሊ-ቴክኒክ ኮሌጅ).
+- **Name:** WPTC-SC Quiz Portal — Wolkite Polytechnic College and Satellite Campus (ወልቂጤ ፖሊ-ቴክኒክ ኮሌጅ).
 - **Website & contact:** https://ict.wptc.edu.et/ · info@wptc.edu.et.
 - **Asset:** `/public/logo.png`. No Moodle logo or Moodle assets.
 - **Palette:** Derived from `/public/logo.png` — primary deep blue (`#1b528c`), accent crimson (`#a61c1c`), neutral light gray canvas (`#f3f5f8`), crisp white cards, thin borders, 8px corners.
@@ -49,7 +49,7 @@ Built specifically for WPC-SC's 9 departments, Ethiopian/Gregorian calendar and 
 ## Evidence on Hand
 
 - Official college logo at `public/logo.png`.
-- 9 seeded WPC-SC departments and current term `2026-S1` in PostgreSQL (`wpcsc_quiz`).
+- 9 seeded WPTC-SC departments and current term `2026-S1` in PostgreSQL (`wpcsc_quiz`).
 - No fabricated metrics, fake courses, or fake student activity shown on dashboards; empty states reflect real database counts (`0`).
 
 ## Product Principles

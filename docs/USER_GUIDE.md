@@ -1,4 +1,4 @@
-# WPC-SC Quiz Portal — User Guides
+# WPTC-SC Quiz Portal — User Guides
 
 ## Superadmin & Admin
 
@@ -50,3 +50,13 @@
 - **Results (`/student/results`):** View released scores. If enabled by the instructor, click **View exam & answers** (`/student/results/[id]`) to inspect responses, correct answers, explanations, and feedback.
 - **Preferences:** Language, theme, sidebar state, and last visited authorized page are saved per account in the database and restored automatically on next login (except when a forced password change or active exam takes priority).
 - **Shared lab computers:** Always click **Sign out** when finished.
+
+
+## Updated Workflows (2026-12-31)
+
+- **Power Failure & Exam Recovery:** If the server restarts or power drops during an exam, sign back in with your username and password. The portal restores the same unfinished attempt, saved answers, and original remaining time once the previous session lease expires (90s).
+- **Single-Session Exam Protection:** Opening the same active exam on a second device or browser while the first session is active displays **Examination Already Active** and logs the blocked attempt.
+- **Connection Status Indicators:** The exam header shows **Saved**, **Saving**, **Connection Lost**, or **Reconnecting**. Answers entered while offline are queued locally in IndexedDB and synced automatically on reconnect.
+- **Bulk User Management:** Admins and Superadmins can select individual or all visible users in **User Management** to **Activate**, **Deactivate**, or **Drop** (archive) accounts in bulk.
+- **CSV User Import:** Supports `User,Username,ID / Email,Role,Program,Campus,Department,Study Program,Status` (as well as the original 6-column template). Imported students default to temporary password `1234` and are prompted to change it at first login. Re-importing previously dropped (`ARCHIVED`) accounts restores and updates them automatically.
+- **Installable App (PWA):** Use your browser's **Install** or **Add to Home Screen** option to install **WPTC-SC Quiz Portal** using the official local college crest icon.

@@ -1,6 +1,6 @@
 # Architecture & Design Decisions
 
-This file records pragmatic, safe decisions made during development of the WPC-SC Quiz Portal.
+This file records pragmatic, safe decisions made during development of the WPTC-SC Quiz Portal.
 
 ## 2026-12-27 — Phase 1: Setup, Docker, Prisma Schema, Seed Data
 
@@ -16,7 +16,7 @@ This file records pragmatic, safe decisions made during development of the WPC-S
    - Configured `next.config.ts` with `images: { unoptimized: true }` and used system font fallbacks including Ethiopic (`Noto Sans Ethiopic`, `Nyala`, `Ebrima`) for Phase 1. A self-hosted Ethiopic `.woff2` font will be bundled in Phase 8 (translation & accessibility).
 
 4. **SUPERADMIN bootstrap:**
-   - `prisma/seed.ts` seeds only reference data (9 WPC-SC departments, system settings, and the current academic term `2026-S1`). It never creates a user with a default password.
+   - `prisma/seed.ts` seeds only reference data (9 WPTC-SC departments, system settings, and the current academic term `2026-S1`). It never creates a user with a default password.
    - The first `SUPERADMIN` is created interactively or via flags using `pnpm db:create-superadmin` (`scripts/create-superadmin.ts`), which hashes the password with Argon2id and writes an `AuditLog` entry.
 
 5. **Background worker (`pg-boss`):**
@@ -61,3 +61,7 @@ This file records pragmatic, safe decisions made during development of the WPC-S
 - **Multi-Department Head Access:** Standardized `/head/approvals`, `/head/reports`, `/teach/quizzes/[id]/results`, `/api/v1/reports/quizzes/[id]/export`, and `/admin/users` (scoped to `STUDENT`/`INSTRUCTOR`) on `getDeptHeadDepartmentIds(session.user)`.
 - **Exam Engine Hardening:** Fixed `nextAttemptNumber` calculation (`max + 1` instead of `count + 1`) after instructor attempt removal, added client + server active-exam navigation guards (`redirectIfActiveExam`), added automatic submission at `00:00` (`AUTO_SUBMITTED`), and replaced the inline submit confirmation with a centered focus-mode modal.
 - **Offline Login Page Branding:** Bundled the uploaded campus gate image locally at `public/images/campus-gate.jpg` as a full-viewport background with a centered login card and a login-page-only floating **Student Information (`?`)** modal (static credits only).
+
+- **Lease-Based Exam Recovery & Concurrent Lock:** Used `Attempt.activeSessionToken` (`lease:{authSessionId}`) and `Attempt.lastActivityAt` with a 90-second lease window and 25-second heartbeat (`POST /api/v1/attempts/[id]/heartbeat`). Atomic conditional `updateMany` ensures a live session blocks concurrent devices (`EXAM_CONCURRENT_ACCESS_BLOCKED`) while an expired lease after a power outage or server restart safely recovers the exact same attempt (`EXAM_RECOVERED_AFTER_LEASE_EXPIRED`) without resetting `deadlineAt`.
+- **CSV User Import Restore & Password Default:** Extended `/api/v1/users/import` to accept both legacy camelCase and human-readable table headers, auto-match `username` and `studentId`/`employeeId`, restore `ARCHIVED` accounts in place on re-import (avoiding unique-key conflicts), and default newly imported `STUDENT` temporary passwords to `1234` (`mustChangePassword: true` remains enabled).
+- **WPTC-SC Branding & Local Favicon/PWA Icons:** Updated all user-facing branding from `WPC-SC` to `WPTC-SC` while preserving internal database/cookie/env/package identifiers. Generated local crest-based icon assets from `public/logo.png` (without modifying the original) and configured Next.js 16 `metadata.icons` and `src/app/manifest.ts`.

@@ -6,7 +6,6 @@ import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { extractRequestMeta } from "@/lib/auth/audit";
 import { verifyPassword } from "@/lib/auth/password";
 import { checkRateLimit, resetRateLimitKey } from "@/lib/auth/rate-limit";
-import { generateOpaqueToken, hashToken } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import {
   ACCESS_CODE_MAX_ATTEMPTS,
@@ -15,6 +14,11 @@ import {
   type RawQuestionSnapshot,
   shuffleArray,
 } from "@/lib/exam-engine";
+import {
+  acquireOrVerifyExamSessionLock,
+  CONCURRENT_EXAM_MESSAGE,
+  makeSessionLeaseToken,
+} from "@/lib/exam-session-lock";
 import { getQuizLockSingleSession } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
@@ -86,37 +90,22 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   });
 
   const { ipAddress, userAgent } = extractRequestMeta(request);
-  const sessionTokenHash = hashToken(generateOpaqueToken(24));
+  const sessionTokenHash = makeSessionLeaseToken(auth.session.sessionId);
 
   if (existingActive) {
     const lockSingleSession = await getQuizLockSingleSession(db, quizId);
-    if (lockSingleSession && existingActive.activeSessionToken) {
-      return apiError(
-        409,
-        "CONFLICT",
-        "This quiz attempt is already open on another device or browser. Ask your instructor to unlock your session in Live Monitor.",
-      );
+    const lockResult = await acquireOrVerifyExamSessionLock(db, {
+      attemptId: existingActive.id,
+      studentId,
+      authSessionId: auth.session.sessionId,
+      ipAddress,
+      userAgent,
+      enforceLock: lockSingleSession,
+      request,
+    });
+    if (!lockResult.allowed) {
+      return apiError(409, "CONFLICT", CONCURRENT_EXAM_MESSAGE);
     }
-
-    // Resume (unlocked by instructor or takeover allowed) and record SESSION_TAKEOVER
-    await db.$transaction([
-      db.attempt.update({
-        where: { id: existingActive.id },
-        data: {
-          activeSessionToken: sessionTokenHash,
-          lastActivityAt: now,
-          ipAddress,
-          userAgent,
-        },
-      }),
-      db.attemptEvent.create({
-        data: {
-          attemptId: existingActive.id,
-          eventType: AttemptEventType.SESSION_TAKEOVER,
-          metadataJson: { reason: "resumed_or_taken_over" },
-        },
-      }),
-    ]);
 
     return NextResponse.json({
       attemptId: existingActive.id,

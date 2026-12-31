@@ -1,6 +1,6 @@
 export const COLLEGE_INFO = {
-  appName: "WPC-SC Quiz Portal",
-  shortName: "WPC-SC",
+  appName: "WPTC-SC Quiz Portal",
+  shortName: "WPTC-SC",
   fullName: "Quiz Portal Management System for ",
   fullNameAm: "Wolkite Polytechnic College and Satellite Campus",
   location: "Wolkite, Gurage Zone, Central Ethiopia Region",

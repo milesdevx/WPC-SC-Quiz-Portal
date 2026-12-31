@@ -11,7 +11,7 @@ export default function GlobalError({
     <html lang="en">
       <body className="flex min-h-screen items-center justify-center bg-[#f4f6f8] px-4 py-10 text-[#111827]">
         <section className="w-full max-w-md rounded-[8px] border border-[#e5e7eb] bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-semibold">WPC-SC Quiz Portal is temporarily unavailable</h1>
+          <h1 className="text-lg font-semibold">WPTC-SC Quiz Portal is temporarily unavailable</h1>
           <p className="mt-2 text-sm text-[#4b5563]">
             A critical error prevented the application from loading. Please check that the server
             and database are running, then try again.

@@ -1,6 +1,6 @@
-# WPC-SC Quiz Portal
+# WPTC-SC Quiz Portal
 
-Production-ready, LAN-first online exam and assessment system for **Wolkite Polytechnic College and Satellite Campus (WPC-SC)**, Wolkite, Gurage Zone, Central Ethiopia Region.
+Production-ready, LAN-first online exam and assessment system for **Wolkite Polytechnic College and Satellite Campus (WPTC-SC)**, Wolkite, Gurage Zone, Central Ethiopia Region.
 
 - **Website:** https://ict.wptc.edu.et/
 - **Contact:** info@wptc.edu.et
@@ -79,3 +79,13 @@ pnpm exec next build --webpack   # Production build
 ```
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTPS/backup operations, [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides, and [DECISIONS.md](docs/DECISIONS.md) for architecture notes.
+
+
+## Recent Enhancements (2026-12-31)
+
+- **Branding:** Renamed user-facing branding across the portal, exports, docs, and presentation to **WPTC-SC Quiz Portal** (internal DB/cookie/package identifiers preserved).
+- **Website Icons & PWA Manifest:** Added crest-based local icons in `public/` (`favicon.ico`, `favicon.svg`, `icon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`), wired into `src/app/layout.tsx` metadata and `src/app/manifest.ts` (original `public/logo.png` untouched).
+- **Exam Recovery & Concurrent Session Lock:** Implemented atomic lease-based session locking (`src/lib/exam-session-lock.ts`, 90s lease, 25s heartbeat at `POST /api/v1/attempts/[id]/heartbeat`) to recover unfinished exams after power failures/restarts without resetting deadlines while blocking concurrent logins on other devices with **Examination Already Active**.
+- **User Management & CSV Import:** Added single/bulk checkbox selection (**Activate**, **Deactivate**, **Drop**). Extended CSV import (`src/app/api/v1/users/import/route.ts`) to support `User,Username,ID / Email,Role,Program,Campus,Department,Study Program,Status`, keep `Username` and `ID` identical, restore `ARCHIVED` users on re-import, and assign default temporary password `1234` for newly imported `STUDENT` accounts.
+- **UI Upgrades:** Refreshed Administration dashboard, Superadmin System Settings & System Health dashboards, Profile (all roles), Notifications (filter tabs & type icons), Student & Staff Results pages, Department Head Academic Management, Create Section, Enrollments & Instructors panel (high-contrast buttons), header account dropdown menu, and Study Program code chips in Create Course.
+- **Project Assets:** `WPTC-SC_Quiz_Portal_Project_Presentation_Final.pptx` (18 slides), `students-import.csv` (13 students, `DEG-ICT`), and `os-quiz-20-questions.csv` (20 Operating Systems questions across all 9 types).

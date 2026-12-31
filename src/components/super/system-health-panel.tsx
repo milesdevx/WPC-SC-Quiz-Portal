@@ -4,14 +4,18 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  Clock,
   Database,
   RefreshCw,
   Server,
+  ShieldCheck,
   Users,
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import type { DetailedSystemHealth } from "@/lib/system-health";
+import { cn } from "@/lib/utils";
 
 function formatUptime(totalSeconds: number): string {
   const days = Math.floor(totalSeconds / 86_400);
@@ -56,40 +60,93 @@ export function SystemHealthPanel({ initialData }: { initialData: DetailedSystem
   }, [autoRefresh, refresh]);
 
   const healthy = data.status === "ok" && data.database.status === "connected";
+  const heapTotal = Math.max(1, Number(data.runtime.memoryHeapTotalMb) || 1);
+  const heapUsed = Number(data.runtime.memoryHeapUsedMb) || 0;
+  const heapPct = Math.min(100, Math.round((heapUsed / heapTotal) * 100));
+  const overdueCount = data.metrics.overdueAttempts ?? 0;
+
+  const kpis = [
+    {
+      label: "Active sessions",
+      value: data.metrics.activeSessions ?? "—",
+      icon: Activity,
+      tone: "bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]",
+    },
+    {
+      label: "Exams in progress",
+      value: data.metrics.inProgressAttempts ?? "—",
+      icon: Clock,
+      tone: "bg-[var(--status-info-bg)] text-[var(--status-info)]",
+    },
+    {
+      label: "Overdue attempts",
+      value: data.metrics.overdueAttempts ?? "—",
+      icon: AlertTriangle,
+      tone:
+        overdueCount > 0
+          ? "bg-[var(--status-warning-bg)] text-[var(--status-warning)]"
+          : "bg-[var(--bg-muted)] text-[var(--text-muted)]",
+    },
+    {
+      label: "Active users",
+      value: data.metrics.totalUsers ?? "—",
+      icon: Users,
+      tone: "bg-[var(--status-success-bg)] text-[var(--status-success)]",
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      {/* Header & KPI Strip */}
+      <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-semibold text-[var(--text-primary)]">System health</h1>
+          <div className="flex items-start gap-3.5">
+            <div
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px]",
+                healthy
+                  ? "bg-[var(--status-success-bg)] text-[var(--status-success)]"
+                  : "bg-[var(--status-danger-bg)] text-[var(--status-danger)]",
+              )}
+            >
               {healthy ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Healthy
-                </span>
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800 dark:bg-red-950/60 dark:text-red-300">
-                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  Degraded
-                </span>
+                <XCircle className="h-5 w-5" aria-hidden="true" />
               )}
             </div>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Live database connectivity, server runtime, active exam load, and recent error
-              diagnostics.
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Last checked:{" "}
-              {new Date(data.timestamp).toLocaleString("en-ET", {
-                timeZone: "Africa/Nairobi",
-              })}
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl font-semibold text-[var(--text-primary)]">System health</h1>
+                <Badge tone={healthy ? "success" : "danger"}>
+                  <span className="inline-flex items-center gap-1">
+                    {healthy ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {healthy ? "Healthy" : "Degraded"}
+                  </span>
+                </Badge>
+              </div>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                Live database connectivity, server runtime, active exam load, and recent error
+                diagnostics.
+              </p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                Last checked:{" "}
+                <span className="font-medium tabular-nums text-[var(--text-secondary)]">
+                  {new Date(data.timestamp).toLocaleString("en-ET", {
+                    timeZone: "Africa/Nairobi",
+                  })}
+                </span>
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--brand-primary)]/40">
               <input
                 type="checkbox"
                 checked={autoRefresh}
@@ -102,9 +159,9 @@ export function SystemHealthPanel({ initialData }: { initialData: DetailedSystem
               type="button"
               onClick={() => void refresh()}
               disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--brand-primary)] px-3.5 text-sm font-medium text-white hover:opacity-95 disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--brand-primary)] px-3.5 text-sm font-medium text-white shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden="true" />
               {loading ? "Refreshing…" : "Refresh now"}
             </button>
           </div>
@@ -113,141 +170,158 @@ export function SystemHealthPanel({ initialData }: { initialData: DetailedSystem
         {fetchError ? (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-[8px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+            className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3.5 text-sm text-[var(--status-danger)]"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{fetchError}</span>
           </div>
         ) : null}
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {/* Database Card */}
-          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-              <Database className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-              <span>PostgreSQL database</span>
-            </div>
-            <dl className="mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Status</dt>
-                <dd
-                  className={
-                    data.database.status === "connected"
-                      ? "font-medium text-emerald-700 dark:text-emerald-400"
-                      : "font-medium text-red-700 dark:text-red-400"
-                  }
+        {/* Active Load KPI Cards */}
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {kpis.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.label}
+                className="flex items-center gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 px-4 py-3.5"
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] ${item.tone}`}
                 >
-                  {data.database.status === "connected" ? "Connected" : "Disconnected"}
-                </dd>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-[var(--text-muted)]">{item.label}</p>
+                  <p className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+                    {item.value}
+                  </p>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Latency</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.database.latencyMs} ms
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Configured</dt>
-                <dd className="font-medium text-[var(--text-primary)]">
-                  {data.runtime.dbConfigured ? "Yes" : "No"}
-                </dd>
-              </div>
-            </dl>
-            {data.database.errorTitle ? (
-              <div className="mt-3 rounded-[6px] border border-red-200 bg-red-50 p-2.5 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                <p className="font-semibold">
-                  {data.database.errorTitle} ({data.database.errorCode})
-                </p>
-                <p className="mt-0.5">{data.database.errorHint}</p>
-              </div>
-            ) : null}
-          </div>
-
-          {/* Runtime Card */}
-          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-              <Server className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-              <span>Application runtime</span>
-            </div>
-            <dl className="mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Uptime</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {formatUptime(data.uptimeSeconds)}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Node.js</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.runtime.nodeVersion}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Memory (RSS)</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.runtime.memoryRssMb} MB
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Heap used</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.runtime.memoryHeapUsedMb} / {data.runtime.memoryHeapTotalMb} MB
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          {/* Exam Load Card */}
-          <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-              <Users className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-              <span>Active load</span>
-            </div>
-            <dl className="mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Active sessions</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.metrics.activeSessions ?? "—"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Exams in progress</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.metrics.inProgressAttempts ?? "—"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Overdue attempts</dt>
-                <dd
-                  className={
-                    (data.metrics.overdueAttempts ?? 0) > 0
-                      ? "font-medium tabular-nums text-amber-700 dark:text-amber-400"
-                      : "font-medium tabular-nums text-[var(--text-primary)]"
-                  }
-                >
-                  {data.metrics.overdueAttempts ?? "—"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--text-secondary)]">Active users</dt>
-                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
-                  {data.metrics.totalUsers ?? "—"}
-                </dd>
-              </div>
-            </dl>
-          </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Recent Errors Buffer */}
-      <section className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-        <div className="flex items-center justify-between gap-2">
+      {/* Infrastructure Detail Cards */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {/* PostgreSQL Card */}
+        <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+                <Database className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                PostgreSQL database
+              </h2>
+            </div>
+            <Badge tone={data.database.status === "connected" ? "success" : "danger"}>
+              {data.database.status === "connected" ? "Connected" : "Disconnected"}
+            </Badge>
+          </div>
+
+          <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-sm">
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-[var(--text-secondary)]">Status</dt>
+              <dd
+                className={
+                  data.database.status === "connected"
+                    ? "font-medium text-[var(--status-success)]"
+                    : "font-medium text-[var(--status-danger)]"
+                }
+              >
+                {data.database.status === "connected" ? "Connected" : "Disconnected"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-[var(--text-secondary)]">Latency</dt>
+              <dd className="font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+                {data.database.latencyMs} ms
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-[var(--text-secondary)]">Configured</dt>
+              <dd className="font-medium text-[var(--text-primary)]">
+                {data.runtime.dbConfigured ? "Yes" : "No"}
+              </dd>
+            </div>
+          </dl>
+
+          {data.database.errorTitle ? (
+            <div className="mt-3 rounded-[8px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3 text-xs text-[var(--status-danger)]">
+              <p className="font-semibold">
+                {data.database.errorTitle} ({data.database.errorCode})
+              </p>
+              <p className="mt-0.5">{data.database.errorHint}</p>
+            </div>
+          ) : null}
+        </section>
+
+        {/* Application Runtime Card */}
+        <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--status-info-bg)] text-[var(--status-info)]">
+                <Server className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Application runtime
+              </h2>
+            </div>
+            <Badge tone="neutral">{data.runtime.nodeVersion}</Badge>
+          </div>
+
+          <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-sm">
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-[var(--text-secondary)]">Uptime</dt>
+              <dd className="font-medium tabular-nums text-[var(--text-primary)]">
+                {formatUptime(data.uptimeSeconds)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-[var(--text-secondary)]">Memory (RSS)</dt>
+              <dd className="font-medium tabular-nums text-[var(--text-primary)]">
+                {data.runtime.memoryRssMb} MB
+              </dd>
+            </div>
+            <div className="pt-2.5">
+              <div className="flex items-center justify-between text-sm">
+                <dt className="text-[var(--text-secondary)]">Heap used</dt>
+                <dd className="font-medium tabular-nums text-[var(--text-primary)]">
+                  {data.runtime.memoryHeapUsedMb} / {data.runtime.memoryHeapTotalMb} MB ({heapPct}%)
+                </dd>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all",
+                    heapPct >= 85
+                      ? "bg-[var(--status-danger)]"
+                      : heapPct >= 70
+                        ? "bg-[var(--status-warning)]"
+                        : "bg-[var(--brand-primary)]",
+                  )}
+                  style={{ width: `${heapPct}%` }}
+                />
+              </div>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      {/* Recent Runtime Errors */}
+      <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Recent runtime errors ({data.recentErrors.length})
             </h2>
           </div>
+          <Badge tone={data.recentErrors.length === 0 ? "success" : "danger"}>
+            {data.recentErrors.length === 0 ? "Clean" : `${data.recentErrors.length} recorded`}
+          </Badge>
         </div>
         <p className="mt-1 text-xs text-[var(--text-muted)]">
           Sanitized in-memory log of the last 50 database and health errors since the server
@@ -255,24 +329,25 @@ export function SystemHealthPanel({ initialData }: { initialData: DetailedSystem
         </p>
 
         {data.recentErrors.length === 0 ? (
-          <p className="mt-4 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4 text-sm text-[var(--text-secondary)]">
-            No runtime or database errors recorded since startup.
-          </p>
+          <div className="mt-4 flex items-center gap-3 rounded-[10px] border border-[var(--status-success)]/25 bg-[var(--status-success-bg)]/45 p-4 text-sm text-[var(--status-success)]">
+            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>No runtime or database errors recorded since startup.</span>
+          </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto rounded-[10px] border border-[var(--border-subtle)]">
             <table className="w-full min-w-[600px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                  <th className="py-2 pr-3">Time</th>
-                  <th className="py-2 pr-3">Source</th>
-                  <th className="py-2 pr-3">Code</th>
-                  <th className="py-2">Details</th>
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                  <th className="py-2.5 pl-4 pr-3">Time</th>
+                  <th className="py-2.5 pr-3">Source</th>
+                  <th className="py-2.5 pr-3">Code</th>
+                  <th className="py-2.5 pr-4">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {data.recentErrors.map((err) => (
-                  <tr key={err.id}>
-                    <td className="whitespace-nowrap py-2.5 pr-3 text-xs tabular-nums text-[var(--text-secondary)]">
+                  <tr key={err.id} className="hover:bg-[var(--bg-muted)]/35">
+                    <td className="whitespace-nowrap py-2.5 pl-4 pr-3 text-xs tabular-nums text-[var(--text-secondary)]">
                       {new Date(err.timestamp).toLocaleString("en-ET", {
                         timeZone: "Africa/Nairobi",
                       })}
@@ -281,11 +356,9 @@ export function SystemHealthPanel({ initialData }: { initialData: DetailedSystem
                       {err.source}
                     </td>
                     <td className="whitespace-nowrap py-2.5 pr-3">
-                      <span className="inline-flex rounded bg-red-100 px-2 py-0.5 font-mono text-xs font-medium text-red-800 dark:bg-red-950/60 dark:text-red-300">
-                        {err.code}
-                      </span>
+                      <Badge tone="danger">{err.code}</Badge>
                     </td>
-                    <td className="py-2.5 text-xs text-[var(--text-secondary)]">
+                    <td className="py-2.5 pr-4 text-xs text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--text-primary)]">{err.title}:</span>{" "}
                       {err.summary}
                     </td>

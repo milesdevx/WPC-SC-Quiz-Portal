@@ -16,7 +16,7 @@ const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("[seed] Seeding WPC-SC academic divisions...");
+  console.log("[seed] Seeding WPTC-SC academic divisions...");
   const divisionByCode = new Map<string, string>();
   for (const div of INITIAL_DIVISIONS) {
     const saved = await prisma.academicDivision.upsert({
@@ -41,7 +41,7 @@ async function main() {
     divisionByCode.set(saved.code, saved.id);
   }
 
-  console.log("[seed] Seeding WPC-SC campuses...");
+  console.log("[seed] Seeding WPTC-SC campuses...");
   const campusByCode = new Map<string, string>();
   for (const campus of INITIAL_CAMPUSES) {
     const divId = divisionByCode.get(campus.divisionCode);

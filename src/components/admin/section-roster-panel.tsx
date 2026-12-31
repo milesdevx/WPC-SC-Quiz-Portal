@@ -1,8 +1,17 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, UserPlus, Users } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  GraduationCap,
+  ListPlus,
+  Loader2,
+  UserCheck,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import {
   type EnrollDeptOption,
   type EnrollProgramOption,
@@ -13,6 +22,7 @@ import {
   type AssignmentSectionOption,
   InstructorAssignmentsDrawer,
 } from "@/components/admin/instructor-assignments-drawer";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -37,6 +47,15 @@ export function SectionRosterPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const pastedLineCount = useMemo(
+    () =>
+      csvText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean).length,
+    [csvText],
+  );
 
   async function enrollOne(e: FormEvent) {
     e.preventDefault();
@@ -119,30 +138,60 @@ export function SectionRosterPanel({
   if (sections.length === 0) return null;
 
   return (
-    <div className="space-y-5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-      <div>
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-          Manage enrollments & instructors
-        </h2>
-        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-          Select a section, then enroll students or assign an instructor so they can access courses
-          and quizzes.
-        </p>
+    <section className="space-y-5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 p-5 shadow-xs">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+            <Users className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Manage enrollments &amp; instructors
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Select a section to enroll students or assign instructors so they can access courses
+              and quizzes.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={() => setInstructorDrawerOpen(true)}
+            disabled={!sectionId}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-[8px] bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+          >
+            <UserCheck className="h-4 w-4" aria-hidden="true" />
+            <span>Assign &amp; Manage Instructors</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            disabled={!sectionId}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-[8px] bg-[#1b528c] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#154070] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b528c] disabled:pointer-events-none disabled:opacity-50"
+          >
+            <Users className="h-4 w-4" aria-hidden="true" />
+            <span>Enroll Students &amp; Roster</span>
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-[260px] flex-1 space-y-1">
-          <label
-            htmlFor="roster-section"
-            className="text-xs font-medium text-[var(--text-primary)]"
-          >
-            Target section
-          </label>
+      {/* Target Section Selector */}
+      <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <label
+          htmlFor="roster-section"
+          className="block text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]"
+        >
+          Target section
+        </label>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           <select
             id="roster-section"
             value={sectionId}
             onChange={(e) => setSectionId(e.target.value)}
-            className="h-10 w-full max-w-md rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+            className="h-10 w-full max-w-lg rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm font-medium text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           >
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
@@ -150,69 +199,76 @@ export function SectionRosterPanel({
               </option>
             ))}
           </select>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setInstructorDrawerOpen(true)}
-            disabled={!sectionId}
-          >
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
-            <span>Assign & Manage Instructors</span>
-          </Button>
-          <Button type="button" onClick={() => setDrawerOpen(true)} disabled={!sectionId}>
-            <Users className="h-4 w-4" aria-hidden="true" />
-            <span>Enroll Students & Roster</span>
-          </Button>
+          <Badge tone="neutral">{sections.length} section(s)</Badge>
         </div>
       </div>
 
+      {/* Single Enroll & Assign Instructor Cards */}
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           onSubmit={enrollOne}
-          className="space-y-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+          className="flex flex-col justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs"
         >
-          <label
-            htmlFor="roster-student"
-            className="block text-xs font-semibold text-[var(--text-primary)]"
-          >
-            Enroll one student
-          </label>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Enter the student&apos;s ID (e.g. <code className="font-mono">WPC/2026/001</code>) or
-            email address.
-          </p>
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <label
+                htmlFor="roster-student"
+                className="block text-sm font-semibold text-[var(--text-primary)]"
+              >
+                Enroll one student
+              </label>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Enter Student ID (e.g. <code className="font-mono">TTBSE/533/14</code>) or email.
+              </p>
+            </div>
+          </div>
           <div className="flex gap-2">
             <Input
               id="roster-student"
-              placeholder="e.g. WPC/2026/001 or student@wptc.edu.et"
+              placeholder="e.g. TTBSE/533/14 or student@wptc.edu.et"
               value={studentIdentifier}
               onChange={(e) => setStudentIdentifier(e.target.value)}
               required
             />
-            <Button type="submit" disabled={busy}>
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
+            <button
+              type="submit"
+              disabled={busy}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#1b528c] px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#154070] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b528c] disabled:pointer-events-none disabled:opacity-50"
+            >
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>Enroll</span>
-            </Button>
+            </button>
           </div>
         </form>
 
         <form
           onSubmit={assignInstructor}
-          className="space-y-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5"
+          className="flex flex-col justify-between gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs"
         >
-          <label
-            htmlFor="roster-instructor"
-            className="block text-xs font-semibold text-[var(--text-primary)]"
-          >
-            Assign instructor
-          </label>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Enter the instructor&apos;s email or staff/employee ID (e.g.{" "}
-            <code className="font-mono">EMP-020</code>).
-          </p>
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--status-info-bg)] text-[var(--status-info)]">
+              <UserCheck className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <label
+                htmlFor="roster-instructor"
+                className="block text-sm font-semibold text-[var(--text-primary)]"
+              >
+                Assign instructor
+              </label>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Enter instructor email or staff ID (e.g. <code className="font-mono">EMP-020</code>
+                ).
+              </p>
+            </div>
+          </div>
           <div className="flex gap-2">
             <Input
               id="roster-instructor"
@@ -221,52 +277,103 @@ export function SectionRosterPanel({
               onChange={(e) => setInstructorIdentifier(e.target.value)}
               required
             />
-            <Button type="submit" variant="secondary" disabled={busy}>
-              Assign
-            </Button>
+            <button
+              type="submit"
+              disabled={busy}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+            >
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>Assign</span>
+            </button>
           </div>
         </form>
       </div>
 
-      <div className="space-y-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
-        <label
-          htmlFor="roster-csv"
-          className="block text-xs font-semibold text-[var(--text-primary)]"
-        >
-          Bulk enroll students
-        </label>
-        <p className="text-[11px] text-[var(--text-muted)]">
-          Paste one Student ID or email per line. Duplicate enrollments are skipped automatically.
-        </p>
+      {/* Bulk Enroll Card */}
+      <div className="space-y-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--status-success-bg)] text-[var(--status-success)]">
+              <ListPlus className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <label
+                htmlFor="roster-csv"
+                className="block text-sm font-semibold text-[var(--text-primary)]"
+              >
+                Bulk enroll students
+              </label>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Paste one Student ID or email per line. Duplicates are skipped automatically.
+              </p>
+            </div>
+          </div>
+          {pastedLineCount > 0 ? (
+            <Badge tone="info">
+              {pastedLineCount} line{pastedLineCount === 1 ? "" : "s"} ready
+            </Badge>
+          ) : null}
+        </div>
+
         <textarea
           id="roster-csv"
-          rows={3}
+          rows={4}
           value={csvText}
           onChange={(e) => setCsvText(e.target.value)}
-          placeholder={"WPC/2026/001\nWPC/2026/002\nstudent@wptc.edu.et"}
-          className="w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-muted)] p-2.5 font-mono text-xs"
+          placeholder={"TTBSE/533/14\nTTBSE/534/14\nstudent@wptc.edu.et"}
+          className="w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-muted)]/50 p-3 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
         />
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={busy || !csvText.trim()}
-          onClick={() => void enrollCsv()}
-        >
-          Enroll from list
-        </Button>
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {csvText.trim() ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => setCsvText("")}
+            >
+              Clear
+            </Button>
+          ) : null}
+          <button
+            type="button"
+            disabled={busy || !csvText.trim()}
+            onClick={() => void enrollCsv()}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-[8px] bg-emerald-700 px-3.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:pointer-events-none disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <ListPlus className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>Enroll from list</span>
+          </button>
+        </div>
       </div>
 
+      {/* Feedback Banners */}
       {error ? (
-        <p role="alert" className="flex items-center gap-1.5 text-sm text-[var(--status-danger)]">
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[10px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3.5 text-sm text-[var(--status-danger)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
       ) : null}
       {message ? (
-        <p role="status" className="flex items-center gap-1.5 text-sm text-[var(--status-success)]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {message}
-        </p>
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-[10px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3.5 text-sm text-[var(--status-success)]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{message}</span>
+        </div>
       ) : null}
 
       {drawerOpen && sectionId ? (
@@ -290,6 +397,6 @@ export function SectionRosterPanel({
           onChanged={() => router.refresh()}
         />
       ) : null}
-    </div>
+    </section>
   );
 }

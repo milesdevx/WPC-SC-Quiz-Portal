@@ -5,7 +5,7 @@ import { COLLEGE_INFO, DEFAULT_SYSTEM_SETTINGS, INITIAL_DEPARTMENTS } from "@/li
 import { cn } from "@/lib/utils";
 
 describe("Phase 1 foundation utilities", () => {
-  it("contains all 9 WPC-SC departments with unique codes", () => {
+  it("contains all 9 WPTC-SC departments with unique codes", () => {
     expect(INITIAL_DEPARTMENTS).toHaveLength(9);
     const codes = new Set(INITIAL_DEPARTMENTS.map((d) => d.code));
     expect(codes.size).toBe(9);

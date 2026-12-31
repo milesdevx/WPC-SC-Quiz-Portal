@@ -71,10 +71,10 @@ export function StudentInfoModal() {
                     id="student-info-modal-title"
                     className="text-base font-bold tracking-tight text-[var(--text-primary)]"
                   >
-                    Submitted to: Tesfaye Y MSc
+                    Submitted to: Tesfaye Y. MSc
                   </h2>
                   <p className="text-xs font-medium text-[var(--text-secondary)]">
-                    WPC-SC Quiz Portal &middot; Project Team
+                    WPTC-SC Quiz Portal &middot; Project Team
                   </p>
                 </div>
               </div>

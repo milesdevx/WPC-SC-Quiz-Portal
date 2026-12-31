@@ -7,6 +7,7 @@ import {
   Lock,
   Plus,
   Search,
+  Trash2,
   Upload,
   Users,
   UserX,
@@ -112,6 +113,122 @@ export function UsersManager({
   const [customPassword, setCustomPassword] = useState("");
   const [hasGlobalAccess, setHasGlobalAccess] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const allVisibleSelected =
+    initialUsers.length > 0 && initialUsers.every((u) => selectedIds.has(u.id));
+
+  function toggleSelectAll() {
+    if (allVisibleSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(initialUsers.map((u) => u.id)));
+    }
+  }
+
+  function toggleSelectOne(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function handleBulkStatus(targetStatus: "ACTIVE" | "SUSPENDED") {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    setError(null);
+    setMessage(null);
+    setBulkBusy(true);
+    let updated = 0;
+    let skipped = 0;
+    const errors: string[] = [];
+    for (const id of ids) {
+      if (targetStatus === "SUSPENDED" && id === actorId) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        const res = await fetch(`/api/v1/users/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: targetStatus }),
+        });
+        if (res.ok) {
+          updated += 1;
+        } else {
+          const data = (await res.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          errors.push(data?.error?.message ?? "Failed to update user.");
+        }
+      } catch {
+        errors.push("Network error while updating user.");
+      }
+    }
+    setBulkBusy(false);
+    setSelectedIds(new Set());
+    const verb = targetStatus === "ACTIVE" ? "activated" : "deactivated";
+    if (updated > 0) {
+      const extra = skipped > 0 ? ` (${skipped} skipped: your own account)` : "";
+      setMessage(`Successfully ${verb} ${updated} user${updated === 1 ? "" : "s"}${extra}.`);
+    }
+    if (errors.length > 0) {
+      setError(errors[0] ?? "Some users could not be updated.");
+    }
+    router.refresh();
+  }
+
+  async function handleBulkDrop() {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    const confirmed = window.confirm(
+      `Drop (archive) ${ids.length} selected user${ids.length === 1 ? "" : "s"}? Their active sessions will be revoked.`,
+    );
+    if (!confirmed) return;
+
+    setError(null);
+    setMessage(null);
+    setBulkBusy(true);
+    let dropped = 0;
+    let skipped = 0;
+    const errors: string[] = [];
+    for (const id of ids) {
+      if (id === actorId) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        const res = await fetch(`/api/v1/users/${id}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Bulk drop from User Management" }),
+        });
+        if (res.ok) {
+          dropped += 1;
+        } else {
+          const data = (await res.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          errors.push(data?.error?.message ?? "Failed to drop user.");
+        }
+      } catch {
+        errors.push("Network error while dropping user.");
+      }
+    }
+    setBulkBusy(false);
+    setSelectedIds(new Set());
+    if (dropped > 0) {
+      const extra = skipped > 0 ? ` (${skipped} skipped: your own account)` : "";
+      setMessage(`Successfully dropped ${dropped} user${dropped === 1 ? "" : "s"}${extra}.`);
+    }
+    if (errors.length > 0) {
+      setError(errors[0] ?? "Some users could not be dropped.");
+    }
+    router.refresh();
+  }
 
   const formCampuses = useMemo(
     () => (divisionId ? campuses.filter((c) => c.divisionId === divisionId) : campuses),
@@ -820,11 +937,74 @@ export function UsersManager({
         </Button>
       </form>
 
+      {selectedIds.size > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--brand-primary)]/30 bg-[var(--brand-primary-soft)]/60 px-4 py-2.5 text-sm">
+          <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--brand-primary)] px-2 text-xs font-semibold text-white">
+              {selectedIds.size}
+            </span>
+            <span>user{selectedIds.size === 1 ? "" : "s"} selected</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkStatus("ACTIVE")}
+            >
+              <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" aria-hidden="true" />
+              <span>Activate</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={bulkBusy}
+              onClick={() => void handleBulkStatus("SUSPENDED")}
+            >
+              <UserX className="h-4 w-4 text-[var(--status-danger)]" aria-hidden="true" />
+              <span>Deactivate</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={bulkBusy}
+              className="border-[var(--status-danger)]/40 text-[var(--status-danger)] hover:bg-[var(--status-danger-bg)]"
+              onClick={() => void handleBulkDrop()}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>Drop</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={bulkBusy}
+              onClick={() => setSelectedIds(new Set())}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span>Clear</span>
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="overflow-x-auto rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs">
-        <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[1020px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              <th className="py-3 pl-4 pr-3">User</th>
+              <th className="w-10 py-3 pl-4 pr-2">
+                <input
+                  type="checkbox"
+                  aria-label="Select all users on this page"
+                  checked={allVisibleSelected}
+                  onChange={toggleSelectAll}
+                  className="h-4 w-4 cursor-pointer rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
+                />
+              </th>
+              <th className="py-3 pl-2 pr-3">User</th>
               <th className="py-3 pr-3">Username</th>
               <th className="py-3 pr-3">ID / Email</th>
               <th className="py-3 pr-3">Role</th>
@@ -849,9 +1029,26 @@ export function UsersManager({
                 .map((p) => p[0] ?? "")
                 .join("")
                 .toUpperCase();
+              const isSelected = selectedIds.has(u.id);
               return (
-                <tr key={u.id} className="transition-colors hover:bg-[var(--bg-muted)]/40">
-                  <td className="py-3 pl-4 pr-3 font-medium text-[var(--text-primary)]">
+                <tr
+                  key={u.id}
+                  className={
+                    isSelected
+                      ? "bg-[var(--brand-primary-soft)]/35 transition-colors hover:bg-[var(--brand-primary-soft)]/50"
+                      : "transition-colors hover:bg-[var(--bg-muted)]/40"
+                  }
+                >
+                  <td className="w-10 py-3 pl-4 pr-2">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${u.fullName}`}
+                      checked={isSelected}
+                      onChange={() => toggleSelectOne(u.id)}
+                      className="h-4 w-4 cursor-pointer rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
+                    />
+                  </td>
+                  <td className="py-3 pl-2 pr-3 font-medium text-[var(--text-primary)]">
                     <Link
                       href={`/admin/users/${u.id}`}
                       className="inline-flex items-center gap-2.5 hover:text-[var(--brand-primary)]"

@@ -59,7 +59,7 @@ export function LoginForm({ selfRegistrationEnabled }: { selfRegistrationEnabled
           htmlFor="identifier"
           className="block text-sm font-medium text-[var(--text-primary)]"
         >
-          Username, Student ID, or email
+          Username
         </label>
         <Input
           id="identifier"

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* WPC-SC brand palette derived from /public/logo.png */
+  /* WPTC-SC brand palette derived from /public/logo.png */
   --brand-primary: #1b528c;
   --brand-primary-hover: #153f6d;
   --brand-primary-soft: #eef4fb;

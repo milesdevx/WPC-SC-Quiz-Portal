@@ -3,7 +3,7 @@ import http from "k6/http";
 import { Counter, Trend } from "k6/metrics";
 
 /**
- * WPC-SC Quiz Portal — 500-student exam load test.
+ * WPTC-SC Quiz Portal — 500-student exam load test.
  * Each VU maps to a distinct seeded account (`LOAD_STU_0001`..`LOAD_STU_0500`)
  * and runs EXACTLY ONCE (`per-vu-iterations`, `iterations: 1`).
  *

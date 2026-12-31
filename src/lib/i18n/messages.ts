@@ -2,7 +2,7 @@ export type Locale = "en" | "am";
 
 export const MESSAGES = {
   en: {
-    "app.name": "WPC-SC Quiz Portal",
+    "app.name": "WPTC-SC Quiz Portal",
     "nav.navigation": "Navigation",
     "nav.dashboard": "Dashboard",
     "nav.quizzes": "My quizzes",

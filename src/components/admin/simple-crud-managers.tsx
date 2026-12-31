@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Calendar, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, Layers, Loader2, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -187,8 +187,10 @@ export function CreateProgramForm({
 
 export function CreateCourseForm({
   departments,
+  studyPrograms = [],
 }: {
   departments: Array<{ id: string; code: string; name: string }>;
+  studyPrograms?: Array<{ code: string; name: string; departmentId: string }>;
 }) {
   const router = useRouter();
   const [departmentId, setDepartmentId] = useState(departments[0]?.id ?? "");
@@ -197,6 +199,8 @@ export function CreateCourseForm({
   const [creditHours, setCreditHours] = useState("3");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const deptPrograms = studyPrograms.filter((p) => p.departmentId === departmentId);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -239,12 +243,24 @@ export function CreateCourseForm({
             </option>
           ))}
         </select>
-        <Input
-          placeholder="Code (e.g. ICT101 or CS201)"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          required
-        />
+        <div>
+          <Input
+            list="course-study-program-codes"
+            placeholder="Code (e.g. ICT101 or CS201)"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+          />
+          {deptPrograms.length > 0 ? (
+            <datalist id="course-study-program-codes">
+              {deptPrograms.map((p) => (
+                <option key={`${p.departmentId}-${p.code}`} value={p.code}>
+                  {p.name}
+                </option>
+              ))}
+            </datalist>
+          ) : null}
+        </div>
         <Input
           placeholder="Title (e.g. Operating Systems)"
           value={title}
@@ -269,6 +285,21 @@ export function CreateCourseForm({
           </Button>
         </div>
       </div>
+      {deptPrograms.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-[var(--text-muted)]">Study Program codes:</span>
+          {deptPrograms.map((p) => (
+            <button
+              key={`${p.departmentId}-${p.code}`}
+              type="button"
+              onClick={() => setCode(p.code)}
+              className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary-soft)]"
+            >
+              {p.code}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-[var(--status-danger)]">
           {error}
@@ -291,11 +322,13 @@ export function CreateSectionForm({
   const [code, setCode] = useState("SEC-A");
   const [name, setName] = useState("Section A");
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setMessage(null);
     setBusy(true);
     try {
       const res = await fetch("/api/v1/sections", {
@@ -308,6 +341,7 @@ export function CreateSectionForm({
         setError(data?.error?.message ?? "Failed to create section.");
         return;
       }
+      setMessage(`Created section "${name}" (${code}).`);
       setCode("");
       setName("");
       router.refresh();
@@ -319,20 +353,32 @@ export function CreateSectionForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4"
+      className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs"
     >
-      <p className="text-sm font-semibold text-[var(--text-primary)]">Create section</p>
-      <div className="grid gap-3 sm:grid-cols-5 sm:items-end">
-        <div className="space-y-1 sm:col-span-2">
+      <div className="flex items-start gap-3 border-b border-[var(--border-subtle)] pb-3.5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+          <Layers className="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-[var(--text-primary)]">Create section</p>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            Add a class section to a course and term before enrolling students or assigning
+            instructors.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="space-y-1.5">
           <label htmlFor="sec-course" className="text-xs font-medium text-[var(--text-primary)]">
-            Course
+            Course <span className="text-[var(--status-danger)]">*</span>
           </label>
           <select
             id="sec-course"
             value={courseId}
             onChange={(e) => setCourseId(e.target.value)}
             required
-            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           >
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
@@ -341,16 +387,17 @@ export function CreateSectionForm({
             ))}
           </select>
         </div>
-        <div className="space-y-1">
+
+        <div className="space-y-1.5">
           <label htmlFor="sec-term" className="text-xs font-medium text-[var(--text-primary)]">
-            Term
+            Term <span className="text-[var(--status-danger)]">*</span>
           </label>
           <select
             id="sec-term"
             value={termId}
             onChange={(e) => setTermId(e.target.value)}
             required
-            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           >
             {terms.map((t) => (
               <option key={t.id} value={t.id}>
@@ -359,9 +406,12 @@ export function CreateSectionForm({
             ))}
           </select>
         </div>
-        <div className="space-y-1">
+      </div>
+
+      <div className="grid gap-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div className="space-y-1.5">
           <label htmlFor="sec-code" className="text-xs font-medium text-[var(--text-primary)]">
-            Section code
+            Section code <span className="text-[var(--status-danger)]">*</span>
           </label>
           <Input
             id="sec-code"
@@ -371,28 +421,52 @@ export function CreateSectionForm({
             required
           />
         </div>
-        <div className="flex items-end gap-2">
-          <div className="flex-1 space-y-1">
-            <label htmlFor="sec-name" className="text-xs font-medium text-[var(--text-primary)]">
-              Section name
-            </label>
-            <Input
-              id="sec-name"
-              placeholder="e.g. Section A"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
-          <Button type="submit" disabled={busy || !courseId || !termId}>
-            Add
-          </Button>
+
+        <div className="space-y-1.5">
+          <label htmlFor="sec-name" className="text-xs font-medium text-[var(--text-primary)]">
+            Section name <span className="text-[var(--status-danger)]">*</span>
+          </label>
+          <Input
+            id="sec-name"
+            placeholder="e.g. Section A"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </div>
+
+        <Button
+          type="submit"
+          disabled={busy || !courseId || !termId}
+          className="h-10 bg-[var(--brand-primary)] px-4 text-white shadow-xs hover:opacity-95"
+        >
+          {busy ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>Create section</span>
+        </Button>
       </div>
+
       {error ? (
-        <p role="alert" className="text-sm text-[var(--status-danger)]">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-[8px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3 text-sm text-[var(--status-danger)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      ) : null}
+
+      {message ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-[8px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3 text-sm text-[var(--status-success)]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{message}</span>
+        </div>
       ) : null}
     </form>
   );

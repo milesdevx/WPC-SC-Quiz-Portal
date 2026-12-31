@@ -1,8 +1,10 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, UserPlus, UserX } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boolean }) {
   const [enabled, setEnabled] = useState(initialEnabled);
@@ -31,10 +33,10 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
       setMessage(
         data.selfRegistrationEnabled
           ? "Student self-registration is now enabled. New accounts still require admin approval."
-          : "Student self-registration is now disabled.",
+          : "Student self-registration is now disabled. Only administrators can create accounts.",
       );
     } catch {
-      setError("Network error. Try again.");
+      setError("Network error. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -42,25 +44,94 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-        <div className="max-w-lg">
-          <p className="text-sm font-semibold text-[var(--text-primary)]">
-            Student self-registration
-          </p>
-          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-            When off, the public registration page is closed and only administrators can create
-            accounts.
-          </p>
+      <div
+        className={cn(
+          "flex flex-col gap-5 rounded-[12px] border p-5 transition-colors sm:flex-row sm:items-center sm:justify-between",
+          enabled
+            ? "border-[var(--status-success)]/35 bg-[var(--status-success-bg)]/45"
+            : "border-[var(--border-subtle)] bg-[var(--bg-muted)]/55",
+        )}
+      >
+        <div className="flex items-start gap-3.5">
+          <div
+            className={cn(
+              "mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]",
+              enabled
+                ? "bg-[var(--status-success)]/15 text-[var(--status-success)]"
+                : "bg-[var(--bg-surface)] text-[var(--text-muted)] shadow-xs",
+            )}
+          >
+            {enabled ? (
+              <UserPlus className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <UserX className="h-5 w-5" aria-hidden="true" />
+            )}
+          </div>
+
+          <div className="max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                Student self-registration
+              </p>
+              <Badge tone={enabled ? "success" : "neutral"}>
+                {enabled ? "Enabled" : "Disabled"}
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {enabled
+                ? "Students can submit registration requests publicly. New accounts remain pending until approved by an administrator."
+                : "When off, the public registration page is closed and only administrators can create accounts."}
+            </p>
+          </div>
         </div>
-        <Button variant={enabled ? "danger" : "primary"} onClick={handleToggle} disabled={saving}>
-          {saving ? "Saving..." : enabled ? "Turn off registration" : "Turn on registration"}
-        </Button>
+
+        <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-label="Toggle student self-registration"
+            disabled={saving}
+            onClick={handleToggle}
+            className={cn(
+              "relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+              enabled
+                ? "border-[var(--status-success)] bg-[var(--status-success)]"
+                : "border-[var(--border-strong)] bg-[var(--bg-surface)]",
+            )}
+          >
+            <span
+              className={cn(
+                "inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
+                enabled ? "translate-x-6" : "translate-x-1",
+              )}
+            />
+          </button>
+
+          <Button
+            variant={enabled ? "danger" : "primary"}
+            onClick={handleToggle}
+            disabled={saving}
+            className="min-w-[168px]"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Saving...</span>
+              </>
+            ) : enabled ? (
+              "Turn off registration"
+            ) : (
+              "Turn on registration"
+            )}
+          </Button>
+        </div>
       </div>
 
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-[8px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3 text-sm text-[var(--status-danger)]"
+          className="flex items-start gap-2.5 rounded-[10px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3.5 text-sm text-[var(--status-danger)]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -70,7 +141,7 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
       {message ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-[8px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3 text-sm text-[var(--status-success)]"
+          className="flex items-start gap-2.5 rounded-[10px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3.5 text-sm text-[var(--status-success)]"
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{message}</span>

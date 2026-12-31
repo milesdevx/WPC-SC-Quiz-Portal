@@ -459,79 +459,90 @@ export function AppShell({
                 <span className="hidden max-w-[130px] truncate text-xs font-medium text-[var(--text-primary)] md:inline">
                   {user.fullName}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 text-[var(--text-muted)] transition-transform duration-150",
+                    accountMenuOpen && "rotate-180",
+                  )}
+                  aria-hidden="true"
+                />
               </button>
 
               {accountMenuOpen ? (
                 <div
                   role="menu"
                   aria-label="Account menu"
-                  className="absolute right-0 mt-2 w-60 overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg"
+                  className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl ring-1 ring-black/5"
                 >
-                  <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3.5 py-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-xs font-semibold text-white">
+                  <div className="h-1 w-full bg-[var(--brand-primary)]" />
+                  <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 px-4 py-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-xs font-bold text-white ring-2 ring-[var(--brand-primary-soft)]">
                       {initials}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                         {user.fullName}
                       </p>
-                      <p className="truncate text-xs text-[var(--text-muted)]">{user.roleLabel}</p>
+                      <span className="mt-0.5 inline-flex items-center rounded-full bg-[var(--brand-primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">
+                        {user.roleLabel}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="py-1">
+                  <div className="space-y-0.5 p-1.5">
                     <Link
                       href="/profile"
                       role="menuitem"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                      className="flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-muted)]"
                     >
-                      <UserCircle
-                        className="h-4 w-4 text-[var(--text-secondary)]"
-                        aria-hidden="true"
-                      />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+                        <UserCircle className="h-4 w-4" aria-hidden="true" />
+                      </span>
                       <span>Profile</span>
                     </Link>
                     <Link
                       href="/change-password"
                       role="menuitem"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                      className="flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-muted)]"
                     >
-                      <KeyRound
-                        className="h-4 w-4 text-[var(--text-secondary)]"
-                        aria-hidden="true"
-                      />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--status-info-bg)] text-[var(--status-info)]">
+                        <KeyRound className="h-4 w-4" aria-hidden="true" />
+                      </span>
                       <span>Change Password</span>
                     </Link>
                     <Link
                       href="/notifications"
                       role="menuitem"
                       onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+                      className="flex items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-muted)]"
                     >
                       <span className="flex items-center gap-2.5">
-                        <Bell className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--status-warning-bg)] text-[var(--status-warning)]">
+                          <Bell className="h-4 w-4" aria-hidden="true" />
+                        </span>
                         <span>Notifications</span>
                       </span>
                       {unreadCount > 0 ? (
-                        <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       ) : null}
                     </Link>
                   </div>
 
-                  <div className="border-t border-[var(--border-subtle)] py-1">
+                  <div className="border-t border-[var(--border-subtle)] p-1.5">
                     <button
                       type="button"
                       role="menuitem"
                       disabled={signingOut}
                       onClick={() => void handleSignOut()}
-                      className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-red-700 hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40"
+                      className="flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40"
                     >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400">
+                        <LogOut className="h-4 w-4" aria-hidden="true" />
+                      </span>
                       <span>{signingOut ? "Signing out…" : "Logout"}</span>
                     </button>
                   </div>

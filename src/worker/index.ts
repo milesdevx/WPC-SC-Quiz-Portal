@@ -41,7 +41,7 @@ async function main() {
   await boss.schedule(AUTO_SUBMIT_QUEUE, AUTO_SUBMIT_CRON, {}, { tz: TIMEZONE });
   await boss.send(AUTO_SUBMIT_QUEUE, {});
 
-  logger.info("WPC-SC Quiz Portal pg-boss worker started", {
+  logger.info("WPTC-SC Quiz Portal pg-boss worker started", {
     queue: AUTO_SUBMIT_QUEUE,
     cron: AUTO_SUBMIT_CRON,
     timezone: TIMEZONE,
