@@ -16,7 +16,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm db:generate && pnpm build
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public" pnpm db:generate \
+  && DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public" pnpm build
 
 FROM base AS runner
 WORKDIR /app
@@ -50,6 +51,6 @@ RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm db:generate
+RUN DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public" pnpm db:generate
 USER nextjs
 CMD ["pnpm", "worker"]

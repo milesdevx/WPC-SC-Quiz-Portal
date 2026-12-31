@@ -78,7 +78,7 @@ pnpm test:e2e              # Playwright E2E browser tests
 pnpm exec next build --webpack   # Production build
 ```
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTPS/backup operations, [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides, and [DECISIONS.md](docs/DECISIONS.md) for architecture notes.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTP/HTTPS/backup operations, [docs/UBUNTU_26_04_DOCKER_LAN.md](docs/UBUNTU_26_04_DOCKER_LAN.md) for the step-by-step Ubuntu 26.04 LTS Docker guide, [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides, and [DECISIONS.md](docs/DECISIONS.md) for architecture notes.
 
 
 ## Recent Enhancements (2026-12-31)
