@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { AttemptEventType, AttemptStatus, type PrismaClient } from "@/generated/prisma/client";
 
 export const EXAM_GRACE_MS = 10_000;
@@ -133,12 +134,27 @@ export function sanitizeSnapshotForStudent(
 }
 
 /**
- * Fisher-Yates shuffle returning a new array.
+ * Converts a 0-based display position into an alphabetical label (0 -> A, 1 -> B, ..., 5 -> F).
+ * Always reflects display order — never the shuffled option's original database key.
+ */
+export function getOptionDisplayLabel(index: number): string {
+  if (index < 0 || !Number.isFinite(index)) return "";
+  let n = Math.floor(index);
+  let label = "";
+  do {
+    label = String.fromCharCode(65 + (n % 26)) + label;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return label;
+}
+
+/**
+ * Cryptographically secure Fisher-Yates shuffle returning a new array.
  */
 export function shuffleArray<T>(input: readonly T[]): T[] {
   const arr = [...input];
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = randomInt(0, i + 1);
     const tmp = arr[i];
     arr[i] = arr[j] as T;
     arr[j] = tmp as T;
@@ -155,7 +171,13 @@ export async function submitAttemptIdempotent(
   attemptId: string,
   targetStatus: AttemptStatus = AttemptStatus.SUBMITTED,
   eventMetadata?: Record<string, string | number | boolean>,
-): Promise<{ transitioned: boolean; submittedAt: Date }> {
+  options?: { requireDeadlinePassedAt?: Date },
+): Promise<{
+  transitioned: boolean;
+  submittedAt: Date;
+  status: AttemptStatus;
+  deadlineNotReached?: boolean;
+}> {
   const now = new Date();
   const eventType: AttemptEventType =
     targetStatus === AttemptStatus.AUTO_SUBMITTED
@@ -169,6 +191,9 @@ export async function submitAttemptIdempotent(
       where: {
         id: attemptId,
         status: AttemptStatus.IN_PROGRESS,
+        ...(options?.requireDeadlinePassedAt
+          ? { deadlineAt: { lte: options.requireDeadlinePassedAt } }
+          : {}),
       },
       data: {
         status: targetStatus,
@@ -190,12 +215,24 @@ export async function submitAttemptIdempotent(
   });
 
   if (transitioned) {
-    return { transitioned: true, submittedAt: now };
+    return { transitioned: true, submittedAt: now, status: targetStatus };
   }
 
   const existing = await prisma.attempt.findUnique({
     where: { id: attemptId },
-    select: { submittedAt: true },
+    select: { submittedAt: true, status: true },
   });
-  return { transitioned: false, submittedAt: existing?.submittedAt ?? now };
+  if (existing?.status === AttemptStatus.IN_PROGRESS && options?.requireDeadlinePassedAt) {
+    return {
+      transitioned: false,
+      submittedAt: now,
+      status: AttemptStatus.IN_PROGRESS,
+      deadlineNotReached: true,
+    };
+  }
+  return {
+    transitioned: false,
+    submittedAt: existing?.submittedAt ?? now,
+    status: existing?.status ?? targetStatus,
+  };
 }

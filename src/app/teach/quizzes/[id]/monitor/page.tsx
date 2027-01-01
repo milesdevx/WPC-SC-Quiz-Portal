@@ -6,6 +6,7 @@ import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
+import { getQuizSuspiciousMonitoring } from "@/lib/quiz-review";
 
 export const dynamic = "force-dynamic";
 
@@ -58,9 +59,9 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
     redirect("/forbidden");
   }
 
-  const switchCounts =
+  const [switchCounts, suspiciousMonitoringEnabled] = await Promise.all([
     quiz.attempts.length > 0
-      ? await db.attemptEvent.groupBy({
+      ? db.attemptEvent.groupBy({
           by: ["attemptId"],
           where: {
             attemptId: { in: quiz.attempts.map((a) => a.id) },
@@ -68,7 +69,9 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
           },
           _count: { _all: true },
         })
-      : [];
+      : Promise.resolve([]),
+    getQuizSuspiciousMonitoring(db, quiz.id),
+  ]);
   const switchMap = new Map(switchCounts.map((s) => [s.attemptId, s._count._all]));
 
   const courseLabel = `${quiz.course.code} — ${quiz.course.title}`;
@@ -104,6 +107,7 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
           quizId={quiz.id}
           courseLabel={courseLabel}
           quizTitle={quiz.title}
+          suspiciousMonitoringEnabled={suspiciousMonitoringEnabled}
           initialAttempts={quiz.attempts.map((a) => ({
             ...a,
             deadlineAt: a.deadlineAt.toISOString(),

@@ -2,7 +2,7 @@
 
 This guide documents how the **WPTC-SC Quiz Portal** is exposed publicly on a **permanent, free HTTPS URL** using **Tailscale Funnel** in Docker — with **no `sudo`**, **no domain purchase**, **no router port forwarding**, and **no database or file migration**.
 
-For LAN deployment, see [DEPLOYMENT.md](DEPLOYMENT.md) and [UBUNTU_26_04_DOCKER_LAN.md](UBUNTU_26_04_DOCKER_LAN.md). For the temporary Cloudflare Quick Tunnel alternative, see [CLOUDFLARE_TUNNEL.md](CLOUDFLARE_TUNNEL.md).
+For LAN deployment, see [DEPLOYMENT.md](DEPLOYMENT.md) and [UBUNTU_26_04_DOCKER_LAN.md](UBUNTU_26_04_DOCKER_LAN.md).
 
 ---
 

@@ -115,6 +115,7 @@ export async function processExpiredAttempts(
           where: {
             id: attempt.id,
             status: AttemptStatus.IN_PROGRESS,
+            deadlineAt: { lt: cutoff },
           },
           data: {
             status: AttemptStatus.AUTO_SUBMITTED,

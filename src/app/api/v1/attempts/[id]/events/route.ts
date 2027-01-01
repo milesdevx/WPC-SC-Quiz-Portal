@@ -4,6 +4,7 @@ import type { AttemptEventType, Prisma } from "@/generated/prisma/client";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { db } from "@/lib/db";
+import { getQuizSuspiciousMonitoring } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
 const eventSchema = z.object({
@@ -43,7 +44,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const attempt = await db.attempt.findUnique({
     where: { id: attemptId },
-    select: { id: true, studentId: true, status: true },
+    select: { id: true, quizId: true, studentId: true, status: true },
   });
   if (!attempt) return apiError(404, "NOT_FOUND", "Attempt not found.");
   if (attempt.studentId !== auth.session.user.id) {
@@ -51,6 +52,21 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   if (attempt.status !== "IN_PROGRESS") {
     return NextResponse.json({ ok: true, recorded: false, status: attempt.status });
+  }
+
+  // Enforce instructor's per-quiz suspicious activity monitoring setting on the server.
+  // Historical records are preserved when monitoring is turned OFF.
+  const monitoringEnabled = await getQuizSuspiciousMonitoring(db, attempt.quizId);
+  if (!monitoringEnabled) {
+    const tabSwitchCount = await db.attemptEvent.count({
+      where: { attemptId, eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] } },
+    });
+    return NextResponse.json({
+      ok: true,
+      recorded: false,
+      monitoringDisabled: true,
+      tabSwitchCount,
+    });
   }
 
   const now = new Date();

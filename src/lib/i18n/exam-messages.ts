@@ -10,13 +10,17 @@ export type WptcAiMood =
   | "offline"
   | "reconnected"
   | "tab_switch"
+  | "repeated_tab_switch"
   | "welcome_back"
   | "low_time"
   | "sleeping"
   | "finish_review"
   | "finish_unanswered"
   | "finish_return"
-  | "submitted";
+  | "submitting_exam"
+  | "submit_failed"
+  | "submitted"
+  | "auto_submitted";
 
 export type WptcAiExpression =
   "happy" | "very_happy" | "sad" | "warning" | "surprised" | "thinking" | "sleeping";
@@ -24,6 +28,7 @@ export type WptcAiExpression =
 export function expressionForMood(mood: WptcAiMood): WptcAiExpression {
   switch (mood) {
     case "submitted":
+    case "auto_submitted":
       return "very_happy";
     case "greeting":
     case "answer_saved":
@@ -32,8 +37,10 @@ export function expressionForMood(mood: WptcAiMood): WptcAiExpression {
     case "finish_return":
       return "happy";
     case "offline":
+    case "submit_failed":
       return "sad";
     case "tab_switch":
+    case "repeated_tab_switch":
     case "reminder":
     case "finish_unanswered":
       return "warning";
@@ -43,6 +50,7 @@ export function expressionForMood(mood: WptcAiMood): WptcAiExpression {
     case "saving":
     case "focused":
     case "finish_review":
+    case "submitting_exam":
       return "thinking";
     case "sleeping":
       return "sleeping";
@@ -108,7 +116,9 @@ export const WPTC_AI_MESSAGES: Record<Locale, ExamWptcAiCopy> = {
       offline: "Connection lost. Your saved answers are being protected.",
       reconnected: "Connection restored! Great, keep going!",
       tab_switch:
-        "WPTC AI: Please stay on the examination page. Your tab-switch activity has been recorded.",
+        "WPTC AI: Your suspicious activity has been recorded. Please remain on the examination page.",
+      repeated_tab_switch:
+        "WPTC AI: Your suspicious activity has been recorded. Please remain on the examination page.",
       welcome_back: "Welcome back! Continue your exam.",
       low_time: "Time is running out. Review your answers.",
       sleeping: "Resting quietly while you read. Ready whenever you are!",
@@ -116,7 +126,11 @@ export const WPTC_AI_MESSAGES: Record<Locale, ExamWptcAiCopy> = {
       finish_unanswered:
         "WPTC AI: Please review your answers before submitting. Once submitted, you may not be able to change them.",
       finish_return: "Good choice! Review your remaining answers carefully.",
-      submitted: "Excellent work! Your exam has been submitted.",
+      submitting_exam:
+        "Your examination is being submitted. Your answers are being safely processed.",
+      submit_failed: "Submission failed. Your saved answers are safe — please try again.",
+      submitted: "Excellent! Your examination has been submitted.",
+      auto_submitted: "Your examination time has expired. Your answers have been submitted.",
     },
   },
   am: {
@@ -138,14 +152,18 @@ export const WPTC_AI_MESSAGES: Record<Locale, ExamWptcAiCopy> = {
       saving: "መልሶችዎ እየተቀመጡ ነው። ይቀጥሉ!",
       offline: "ግንኙነት ተቋርጧል። የተቀመጡ መልሶችዎ በጥንቃቄ ተጠብቀዋል።",
       reconnected: "ግንኙነት ተመልሷል! ይቀጥሉ!",
-      tab_switch: "WPTC AI: እባክዎ በፈተና ገጹ ላይ ይቆዩ። ትር መቀየርዎ ተመዝግቧል።",
+      tab_switch: "WPTC AI: አጠራጣሪ እንቅስቃሴዎ ተመዝግቧል። እባክዎ በፈተና ገጹ ላይ ይቆዩ።",
+      repeated_tab_switch: "WPTC AI: አጠራጣሪ እንቅስቃሴዎ ተመዝግቧል። እባክዎ በፈተና ገጹ ላይ ይቆዩ።",
       welcome_back: "እንኳን ደህና ተመለሱ! ፈተናዎን ይቀጥሉ።",
       low_time: "ጊዜው እያለቀ ነው። መልሶችዎን ይገምግሙ።",
       sleeping: "እያነበቡ ሳለ እያረፍኩ ነው። ዝግጁ ነኝ!",
       finish_review: "ፈተናዎን ለመጨረስ ዝግጁ ነዎት?",
       finish_unanswered: "WPTC AI: እባክዎ ከማስገባትዎ በፊት መልሶችዎን ይገምግሙ። አንዴ ከገቡ በኋላ መቀየር አይችሉም።",
       finish_return: "ጥሩ ሀሳብ ነው! የቀሩትን መልሶች በጥንቃቄ ይገምግሙ።",
-      submitted: "እጅግ በጣም ጥሩ! ፈተናዎ በተሳካ ሁኔታ ገብቷል።",
+      submitting_exam: "ፈተናዎ እየገባ ነው። መልሶችዎ በጥንቃቄ እየተቀመጡ ነው።",
+      submit_failed: "ፈተናውን ማስገባት አልተቻለም። የተቀመጡ መልሶችዎ አልጠፉም — እባክዎ እንደገና ይሞክሩ።",
+      submitted: "በጣም ጥሩ! ፈተናዎ በተሳካ ሁኔታ ገብቷል።",
+      auto_submitted: "የፈተናው ሰዓት አብቅቷል። መልሶችዎ በራስ-ሰር ገብተዋል።",
     },
   },
 };

@@ -140,10 +140,15 @@ export default function () {
     }
   }
 
-  // 5. Submit attempt
-  const submitRes = http.post(`${BASE_URL}/api/v1/attempts/${attemptId}/submit`, null, {
-    tags: { endpoint: "submit" },
-  });
+  // 5. Submit attempt (explicit confirmation required before deadline)
+  const submitRes = http.post(
+    `${BASE_URL}/api/v1/attempts/${attemptId}/submit`,
+    JSON.stringify({ mode: "manual", confirmed: true }),
+    {
+      headers: { "Content-Type": "application/json" },
+      tags: { endpoint: "submit" },
+    },
+  );
   submitDuration.add(submitRes.timings.duration);
   if (!check(submitRes, { "submit 200": (r) => r.status === 200 })) {
     recordFailure(submitRes.status);

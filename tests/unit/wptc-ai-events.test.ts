@@ -11,6 +11,9 @@ const { mockDb, mockRequireApiRole, mockCheckCsrf } = vi.hoisted(() => ({
       create: vi.fn(),
       count: vi.fn(),
     },
+    setting: {
+      findUnique: vi.fn().mockResolvedValue(null),
+    },
     $transaction: vi.fn(),
   },
   mockRequireApiRole: vi.fn(),
@@ -41,6 +44,7 @@ describe("WPTC AI & tab-switch monitoring", () => {
       error: null,
     });
     mockCheckCsrf.mockReturnValue(null);
+    mockDb.setting.findUnique.mockResolvedValue(null);
     mockDb.$transaction.mockImplementation(async (ops: Promise<unknown>[]) => Promise.all(ops));
   });
 
@@ -67,15 +71,19 @@ describe("WPTC AI & tab-switch monitoring", () => {
     expect(expressionForMood("answering")).toBe("thinking");
     expect(expressionForMood("answer_saved")).toBe("happy");
     expect(expressionForMood("tab_switch")).toBe("warning");
+    expect(expressionForMood("repeated_tab_switch")).toBe("warning");
     expect(expressionForMood("welcome_back")).toBe("happy");
     expect(expressionForMood("offline")).toBe("sad");
     expect(expressionForMood("reconnected")).toBe("happy");
     expect(expressionForMood("low_time")).toBe("surprised");
     expect(expressionForMood("sleeping")).toBe("sleeping");
     expect(expressionForMood("finish_review")).toBe("thinking");
+    expect(expressionForMood("submitting_exam")).toBe("thinking");
+    expect(expressionForMood("submit_failed")).toBe("sad");
     expect(expressionForMood("finish_unanswered")).toBe("warning");
     expect(expressionForMood("finish_return")).toBe("happy");
     expect(expressionForMood("submitted")).toBe("very_happy");
+    expect(expressionForMood("auto_submitted")).toBe("very_happy");
   });
 
   it("uses WPTC AI consistently across English and Amharic messages", () => {
@@ -91,12 +99,15 @@ describe("WPTC AI & tab-switch monitoring", () => {
       "Connection lost. Your saved answers are being protected.",
     );
     expect(WPTC_AI_MESSAGES.en.messages.tab_switch).toContain(
-      "Please stay on the examination page",
+      "suspicious activity has been recorded",
     );
     expect(WPTC_AI_MESSAGES.en.messages.welcome_back).toBe("Welcome back! Continue your exam.");
     expect(WPTC_AI_MESSAGES.en.messages.low_time).toBe("Time is running out. Review your answers.");
     expect(WPTC_AI_MESSAGES.en.messages.submitted).toBe(
-      "Excellent work! Your exam has been submitted.",
+      "Excellent! Your examination has been submitted.",
+    );
+    expect(WPTC_AI_MESSAGES.en.messages.auto_submitted).toBe(
+      "Your examination time has expired. Your answers have been submitted.",
     );
     expect(WPTC_AI_MESSAGES.am.messages.greeting).toContain("WPTC AI");
     expect(WPTC_AI_MESSAGES.am.messages.reminder).toContain("WPTC AI");
@@ -113,6 +124,7 @@ describe("WPTC AI & tab-switch monitoring", () => {
     const serverTime = new Date("2027-01-01T08:50:00.000Z");
     mockDb.attempt.findUnique.mockResolvedValue({
       id: ATTEMPT_ID,
+      quizId: "quiz-1",
       studentId: "stu-1",
       status: "IN_PROGRESS",
     });
@@ -143,6 +155,7 @@ describe("WPTC AI & tab-switch monitoring", () => {
     const recent = new Date("2027-01-01T08:50:00.000Z");
     mockDb.attempt.findUnique.mockResolvedValue({
       id: ATTEMPT_ID,
+      quizId: "quiz-1",
       studentId: "stu-1",
       status: "IN_PROGRESS",
     });
@@ -177,6 +190,33 @@ describe("WPTC AI & tab-switch monitoring", () => {
     });
     const res = await recordEventPost(req, { params: Promise.resolve({ id: ATTEMPT_ID }) });
     expect(res.status).toBe(403);
+    expect(mockDb.attemptEvent.create).not.toHaveBeenCalled();
+  });
+
+  it("skips recording new suspicious activity events when monitoring is OFF while preserving historical count", async () => {
+    mockDb.attempt.findUnique.mockResolvedValue({
+      id: ATTEMPT_ID,
+      quizId: "quiz-off",
+      studentId: "stu-1",
+      status: "IN_PROGRESS",
+    });
+    mockDb.setting.findUnique.mockResolvedValueOnce({ valueJson: { enabled: false } });
+    mockDb.attemptEvent.count.mockResolvedValueOnce(3);
+
+    const req = new Request(`http://10.197.3.32/api/v1/attempts/${ATTEMPT_ID}/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType: "TAB_SWITCH" }),
+    });
+    const res = await recordEventPost(req, { params: Promise.resolve({ id: ATTEMPT_ID }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data).toEqual({
+      ok: true,
+      recorded: false,
+      monitoringDisabled: true,
+      tabSwitchCount: 3,
+    });
     expect(mockDb.attemptEvent.create).not.toHaveBeenCalled();
   });
 });

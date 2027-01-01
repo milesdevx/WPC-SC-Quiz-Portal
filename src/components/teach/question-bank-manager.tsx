@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
+import { ImportFromQuizzesPanel } from "@/components/teach/import-from-quizzes-panel";
 import { QuestionRowActionsMenu } from "@/components/teach/question-row-actions-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,16 +64,19 @@ export function QuestionBankManager({
   items,
   total = items.length,
   canEdit,
+  canImportFromQuizzes = canEdit,
 }: {
   courses: QuestionCourseOption[];
   items: QuestionRow[];
   total?: number;
   canEdit: boolean;
+  canImportFromQuizzes?: boolean;
 }) {
   const router = useRouter();
   const [showCreate, setShowCreate] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showImport, setShowImport] = useState(false);
+  const [showQuizImport, setShowQuizImport] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCourseId, setFilterCourseId] = useState("");
   const [filterInstructor, setFilterInstructor] = useState("");
@@ -632,9 +636,27 @@ export function QuestionBankManager({
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>CSV template</span>
           </Button>
+          {canImportFromQuizzes && courses.length > 0 ? (
+            <Button
+              variant={showQuizImport ? "primary" : "secondary"}
+              onClick={() => {
+                setShowQuizImport((v) => !v);
+                setShowImport(false);
+              }}
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span>{showQuizImport ? "Close quiz import" : "Import from Active Quizzes"}</span>
+            </Button>
+          ) : null}
           {canEdit && courses.length > 0 ? (
             <>
-              <Button variant="secondary" onClick={() => setShowImport((v) => !v)}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setShowImport((v) => !v);
+                  setShowQuizImport(false);
+                }}
+              >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>{showImport ? "Close import" : "Import CSV / Excel"}</span>
               </Button>
@@ -1018,6 +1040,23 @@ export function QuestionBankManager({
             </div>
           </div>
         </form>
+      ) : null}
+
+      {showQuizImport && canImportFromQuizzes && courses.length > 0 ? (
+        <ImportFromQuizzesPanel
+          courses={courses}
+          defaultTargetCourseId={filterCourseId || courses[0]?.id}
+          onImported={(summary) => {
+            setError(null);
+            setMessage(
+              `Imported ${summary.importedCount} question(s) from active quizzes` +
+                (summary.skippedCount > 0 ? ` (${summary.skippedCount} skipped)` : "") +
+                ".",
+            );
+            router.refresh();
+          }}
+          onClose={() => setShowQuizImport(false)}
+        />
       ) : null}
 
       {showImport && canEdit && courses.length > 0 ? (

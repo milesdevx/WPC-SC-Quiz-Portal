@@ -31,6 +31,7 @@ import type { Role } from "@/generated/prisma/client";
 import { formatEthiopianDate } from "@/lib/calendar-ethiopian";
 import { COLLEGE_INFO } from "@/lib/constants";
 import { clearAllOfflineExamData } from "@/lib/exam-offline-queue";
+import { clearAllExamSessionStorage } from "@/lib/exam-page-cache";
 import { type Locale, translate } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 import { type BreadcrumbItem, Breadcrumbs } from "./breadcrumbs";
@@ -330,6 +331,7 @@ export function AppShell({
     try {
       await fetch("/api/v1/auth/logout", { method: "POST" }).catch(() => {});
       await clearAllOfflineExamData().catch(() => {});
+      clearAllExamSessionStorage();
       router.push("/login?reason=signed_out");
       router.refresh();
     } finally {

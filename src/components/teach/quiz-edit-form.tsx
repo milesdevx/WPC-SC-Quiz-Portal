@@ -14,15 +14,10 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
+import { QuizQuestionSelector } from "@/components/teach/quiz-question-selector";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-interface QuestionOption {
-  id: string;
-  stem: string;
-  type: string;
-  difficulty: string;
-}
+import { dedupeQuestionIds, type SelectableQuizGroup } from "@/lib/quiz-question-groups";
 
 const QUESTIONS_PER_PAGE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
@@ -43,12 +38,13 @@ export function QuizEditForm({
   initialQuestionsPerPage = 1,
   initialHasAccessCode,
   initialLockSingleSession,
+  initialSuspiciousMonitoringEnabled = true,
   initialOpenAt,
   initialCloseAt,
   initialShuffleQuestions,
   initialShuffleOptions,
   initialSelectedQuestionIds,
-  availableQuestions,
+  quizQuestionGroups,
   locked,
   status,
 }: {
@@ -60,12 +56,13 @@ export function QuizEditForm({
   initialQuestionsPerPage?: number;
   initialHasAccessCode: boolean;
   initialLockSingleSession: boolean;
+  initialSuspiciousMonitoringEnabled?: boolean;
   initialOpenAt?: string;
   initialCloseAt?: string;
   initialShuffleQuestions: boolean;
   initialShuffleOptions: boolean;
   initialSelectedQuestionIds: string[];
-  availableQuestions: QuestionOption[];
+  quizQuestionGroups: SelectableQuizGroup[];
   locked: boolean;
   status: string;
 }) {
@@ -78,6 +75,9 @@ export function QuizEditForm({
   const [hasAccessCode, setHasAccessCode] = useState(initialHasAccessCode);
   const [passwordRequired, setPasswordRequired] = useState(initialHasAccessCode);
   const [lockSingleSession, setLockSingleSession] = useState(initialLockSingleSession);
+  const [suspiciousMonitoringEnabled, setSuspiciousMonitoringEnabled] = useState(
+    initialSuspiciousMonitoringEnabled,
+  );
   const [accessCode, setAccessCode] = useState("");
   const [removeAccessCode, setRemoveAccessCode] = useState(false);
   const [showAccessCode, setShowAccessCode] = useState(false);
@@ -87,18 +87,12 @@ export function QuizEditForm({
   const closeAtRef = useRef<HTMLInputElement>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(initialShuffleQuestions);
   const [shuffleOptions, setShuffleOptions] = useState(initialShuffleOptions);
-  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>(
-    initialSelectedQuestionIds,
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<string[]>(() =>
+    dedupeQuestionIds(initialSelectedQuestionIds),
   );
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  function toggleQuestion(id: string) {
-    setSelectedQuestionIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
@@ -138,6 +132,7 @@ export function QuizEditForm({
             maxAttempts: Number(maxAttempts),
             questionsPerPage: Number(questionsPerPage),
             lockSingleSession,
+            suspiciousMonitoringEnabled,
             ...(openAt ? { openAt: new Date(openAt).toISOString() } : {}),
             ...(closeAt ? { closeAt: new Date(closeAt).toISOString() } : {}),
             ...accessCodePatch,
@@ -149,11 +144,12 @@ export function QuizEditForm({
             maxAttempts: Number(maxAttempts),
             questionsPerPage: Number(questionsPerPage),
             lockSingleSession,
+            suspiciousMonitoringEnabled,
             ...(openAt ? { openAt: new Date(openAt).toISOString() } : {}),
             ...(closeAt ? { closeAt: new Date(closeAt).toISOString() } : {}),
             shuffleQuestions,
             shuffleOptions,
-            questionIds: selectedQuestionIds,
+            questionIds: dedupeQuestionIds(selectedQuestionIds),
             ...accessCodePatch,
           };
 
@@ -528,6 +524,33 @@ export function QuizEditForm({
             </span>
           </span>
         </label>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-4 transition-colors hover:border-[var(--brand-primary)]">
+          <input
+            type="checkbox"
+            checked={suspiciousMonitoringEnabled}
+            onChange={(e) => setSuspiciousMonitoringEnabled(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
+          />
+          <span className="min-w-0 space-y-1.5">
+            <span className="block text-sm font-semibold text-[var(--text-primary)]">
+              Suspicious Activity Monitoring{" "}
+              <span className="ml-1 rounded-full bg-[var(--brand-primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--brand-primary)]">
+                {suspiciousMonitoringEnabled ? "ON" : "OFF"}
+              </span>
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              <strong>ON — Enable Monitoring:</strong> Records supported browser-level events (tab
+              switching, leaving the exam page, copy/paste attempts) with server timestamps and
+              shows reminders to students.
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              <strong>OFF — Disable Monitoring:</strong> Stops recording optional suspicious
+              activity events and suppresses warnings for this quiz. Historical records are
+              preserved, and session security, autosave, and deadline enforcement remain active.
+            </span>
+          </span>
+        </label>
       </section>
 
       {/* Editable Quiz Content (Draft / Rejected only) */}
@@ -598,48 +621,11 @@ export function QuizEditForm({
             </label>
           </div>
 
-          <div className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-[var(--text-primary)]">
-                Select questions ({selectedQuestionIds.length} of {availableQuestions.length})
-              </p>
-              <div className="flex items-center gap-3 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setSelectedQuestionIds(availableQuestions.map((q) => q.id))}
-                  className="text-[var(--brand-primary)] hover:underline"
-                >
-                  Select all
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedQuestionIds([])}
-                  className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
-                >
-                  Clear
-                </button>
-              </div>
-            </div>
-            <div className="max-h-60 space-y-1 overflow-y-auto rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
-              {availableQuestions.map((q) => (
-                <label
-                  key={q.id}
-                  className="flex cursor-pointer items-start gap-2.5 rounded-[6px] px-2 py-1.5 text-sm hover:bg-[var(--bg-muted)]"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedQuestionIds.includes(q.id)}
-                    onChange={() => toggleQuestion(q.id)}
-                    className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
-                  />
-                  <span className="min-w-0 truncate text-[var(--text-primary)]">
-                    {q.stem.replace(/<[^>]+>/g, "")}{" "}
-                    <span className="text-xs text-[var(--text-muted)]">({q.type})</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
+          <QuizQuestionSelector
+            groups={quizQuestionGroups}
+            selectedQuestionIds={selectedQuestionIds}
+            onChangeSelected={(ids) => setSelectedQuestionIds(dedupeQuestionIds(ids))}
+          />
         </section>
       ) : null}
 

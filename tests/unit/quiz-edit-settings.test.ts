@@ -6,6 +6,7 @@ const {
   mockRequireApiRole,
   mockCheckCsrf,
   mockOwnsCourse,
+  mockGetInstructorCourseIds,
   mockHashPassword,
 } = vi.hoisted(() => ({
   mockDb: {
@@ -14,6 +15,7 @@ const {
       update: vi.fn(),
     },
     quizQuestion: {
+      findMany: vi.fn().mockResolvedValue([]),
       deleteMany: vi.fn(),
       createMany: vi.fn(),
     },
@@ -30,6 +32,7 @@ const {
   mockRequireApiRole: vi.fn(),
   mockCheckCsrf: vi.fn().mockReturnValue(null),
   mockOwnsCourse: vi.fn(),
+  mockGetInstructorCourseIds: vi.fn(),
   mockHashPassword: vi.fn().mockResolvedValue("argon2-hash"),
 }));
 
@@ -41,6 +44,7 @@ vi.mock("@/lib/auth/api-guard", () => ({
 }));
 vi.mock("@/lib/question-validation", () => ({
   instructorOwnsCourse: mockOwnsCourse,
+  getInstructorCourseIds: mockGetInstructorCourseIds,
 }));
 vi.mock("@/lib/auth/password", async () => {
   const actual = await vi.importActual<typeof import("@/lib/auth/password")>("@/lib/auth/password");
@@ -63,6 +67,8 @@ describe("Edit Quiz — Instructor operational settings & Questions per page", (
     });
     mockCheckCsrf.mockReturnValue(null);
     mockOwnsCourse.mockResolvedValue(true);
+    mockGetInstructorCourseIds.mockResolvedValue([COURSE_ID]);
+    mockDb.quizQuestion.findMany.mockResolvedValue([]);
     mockDb.$transaction.mockImplementation(async (cb: (tx: typeof mockDb) => Promise<unknown>) =>
       cb(mockDb),
     );
@@ -142,6 +148,7 @@ describe("Edit Quiz — Instructor operational settings & Questions per page", (
 
   it("blocks unauthorized instructors from editing another instructor's quiz", async () => {
     mockOwnsCourse.mockResolvedValue(false);
+    mockGetInstructorCourseIds.mockResolvedValue(["99999999-9999-4999-8999-999999999999"]);
     mockDb.quiz.findUnique.mockResolvedValue({
       id: QUIZ_ID,
       courseId: COURSE_ID,

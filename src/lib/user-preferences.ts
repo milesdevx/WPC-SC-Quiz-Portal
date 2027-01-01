@@ -16,6 +16,7 @@ export interface UserPreferences {
   theme: "light" | "dark";
   sidebarOpen: boolean;
   density: InterfaceDensity;
+  wptcAiEnabled: boolean;
   lastVisitedPath: string | null;
 }
 
@@ -24,6 +25,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   theme: "light",
   sidebarOpen: true,
   density: "default",
+  wptcAiEnabled: true,
   lastVisitedPath: null,
 };
 
@@ -71,6 +73,7 @@ export const patchPreferencesSchema = z.object({
   theme: z.enum(["light", "dark"]).optional(),
   sidebarOpen: z.boolean().optional(),
   density: z.enum(["compact", "default", "large"]).optional(),
+  wptcAiEnabled: z.boolean().optional(),
   lastVisitedPath: z.string().max(512).nullable().optional(),
 });
 
@@ -166,6 +169,7 @@ export async function getUserPreferences(
   const sidebarOpen = typeof raw.sidebarOpen === "boolean" ? raw.sidebarOpen : true;
   const density: InterfaceDensity =
     raw.density === "compact" || raw.density === "large" ? raw.density : "default";
+  const wptcAiEnabled = typeof raw.wptcAiEnabled === "boolean" ? raw.wptcAiEnabled : true;
   const lastVisitedPath = sanitizeLastVisitedPath(raw.lastVisitedPath);
 
   return {
@@ -173,6 +177,7 @@ export async function getUserPreferences(
     theme,
     sidebarOpen,
     density,
+    wptcAiEnabled,
     lastVisitedPath,
   };
 }
@@ -202,6 +207,7 @@ export async function updateUserPreferences(
     theme: patch.theme ?? current.theme,
     sidebarOpen: patch.sidebarOpen ?? current.sidebarOpen,
     density: patch.density ?? current.density,
+    wptcAiEnabled: patch.wptcAiEnabled ?? current.wptcAiEnabled,
     lastVisitedPath: nextLastVisitedPath,
   };
 

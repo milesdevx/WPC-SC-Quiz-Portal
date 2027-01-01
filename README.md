@@ -10,7 +10,7 @@
     <img src="https://img.shields.io/badge/Prisma-7-2D3748?style=flat-square&logo=prisma" alt="Prisma 7" />
     <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
     <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
-    <img src="https://img.shields.io/badge/HTTPS-Cloudflare%20Tunnel-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Tunnel" />
+    <img src="https://img.shields.io/badge/HTTPS-Tailscale%20Funnel-242424?style=flat-square&logo=tailscale&logoColor=white" alt="Tailscale Funnel" />
   </p>
 
   <p>
@@ -37,7 +37,7 @@
 | **College Website** | [https://ict.wptc.edu.et/](https://ict.wptc.edu.et/) | Official WPTC ICT portal |
 | **Contact** | [info@wptc.edu.et](mailto:info@wptc.edu.et) | Default timezone: `Africa/Nairobi` (EAT, UTC+3) |
 
-> See [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md) to manage your permanent public HTTPS URL, stop/start public access, or troubleshoot Funnel. For a temporary quick-tunnel alternative, see [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md).
+> See [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md) to manage your permanent public HTTPS URL, stop/start public access, or troubleshoot Funnel.
 
 ---
 
@@ -46,7 +46,6 @@
 | Guide | Description |
 |---|---|
 | [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md) | **Permanent Public HTTPS via Tailscale Funnel** — Free fixed `*.ts.net` URL, Docker setup, Let's Encrypt TLS, commands, and troubleshooting |
-| [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) | **Public HTTPS via Cloudflare Tunnel** — Quick tunnel setup, nginx `X-Forwarded-Proto`, CSRF verification, named-tunnel upgrade, and troubleshooting |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | **Deployment & LAN Operations** — Docker Compose, HTTP/HTTPS modes, database initialization, backups, and security hygiene |
 | [docs/UBUNTU_26_04_DOCKER_LAN.md](docs/UBUNTU_26_04_DOCKER_LAN.md) | **Ubuntu 26.04 LTS Docker Guide** — Step-by-step installation, firewall, TLS certificates, and LAN troubleshooting |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | **Role-Based User Guide** — Workflows for Superadmin, Admin, Department Head, Instructor, and Student |
@@ -102,10 +101,10 @@
 Internet User (HTTPS)                        Campus LAN User (HTTP)
         │                                              │
         ▼                                              │
-Cloudflare Edge (automatic TLS)                        │
-        │  QUIC / HTTP2 outbound tunnel                │
+Tailscale Funnel (Let's Encrypt TLS)                   │
+        │  encrypted WireGuard/DERP tunnel             │
         ▼                                              ▼
-wpcsc-cloudflared ──► nginx (port 80, preserves X-Forwarded-Proto)
+wpcsc-tailscale ──► nginx (port 80, preserves X-Forwarded-Proto)
                            │
                            ▼
                     app (Next.js 16) ──► postgres (PostgreSQL 17)
@@ -144,20 +143,25 @@ curl -sS http://127.0.0.1/api/v1/health
 
 > **Note:** Always run Prisma CLI commands inside the `worker` container (not `app`), because `app` uses the minimal Next.js standalone runner image.
 
-### Optional: Expose Publicly over HTTPS (Cloudflare Tunnel)
+### Optional: Expose Publicly over Permanent HTTPS (Tailscale Funnel)
 
 ```bash
 docker run -d \
-  --name wpcsc-cloudflared \
+  --name wpcsc-tailscale \
+  --hostname wpc-quiz-portal \
   --network wpc-sc-quiz-portal_internal \
   --restart unless-stopped \
-  cloudflare/cloudflared:latest \
-  tunnel --no-autoupdate --url http://nginx:80
+  -e TS_USERSPACE=true \
+  -e TS_STATE_DIR=/var/lib/tailscale \
+  -e TS_SERVE_CONFIG=/config/serve.json \
+  -v wpcsc_tailscale_state:/var/lib/tailscale \
+  -v /home/mi/.tailscale-wpcsc/config:/config:ro \
+  tailscale/tailscale:stable
 
-docker logs wpcsc-cloudflared 2>&1 | grep trycloudflare.com
+docker exec wpcsc-tailscale tailscale serve status
 ```
 
-Full setup, commands, and custom-domain instructions: [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md).
+Full setup, commands, auto-start, and troubleshooting: [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md).
 
 ---
 

@@ -9,6 +9,7 @@ import { isWithinSubmissionDeadline } from "@/lib/exam-engine";
 import {
   CONCURRENT_EXAM_MESSAGE,
   isLeaseExpired,
+  isLeaseOwnerSessionActive,
   makeSessionLeaseToken,
 } from "@/lib/exam-session-lock";
 import { getQuizLockSingleSession } from "@/lib/quiz-review";
@@ -69,7 +70,11 @@ export async function PUT(
     }),
     db.attemptQuestion.findUnique({
       where: { attemptId_questionId: { attemptId, questionId } },
-      select: { id: true },
+      select: {
+        id: true,
+        optionOrderJson: true,
+        question: { select: { type: true } },
+      },
     }),
   ]);
 
@@ -97,7 +102,8 @@ export async function PUT(
     enforceLock &&
     attempt.activeSessionToken &&
     attempt.activeSessionToken !== leaseToken &&
-    !isLeaseExpired(attempt.lastActivityAt, now)
+    !isLeaseExpired(attempt.lastActivityAt, now) &&
+    (await isLeaseOwnerSessionActive(db, attempt.activeSessionToken, now))
   ) {
     void writeAuditLog({
       actorId: auth.session.user.id,
@@ -110,8 +116,32 @@ export async function PUT(
     return apiError(409, "CONFLICT", CONCURRENT_EXAM_MESSAGE);
   }
 
-  const newId = randomUUID();
   const hasAnswerField = parsed.data.answerJson !== undefined;
+  if (
+    hasAnswerField &&
+    parsed.data.answerJson !== null &&
+    Array.isArray(attemptQuestion.optionOrderJson) &&
+    attemptQuestion.optionOrderJson.length > 0
+  ) {
+    const validKeys = new Set(
+      attemptQuestion.optionOrderJson.filter((k): k is string => typeof k === "string"),
+    );
+    const qType = attemptQuestion.question.type;
+    if (qType === "SINGLE_CHOICE" && parsed.data.answerJson !== "") {
+      if (typeof parsed.data.answerJson !== "string" || !validKeys.has(parsed.data.answerJson)) {
+        return apiError(400, "VALIDATION_ERROR", "Selected answer option is not valid.");
+      }
+    } else if (qType === "MULTIPLE_CHOICE") {
+      if (
+        !Array.isArray(parsed.data.answerJson) ||
+        parsed.data.answerJson.some((k) => typeof k !== "string" || !validKeys.has(k))
+      ) {
+        return apiError(400, "VALIDATION_ERROR", "One or more selected options are not valid.");
+      }
+    }
+  }
+
+  const newId = randomUUID();
   const serializedAnswer = hasAnswerField ? JSON.stringify(parsed.data.answerJson) : null;
   const hasFlagField = parsed.data.isFlagged !== undefined;
   const flagValue = parsed.data.isFlagged ?? false;

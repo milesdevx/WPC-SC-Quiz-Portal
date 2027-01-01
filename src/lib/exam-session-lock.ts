@@ -19,8 +19,38 @@ export function makeSessionLeaseToken(authSessionId: string): string {
   return `${LEASE_PREFIX}${authSessionId}`;
 }
 
+export function extractAuthSessionIdFromLease(token: string | null | undefined): string | null {
+  if (!token?.startsWith(LEASE_PREFIX)) return null;
+  const id = token.slice(LEASE_PREFIX.length).trim();
+  return id.length > 0 ? id : null;
+}
+
 export function isLeaseExpired(lastActivityAt: Date, now: Date = new Date()): boolean {
   return now.getTime() - lastActivityAt.getTime() > EXAM_SESSION_LEASE_MS;
+}
+
+/**
+ * Checks whether the auth Session that owns an existing exam lease is still genuinely alive.
+ * Returns false if the session was logged out (revoked), expired, or deleted — allowing
+ * the student to immediately recover their unfinished attempt without waiting 90s.
+ */
+export async function isLeaseOwnerSessionActive(
+  prisma: Pick<PrismaClient, "session">,
+  activeSessionToken: string | null | undefined,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const ownerSessionId = extractAuthSessionIdFromLease(activeSessionToken);
+  if (!ownerSessionId) return false;
+  if (!prisma.session?.findUnique) return true;
+
+  const owner = await prisma.session.findUnique({
+    where: { id: ownerSessionId },
+    select: { id: true, revokedAt: true, expiresAt: true },
+  });
+  if (!owner) return false;
+  if (owner.revokedAt !== null) return false;
+  if (owner.expiresAt.getTime() <= now.getTime()) return false;
+  return true;
 }
 
 export type AcquireLockResult =
@@ -84,10 +114,19 @@ export async function acquireOrVerifyExamSessionLock(
   }
 
   // Case 2: Enforce exclusive lock using an atomic conditional UPDATE.
-  // Only succeeds when the attempt is unlocked (null), already owned by this session,
-  // or its previous lease expired (power outage / crash / server restart).
+  // Allows immediate acquisition when:
+  // - attempt is unlocked (null),
+  // - already owned by this auth session,
+  // - previous lease expired (> 90s idle after power cut / crash / restart), OR
+  // - previous owning auth session was logged out, revoked, expired, or deleted.
   const enforce = input.enforceLock ?? true;
   if (enforce) {
+    const previousToken = attempt.activeSessionToken;
+    let ownerSessionEnded = false;
+    if (previousToken && previousToken !== leaseToken) {
+      ownerSessionEnded = !(await isLeaseOwnerSessionActive(prisma, previousToken, now));
+    }
+
     const claimed = await prisma.attempt.updateMany({
       where: {
         id: attempt.id,
@@ -97,6 +136,7 @@ export async function acquireOrVerifyExamSessionLock(
           { activeSessionToken: null },
           { activeSessionToken: leaseToken },
           { lastActivityAt: { lt: expiredBefore } },
+          ...(ownerSessionEnded && previousToken ? [{ activeSessionToken: previousToken }] : []),
         ],
       },
       data: {
@@ -108,14 +148,16 @@ export async function acquireOrVerifyExamSessionLock(
     });
 
     if (claimed.count === 1) {
-      const wasRecovered = attempt.activeSessionToken !== null;
+      const wasRecovered = previousToken !== null;
       if (wasRecovered) {
         await prisma.attemptEvent
           .create({
             data: {
               attemptId: attempt.id,
               eventType: AttemptEventType.SESSION_TAKEOVER,
-              metadataJson: { reason: "lease_expired_recovery" },
+              metadataJson: {
+                reason: ownerSessionEnded ? "previous_session_ended" : "lease_expired_recovery",
+              },
             },
           })
           .catch(() => {});
@@ -125,7 +167,10 @@ export async function acquireOrVerifyExamSessionLock(
           action: "EXAM_RECOVERED_AFTER_LEASE_EXPIRED",
           entityType: "Attempt",
           entityId: attempt.id,
-          metaJson: { quizId: attempt.quizId },
+          metaJson: {
+            quizId: attempt.quizId,
+            reason: ownerSessionEnded ? "previous_session_ended" : "lease_expired_recovery",
+          },
           request: input.request,
         }).catch(() => {});
       }

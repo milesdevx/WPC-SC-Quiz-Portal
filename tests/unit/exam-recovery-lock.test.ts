@@ -96,6 +96,50 @@ describe("Exam recovery & Block Concurrent Sessions", () => {
     expect(updateCall.data.activeSessionToken).toBe(makeSessionLeaseToken("sess-new"));
   });
 
+  it("immediately recovers an unfinished attempt when the previous owning session was revoked or expired", async () => {
+    const prismaMock = {
+      attempt: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "att-1",
+          studentId: "stu-1",
+          quizId: "quiz-1",
+          status: AttemptStatus.IN_PROGRESS,
+          activeSessionToken: makeSessionLeaseToken("sess-revoked"),
+          lastActivityAt: new Date(), // fresh timestamp, would previously lock student out for 90s!
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      session: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "sess-revoked",
+          revokedAt: new Date(),
+          expiresAt: new Date(Date.now() + 3600_000),
+        }),
+      },
+      attemptEvent: {
+        create: vi.fn().mockResolvedValue({ id: "evt-1" }),
+      },
+      auditLog: {
+        create: vi.fn().mockResolvedValue({ id: "audit-1" }),
+      },
+    } as unknown as PrismaClient;
+
+    const result = await acquireOrVerifyExamSessionLock(prismaMock, {
+      attemptId: "att-1",
+      studentId: "stu-1",
+      authSessionId: "sess-new",
+      enforceLock: true,
+    });
+
+    expect(result).toEqual({ allowed: true, recovered: true });
+    const updateCall = (prismaMock.attempt.updateMany as ReturnType<typeof vi.fn>).mock
+      .calls[0]?.[0];
+    expect(updateCall.where.OR).toEqual(
+      expect.arrayContaining([{ activeSessionToken: makeSessionLeaseToken("sess-revoked") }]),
+    );
+    expect(updateCall.data.activeSessionToken).toBe(makeSessionLeaseToken("sess-new"));
+  });
+
   it("allows immediate recovery when Block Concurrent Sessions is OFF", async () => {
     const prismaMock = {
       attempt: {

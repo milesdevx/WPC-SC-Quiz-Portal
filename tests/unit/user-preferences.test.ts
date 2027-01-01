@@ -114,6 +114,7 @@ describe("user-preferences", () => {
       theme: "dark",
       sidebarOpen: false,
       density: "compact",
+      wptcAiEnabled: true,
       lastVisitedPath: "/teach/questions",
     });
     expect(prefsB).toEqual({
@@ -121,6 +122,7 @@ describe("user-preferences", () => {
       theme: "light",
       sidebarOpen: true,
       density: "large",
+      wptcAiEnabled: true,
       lastVisitedPath: "/student/results",
     });
   });
@@ -195,5 +197,19 @@ describe("user-preferences", () => {
         mustChangePassword: false,
       }),
     ).toBe("/student");
+  });
+
+  it("defaults wptcAiEnabled to true and persists student ON/OFF preference", async () => {
+    const { prisma } = createInMemoryPrisma();
+    const initial = await getUserPreferences(prisma, "stu-ai");
+    expect(initial.wptcAiEnabled).toBe(true);
+
+    await updateUserPreferences(prisma, "stu-ai", "STUDENT", { wptcAiEnabled: false });
+    const afterOff = await getUserPreferences(prisma, "stu-ai");
+    expect(afterOff.wptcAiEnabled).toBe(false);
+
+    await updateUserPreferences(prisma, "stu-ai", "STUDENT", { wptcAiEnabled: true });
+    const afterOn = await getUserPreferences(prisma, "stu-ai");
+    expect(afterOn.wptcAiEnabled).toBe(true);
   });
 });

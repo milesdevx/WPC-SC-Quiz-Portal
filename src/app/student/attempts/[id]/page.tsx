@@ -11,7 +11,12 @@ import {
   CONCURRENT_EXAM_TITLE,
 } from "@/lib/exam-session-lock";
 import { resolveCompanionName } from "@/lib/i18n/exam-messages";
-import { getAttemptQuestionsPerPage, getQuizLockSingleSession } from "@/lib/quiz-review";
+import {
+  getAttemptQuestionsPerPage,
+  getQuizLockSingleSession,
+  getQuizSuspiciousMonitoring,
+} from "@/lib/quiz-review";
+import { getUserPreferences } from "@/lib/user-preferences";
 
 export const dynamic = "force-dynamic";
 
@@ -118,15 +123,18 @@ export default async function StudentAttemptExamPage({
     ),
   );
 
-  const [tabSwitchCount, questionsPerPage] = await Promise.all([
-    db.attemptEvent.count({
-      where: {
-        attemptId: attempt.id,
-        eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] },
-      },
-    }),
-    getAttemptQuestionsPerPage(db, attempt.id, attempt.quiz.id),
-  ]);
+  const [tabSwitchCount, questionsPerPage, userPrefs, suspiciousMonitoringEnabled] =
+    await Promise.all([
+      db.attemptEvent.count({
+        where: {
+          attemptId: attempt.id,
+          eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] },
+        },
+      }),
+      getAttemptQuestionsPerPage(db, attempt.id, attempt.quiz.id),
+      getUserPreferences(db, session.user.id),
+      getQuizSuspiciousMonitoring(db, attempt.quiz.id),
+    ]);
 
   const initialLocale = session.user.preferredLocale === "am" ? "am" : "en";
   const assistantName = resolveCompanionName(attempt.quiz.creator.gender);
@@ -149,6 +157,8 @@ export default async function StudentAttemptExamPage({
       initialLocale={initialLocale}
       questionsPerPage={questionsPerPage}
       assistantName={assistantName}
+      initialWptcAiEnabled={userPrefs.wptcAiEnabled}
+      suspiciousMonitoringEnabled={suspiciousMonitoringEnabled}
     />
   );
 }

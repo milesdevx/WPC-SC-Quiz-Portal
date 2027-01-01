@@ -178,6 +178,49 @@ export async function setAttemptQuestionsPerPage(
   });
 }
 
+function suspiciousMonitoringKey(quizId: string): string {
+  return `quiz_suspicious_monitoring:${quizId}`;
+}
+
+export async function getQuizSuspiciousMonitoring(
+  prisma: Pick<PrismaClient, "setting">,
+  quizId: string,
+): Promise<boolean> {
+  const row = await prisma.setting.findUnique({
+    where: { key: suspiciousMonitoringKey(quizId) },
+    select: { valueJson: true },
+  });
+  if (!row || typeof row.valueJson !== "object" || row.valueJson === null) {
+    // Preserve existing monitoring behavior as default ON for quizzes without an override.
+    return true;
+  }
+  const value = (row.valueJson as { enabled?: unknown }).enabled;
+  return typeof value === "boolean" ? value : true;
+}
+
+export async function setQuizSuspiciousMonitoring(
+  prisma: Pick<PrismaClient, "setting">,
+  quizId: string,
+  enabled: boolean,
+): Promise<boolean> {
+  const key = suspiciousMonitoringKey(quizId);
+  await prisma.setting.upsert({
+    where: { key },
+    update: {
+      valueJson: { enabled },
+      description:
+        "Whether optional browser-level suspicious activity events (tab switching, window blur) are recorded for this quiz.",
+    },
+    create: {
+      key,
+      valueJson: { enabled },
+      description:
+        "Whether optional browser-level suspicious activity events (tab switching, window blur) are recorded for this quiz.",
+    },
+  });
+  return enabled;
+}
+
 export async function getAttemptQuestionsPerPage(
   prisma: Pick<PrismaClient, "setting">,
   attemptId: string,

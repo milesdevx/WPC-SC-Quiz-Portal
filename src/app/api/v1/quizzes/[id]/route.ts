@@ -5,12 +5,15 @@ import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { hashPassword } from "@/lib/auth/password";
 import { db } from "@/lib/db";
-import { instructorOwnsCourse } from "@/lib/question-validation";
+import { getInstructorCourseIds, instructorOwnsCourse } from "@/lib/question-validation";
+import { dedupeQuestionIds, resolveQuestionVersionAssignments } from "@/lib/quiz-question-groups";
 import {
   getQuizLockSingleSession,
   getQuizQuestionsPerPage,
+  getQuizSuspiciousMonitoring,
   setQuizLockSingleSession,
   setQuizQuestionsPerPage,
+  setQuizSuspiciousMonitoring,
 } from "@/lib/quiz-review";
 import { isQuizQuestionListLocked, updateQuizSchema } from "@/lib/quiz-workflow";
 import { sanitizeRichText } from "@/lib/sanitize-html";
@@ -18,7 +21,7 @@ import { sanitizeRichText } from "@/lib/sanitize-html";
 const uuidSchema = z.string().uuid();
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiRole(["INSTRUCTOR", "DEPT_HEAD"]);
+  const auth = await requireApiRole(["INSTRUCTOR", "DEPT_HEAD", "SUPERADMIN"]);
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
@@ -53,13 +56,17 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   if (auth.session.user.role === "INSTRUCTOR") {
     const owns = await instructorOwnsCourse(auth.session.user.id, quiz.courseId);
     if (!owns) return apiError(403, "FORBIDDEN", "Not allowed to view this quiz.");
-  } else if (quiz.course.departmentId !== auth.session.user.departmentId) {
+  } else if (
+    auth.session.user.role === "DEPT_HEAD" &&
+    quiz.course.departmentId !== auth.session.user.departmentId
+  ) {
     return apiError(403, "FORBIDDEN", "Not allowed to view quizzes outside your department.");
   }
 
-  const [lockSingleSession, questionsPerPage] = await Promise.all([
+  const [lockSingleSession, questionsPerPage, suspiciousMonitoringEnabled] = await Promise.all([
     getQuizLockSingleSession(db, quiz.id),
     getQuizQuestionsPerPage(db, quiz.id),
+    getQuizSuspiciousMonitoring(db, quiz.id),
   ]);
 
   return NextResponse.json({
@@ -67,6 +74,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       ...quiz,
       lockSingleSession,
       questionsPerPage,
+      suspiciousMonitoringEnabled,
     },
   });
 }
@@ -75,7 +83,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const csrfError = checkCsrf(request);
   if (csrfError) return csrfError;
 
-  const auth = await requireApiRole(["INSTRUCTOR"]);
+  const auth = await requireApiRole(["INSTRUCTOR", "SUPERADMIN"]);
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
@@ -96,8 +104,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   });
   if (!existing) return apiError(404, "NOT_FOUND", "Quiz not found.");
 
-  const owns = await instructorOwnsCourse(auth.session.user.id, existing.courseId);
-  if (!owns) return apiError(403, "FORBIDDEN", "Not allowed to edit this quiz.");
+  const isSuperadmin = auth.session.user.role === "SUPERADMIN";
+  const allowedCourseIds = isSuperadmin ? null : await getInstructorCourseIds(auth.session.user.id);
+  if (allowedCourseIds && !allowedCourseIds.includes(existing.courseId)) {
+    return apiError(403, "FORBIDDEN", "Not allowed to edit this quiz.");
+  }
 
   let body: unknown;
   try {
@@ -132,10 +143,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return apiError(400, "VALIDATION_ERROR", "Closing time must be after opening time.");
   }
 
-  const [prevLockSingleSession, prevQuestionsPerPage] = await Promise.all([
-    getQuizLockSingleSession(db, id),
-    getQuizQuestionsPerPage(db, id),
-  ]);
+  const [prevLockSingleSession, prevQuestionsPerPage, prevSuspiciousMonitoring] = await Promise.all(
+    [
+      getQuizLockSingleSession(db, id),
+      getQuizQuestionsPerPage(db, id),
+      getQuizSuspiciousMonitoring(db, id),
+    ],
+  );
 
   const nextAccessCodeHash =
     parsed.data.accessCode !== undefined
@@ -146,28 +160,49 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const updated = await db.$transaction(async (tx) => {
     if (parsed.data.questionIds !== undefined) {
+      const uniqueIds = dedupeQuestionIds(parsed.data.questionIds);
+      const existingQuizQuestions = await tx.quizQuestion.findMany({
+        where: { quizId: id },
+        select: { questionId: true, questionVersionId: true, marksOverride: true },
+      });
+
+      const authorizedQuestions =
+        uniqueIds.length > 0
+          ? await tx.question.findMany({
+              where: {
+                id: { in: uniqueIds },
+                archivedAt: null,
+                ...(allowedCourseIds ? { courseId: { in: allowedCourseIds } } : {}),
+              },
+              select: {
+                id: true,
+                versions: { orderBy: { versionNo: "desc" }, take: 1, select: { id: true } },
+              },
+            })
+          : [];
+
+      const assignments = resolveQuestionVersionAssignments({
+        requestedQuestionIds: uniqueIds,
+        existingQuizQuestions,
+        authorizedQuestions: authorizedQuestions.map((q) => ({
+          id: q.id,
+          latestVersionId: q.versions[0]?.id ?? null,
+        })),
+      });
+
+      // Only update QuizQuestion rows belonging to this quiz; never modify other quizzes.
       await tx.quizQuestion.deleteMany({ where: { quizId: id } });
-      const questions = await tx.question.findMany({
-        where: {
-          id: { in: parsed.data.questionIds },
-          courseId: existing.courseId,
-          archivedAt: null,
-        },
-        select: {
-          id: true,
-          versions: { orderBy: { versionNo: "desc" }, take: 1, select: { id: true } },
-        },
-      });
-      await tx.quizQuestion.createMany({
-        data: questions
-          .filter((q) => q.versions[0])
-          .map((q, idx) => ({
+      if (assignments.length > 0) {
+        await tx.quizQuestion.createMany({
+          data: assignments.map((row) => ({
             quizId: id,
-            questionId: q.id,
-            questionVersionId: q.versions[0]?.id ?? "",
-            sortOrder: idx,
+            questionId: row.questionId,
+            questionVersionId: row.questionVersionId,
+            sortOrder: row.sortOrder,
+            marksOverride: row.marksOverride,
           })),
-      });
+        });
+      }
     }
 
     return tx.quiz.update({
@@ -212,6 +247,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     parsed.data.questionsPerPage !== undefined
       ? await setQuizQuestionsPerPage(db, id, parsed.data.questionsPerPage)
       : prevQuestionsPerPage;
+  const savedSuspiciousMonitoring =
+    parsed.data.suspiciousMonitoringEnabled !== undefined
+      ? await setQuizSuspiciousMonitoring(db, id, parsed.data.suspiciousMonitoringEnabled)
+      : prevSuspiciousMonitoring;
 
   // Build structured audit diff without ever recording plaintext passwords or hashes
   const changes: Record<
@@ -266,6 +305,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       next: savedQuestionsPerPage,
     };
   }
+  if (
+    parsed.data.suspiciousMonitoringEnabled !== undefined &&
+    savedSuspiciousMonitoring !== prevSuspiciousMonitoring
+  ) {
+    changes.suspiciousMonitoringEnabled = {
+      previous: prevSuspiciousMonitoring,
+      next: savedSuspiciousMonitoring,
+    };
+  }
 
   await writeAuditLog({
     actorId: auth.session.user.id,
@@ -294,6 +342,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           ? parsed.data.lockSingleSession
           : prevLockSingleSession,
       questionsPerPage: savedQuestionsPerPage,
+      suspiciousMonitoringEnabled: savedSuspiciousMonitoring,
     },
   });
 }

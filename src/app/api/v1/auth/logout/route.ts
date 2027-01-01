@@ -8,6 +8,8 @@ import {
   revokeSessionByToken,
   SESSION_COOKIE_NAME,
 } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { makeSessionLeaseToken } from "@/lib/exam-session-lock";
 
 export async function POST(request: Request) {
   const csrfError = checkCsrf(request);
@@ -22,6 +24,19 @@ export async function POST(request: Request) {
   }
 
   if (session) {
+    // Release any unfinished exam attempt lease held by this session so the student
+    // can immediately log back in and resume without waiting for the 90s lease expiry.
+    await db.attempt
+      .updateMany({
+        where: {
+          studentId: session.user.id,
+          status: "IN_PROGRESS",
+          activeSessionToken: makeSessionLeaseToken(session.sessionId),
+        },
+        data: { activeSessionToken: null },
+      })
+      .catch(() => {});
+
     await writeAuditLog({
       actorId: session.user.id,
       action: "AUTH_LOGOUT",

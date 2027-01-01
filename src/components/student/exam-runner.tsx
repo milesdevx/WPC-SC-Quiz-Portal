@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  Bot,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -30,6 +31,19 @@ import {
   queuePendingAnswer,
   removePendingAnswer,
 } from "@/lib/exam-offline-queue";
+import {
+  clearExamSessionState,
+  computePageSliceBounds,
+  mergeNewerAnswers,
+  readCachedPages,
+  readSavedExamDrafts,
+  readSavedExamPosition,
+  removeSavedExamDraft,
+  type SavedExamDraft,
+  writeCachedPage,
+  writeSavedExamDraft,
+  writeSavedExamPosition,
+} from "@/lib/exam-page-cache";
 import { WPTC_AI_MESSAGES, type WptcAiMood } from "@/lib/i18n/exam-messages";
 import type { Locale } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
@@ -53,6 +67,17 @@ interface AnswerState {
   answerJson: unknown;
   isFlagged: boolean;
   revision: number;
+}
+
+function getOptionDisplayLabel(index: number): string {
+  if (index < 0) return "";
+  let n = index;
+  let label = "";
+  do {
+    label = String.fromCharCode(65 + (n % 26)) + label;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return label;
 }
 
 function formatTimer(totalSeconds: number): string {
@@ -83,6 +108,8 @@ export function ExamRunner({
   initialLocale = "en",
   questionsPerPage = 1,
   assistantName,
+  initialWptcAiEnabled = true,
+  suspiciousMonitoringEnabled = true,
 }: {
   attemptId: string;
   courseLabel: string;
@@ -105,6 +132,8 @@ export function ExamRunner({
   initialLocale?: Locale;
   questionsPerPage?: number;
   assistantName?: string;
+  initialWptcAiEnabled?: boolean;
+  suspiciousMonitoringEnabled?: boolean;
 }) {
   const safePageSize = Math.min(10, Math.max(1, Math.floor(questionsPerPage || 1)));
   const router = useRouter();
@@ -122,18 +151,55 @@ export function ExamRunner({
   const [assistantTransientMood, setAssistantTransientMood] = useState<WptcAiMood | null>(
     "greeting",
   );
+  const [wptcAiEnabled, setWptcAiEnabled] = useState(initialWptcAiEnabled);
   const [isInteracting, setIsInteracting] = useState(false);
   const [isIdleSleeping, setIsIdleSleeping] = useState(false);
+  const localLeaveCountRef = useRef(initialTabSwitchCount);
+
+  const companionLabel = assistantName?.trim() || "WPTC AI";
+
+  const toggleWptcAi = useCallback(() => {
+    setWptcAiEnabled((prev) => {
+      const next = !prev;
+      void fetch("/api/v1/preferences", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wptcAiEnabled: next }),
+      }).catch(() => {});
+      return next;
+    });
+  }, []);
   const [submitted, setSubmitted] = useState(initialStatus !== "IN_PROGRESS");
+  const [submittedStatus, setSubmittedStatus] = useState<string>(initialStatus);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Anchor remaining time to monotonic server offset so changing the computer clock has ZERO effect.
-  const initialRemainingMs = Math.max(
-    0,
-    new Date(deadlineAtIso).getTime() - new Date(serverNowIso).getTime(),
+  const remainingBaseMsRef = useRef<number>(
+    Math.max(0, new Date(deadlineAtIso).getTime() - new Date(serverNowIso).getTime()),
   );
   const mountPerfRef = useRef<number>(typeof performance !== "undefined" ? performance.now() : 0);
-  const [remainingSeconds, setRemainingSeconds] = useState(Math.ceil(initialRemainingMs / 1000));
+  const [remainingSeconds, setRemainingSeconds] = useState(
+    Math.ceil(remainingBaseMsRef.current / 1000),
+  );
+
+  const syncTimerWithServer = useCallback(
+    (nextServerNowIso?: string, nextDeadlineAtIso?: string) => {
+      if (!nextServerNowIso || !nextDeadlineAtIso) return;
+      const nextRemainingMs = Math.max(
+        0,
+        new Date(nextDeadlineAtIso).getTime() - new Date(nextServerNowIso).getTime(),
+      );
+      remainingBaseMsRef.current = nextRemainingMs;
+      mountPerfRef.current = typeof performance !== "undefined" ? performance.now() : 0;
+      const nextSecs = Math.ceil(nextRemainingMs / 1000);
+      setRemainingSeconds(nextSecs);
+      if (nextSecs > 0) {
+        autoSubmittedRef.current = false;
+      }
+    },
+    [],
+  );
 
   const [answers, setAnswers] = useState<Record<string, AnswerState>>(() => {
     const map: Record<string, AnswerState> = {};
@@ -150,8 +216,22 @@ export function ExamRunner({
   const pendingDebouncedMapRef = useRef<
     Map<string, { timer: ReturnType<typeof setTimeout>; state: AnswerState }>
   >(new Map());
+  const answersRef = useRef<Record<string, AnswerState>>(answers);
+  answersRef.current = answers;
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
+  const showSummaryRef = useRef(showSummary);
+  showSummaryRef.current = showSummary;
+  const isUnloadingRef = useRef(false);
+  const positionHydratedRef = useRef(false);
   const autoSubmittedRef = useRef(false);
+  const submitInFlightRef = useRef(false);
   const lastSwitchRecordedAtRef = useRef(0);
+  const pageCacheRef = useRef<Map<number, StudentQuestionPayload[]>>(new Map());
+  const preloadedMediaIdsRef = useRef<Set<string>>(new Set());
+  const fetchedRemotePagesRef = useRef<Set<number>>(new Set());
+  const preloadAbortRef = useRef<AbortController | null>(null);
+  const [preloadingNextPage, setPreloadingNextPage] = useState(false);
   const wasAwayRef = useRef(false);
   const wasOfflineRef = useRef(false);
   const assistantResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -256,6 +336,7 @@ export function ExamRunner({
         if (!res.ok) {
           throw new Error("Save rejected");
         }
+        removeSavedExamDraft(attemptId, questionId, state.revision);
         await removePendingAnswer(attemptId, questionId);
         const cameBackOnline = wasOfflineRef.current;
         wasOfflineRef.current = false;
@@ -277,21 +358,47 @@ export function ExamRunner({
     [attemptId, flashAssistantMood],
   );
 
-  // Flush IndexedDB offline queue on reconnect
+  // Flush IndexedDB offline queue & sessionStorage drafts on mount/reconnect,
+  // merging any newer local revisions into React state so reloads never look stale.
   useEffect(() => {
+    if (submitted) return;
     async function flushQueue() {
       const pending = await getPendingAnswersForAttempt(attemptId);
-      if (pending.length === 0) {
+      const savedDrafts = readSavedExamDrafts(attemptId);
+
+      const localDrafts: Record<string, SavedExamDraft> = { ...savedDrafts };
+      for (const entry of pending) {
+        const existing = localDrafts[entry.questionId];
+        if (!existing || entry.revision > existing.revision) {
+          localDrafts[entry.questionId] = {
+            answerJson: entry.answerJson,
+            isFlagged: entry.isFlagged,
+            revision: entry.revision,
+          };
+        }
+      }
+
+      // Drop stale local drafts that the server already superseded.
+      const baseAnswers = answersRef.current;
+      for (const [questionId, draft] of Object.entries(localDrafts)) {
+        const serverEntry = baseAnswers[questionId];
+        if (serverEntry && serverEntry.revision >= draft.revision) {
+          removeSavedExamDraft(attemptId, questionId, serverEntry.revision);
+          void removePendingAnswer(attemptId, questionId);
+        }
+      }
+
+      const { merged, toSync } = mergeNewerAnswers(baseAnswers, localDrafts);
+      if (toSync.length === 0) {
         setSyncStatus("saved");
         return;
       }
+
+      answersRef.current = merged;
+      setAnswers(merged);
       setSyncStatus("reconnecting");
-      for (const entry of pending) {
-        await persistAnswer(entry.questionId, {
-          answerJson: entry.answerJson,
-          isFlagged: entry.isFlagged,
-          revision: entry.revision,
-        });
+      for (const [questionId, state] of toSync) {
+        await persistAnswer(questionId, state);
       }
     }
     const onOffline = () => setSyncStatus("offline");
@@ -302,7 +409,7 @@ export function ExamRunner({
       window.removeEventListener("online", flushQueue);
       window.removeEventListener("offline", onOffline);
     };
-  }, [attemptId, persistAnswer]);
+  }, [attemptId, persistAnswer, submitted]);
 
   // Keep server-side exam session lease alive with a 25s heartbeat while active.
   useEffect(() => {
@@ -326,11 +433,18 @@ export function ExamRunner({
           setSyncStatus("offline");
           return;
         }
-        const data = (await res.json()) as { ok?: boolean; status?: string };
+        const data = (await res.json()) as {
+          ok?: boolean;
+          status?: string;
+          serverNow?: string;
+          deadlineAt?: string;
+        };
         if (data.status && data.status !== "IN_PROGRESS") {
+          setSubmittedStatus(data.status);
           setSubmitted(true);
           return;
         }
+        syncTimerWithServer(data.serverNow, data.deadlineAt);
         setSyncStatus((prev) => (prev === "offline" || prev === "reconnecting" ? "saved" : prev));
       } catch {
         if (!cancelled) setSyncStatus("offline");
@@ -344,7 +458,7 @@ export function ExamRunner({
       cancelled = true;
       clearInterval(interval);
     };
-  }, [attemptId, submitted]);
+  }, [attemptId, submitted, syncTimerWithServer]);
 
   // Monotonic server-synced countdown timer
   useEffect(() => {
@@ -352,11 +466,11 @@ export function ExamRunner({
     mountPerfRef.current = performance.now();
     const timer = setInterval(() => {
       const elapsedMs = performance.now() - mountPerfRef.current;
-      const secs = Math.max(0, Math.ceil((initialRemainingMs - elapsedMs) / 1000));
+      const secs = Math.max(0, Math.ceil((remainingBaseMsRef.current - elapsedMs) / 1000));
       setRemainingSeconds(secs);
     }, 1000);
     return () => clearInterval(timer);
-  }, [initialRemainingMs, submitted]);
+  }, [submitted]);
 
   // Close drawer / confirmation dialog on Escape
   useEffect(() => {
@@ -392,6 +506,28 @@ export function ExamRunner({
       return ACTIVE_EXAM_LOCK_MESSAGE;
     };
 
+    const onPageHide = () => {
+      isUnloadingRef.current = true;
+      writeSavedExamPosition(attemptId, currentIndexRef.current, showSummaryRef.current);
+      // Flush any in-flight debounced answers immediately so a fast reload never drops keystrokes.
+      const pendingEntries = Array.from(pendingDebouncedMapRef.current.entries());
+      pendingDebouncedMapRef.current.clear();
+      for (const [questionId, entry] of pendingEntries) {
+        clearTimeout(entry.timer);
+        writeSavedExamDraft(attemptId, questionId, entry.state);
+        void fetch(`/api/v1/attempts/${attemptId}/answers/${questionId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry.state),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    };
+
+    const onPageShow = () => {
+      isUnloadingRef.current = false;
+    };
+
     const onDocumentClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
@@ -416,11 +552,15 @@ export function ExamRunner({
 
     window.addEventListener("popstate", onPopState);
     window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     document.addEventListener("click", onDocumentClick, true);
 
     return () => {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("click", onDocumentClick, true);
     };
   }, [attemptId, sendEvent, submitted]);
@@ -431,17 +571,22 @@ export function ExamRunner({
     const assistantCopy = WPTC_AI_MESSAGES[locale];
 
     const recordLeave = (trigger: "visibilitychange" | "blur") => {
+      if (!suspiciousMonitoringEnabled || isUnloadingRef.current) return;
       const now = Date.now();
       wasAwayRef.current = true;
-      flashAssistantMood("tab_switch", 12_000);
-      setWarningMessage(`${assistantCopy.warningTitle} ${assistantCopy.warningBody}`);
+      const isRepeated = localLeaveCountRef.current >= 1;
+      localLeaveCountRef.current += 1;
+      flashAssistantMood(isRepeated ? "repeated_tab_switch" : "tab_switch", 12_000);
+      setWarningMessage(
+        `${assistantCopy.warningTitle} Suspicious activity has been recorded for instructor review.`,
+      );
       if (now - lastSwitchRecordedAtRef.current < 3_000) return;
       lastSwitchRecordedAtRef.current = now;
       sendEvent(trigger === "blur" ? "WINDOW_BLUR" : "TAB_SWITCH", { trigger });
     };
 
     const recordReturn = () => {
-      if (!wasAwayRef.current) return;
+      if (!suspiciousMonitoringEnabled || !wasAwayRef.current) return;
       wasAwayRef.current = false;
       flashAssistantMood("welcome_back", 6_000);
     };
@@ -462,10 +607,12 @@ export function ExamRunner({
       recordReturn();
     };
     const onCopy = () => {
+      if (!suspiciousMonitoringEnabled) return;
       setWarningMessage("Copy attempt recorded.");
       sendEvent("COPY_ATTEMPT");
     };
     const onPaste = () => {
+      if (!suspiciousMonitoringEnabled) return;
       setWarningMessage("Paste attempt recorded.");
       sendEvent("PASTE_ATTEMPT");
     };
@@ -481,7 +628,7 @@ export function ExamRunner({
       document.removeEventListener("copy", onCopy);
       document.removeEventListener("paste", onPaste);
     };
-  }, [flashAssistantMood, locale, sendEvent, submitted]);
+  }, [flashAssistantMood, locale, sendEvent, submitted, suspiciousMonitoringEnabled]);
 
   function updateAnswer(questionId: string, nextValue: unknown, debounce = false) {
     const prev = answers[questionId] ?? { answerJson: null, isFlagged: false, revision: 0 };
@@ -491,6 +638,7 @@ export function ExamRunner({
       revision: prev.revision + 1,
     };
     setAnswers((map) => ({ ...map, [questionId]: nextState }));
+    writeSavedExamDraft(attemptId, questionId, nextState);
     markInteracting();
     if (nextValue !== null && nextValue !== "" && assistantTransientMood === null) {
       flashAssistantMood("answering", 3_500);
@@ -522,6 +670,7 @@ export function ExamRunner({
       revision: prev.revision + 1,
     };
     setAnswers((map) => ({ ...map, [questionId]: nextState }));
+    writeSavedExamDraft(attemptId, questionId, nextState);
     void persistAnswer(questionId, nextState);
   }
 
@@ -540,33 +689,92 @@ export function ExamRunner({
     [answers],
   );
 
-  const handleSubmitExam = useCallback(async () => {
-    setSubmitting(true);
-    try {
-      const pendingEntries = Array.from(pendingDebouncedMapRef.current.entries());
-      pendingDebouncedMapRef.current.clear();
-      for (const [questionId, entry] of pendingEntries) {
-        clearTimeout(entry.timer);
-        await persistAnswer(questionId, entry.state);
-      }
-      const res = await fetch(`/api/v1/attempts/${attemptId}/submit`, { method: "POST" });
-      if (res.ok) {
-        await clearAllOfflineExamData();
-        setSubmitted(true);
-        setShowConfirmSubmit(false);
-        router.refresh();
-      }
-    } finally {
-      setSubmitting(false);
+  const flushPendingAnswers = useCallback(async () => {
+    const pendingEntries = Array.from(pendingDebouncedMapRef.current.entries());
+    pendingDebouncedMapRef.current.clear();
+    for (const [questionId, entry] of pendingEntries) {
+      clearTimeout(entry.timer);
+      await persistAnswer(questionId, entry.state);
     }
-  }, [attemptId, persistAnswer, router]);
+  }, [persistAnswer]);
 
-  // Automatically submit as soon as the server-synced timer reaches 00:00
+  const handleSubmitExam = useCallback(
+    async (mode: "manual" | "auto_expire" = "manual") => {
+      if (submitInFlightRef.current || submitted) return;
+      submitInFlightRef.current = true;
+      setSubmitting(true);
+      setSubmitError(null);
+      try {
+        await flushPendingAnswers();
+        const res = await fetch(`/api/v1/attempts/${attemptId}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            mode === "auto_expire" ? { mode: "auto_expire" } : { mode: "manual", confirmed: true },
+          ),
+        });
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          status?: string;
+          serverNow?: string;
+          deadlineAt?: string;
+          remainingMs?: number;
+          error?: { code?: string; message?: string };
+        } | null;
+
+        if (res.ok) {
+          await clearAllOfflineExamData();
+          clearExamSessionState(attemptId);
+          setSubmittedStatus(
+            data?.status ?? (mode === "auto_expire" ? "AUTO_SUBMITTED" : "SUBMITTED"),
+          );
+          setSubmitted(true);
+          setShowConfirmSubmit(false);
+          router.refresh();
+          return;
+        }
+
+        // If local timer hit 00:00 early (drift or instructor extended time), re-sync instead of submitting.
+        if (res.status === 409 && data?.error?.code === "DEADLINE_NOT_REACHED") {
+          syncTimerWithServer(data.serverNow, data.deadlineAt);
+          setWarningMessage(null);
+          autoSubmittedRef.current = false;
+          return;
+        }
+
+        if (mode === "auto_expire") {
+          // Allow retry later once network/server responds; never falsely show submitted.
+          autoSubmittedRef.current = false;
+          setWarningMessage("Waiting for server confirmation of the examination deadline...");
+        } else {
+          flashAssistantMood("submit_failed", 7_500);
+          setSubmitError(
+            data?.error?.message ?? "Could not submit your examination. Please try again.",
+          );
+        }
+      } catch {
+        if (mode === "auto_expire") {
+          autoSubmittedRef.current = false;
+          setWarningMessage("Network interrupted. Reconnecting to verify examination deadline...");
+        } else {
+          flashAssistantMood("submit_failed", 7_500);
+          setSubmitError("Network error while submitting. Your saved answers are protected.");
+        }
+      } finally {
+        submitInFlightRef.current = false;
+        setSubmitting(false);
+      }
+    },
+    [attemptId, flashAssistantMood, flushPendingAnswers, router, submitted, syncTimerWithServer],
+  );
+
+  // Only ask the SERVER to verify deadline expiry when local countdown reaches 00:00.
+  // The server rejects early auto-submission if the authoritative deadline has not expired.
   useEffect(() => {
     if (submitted || remainingSeconds > 0 || autoSubmittedRef.current) return;
     autoSubmittedRef.current = true;
-    setWarningMessage("Deadline reached. Submitting your examination automatically...");
-    void handleSubmitExam();
+    setWarningMessage("Checking official examination deadline with the server...");
+    void handleSubmitExam("auto_expire");
   }, [handleSubmitExam, remainingSeconds, submitted]);
 
   const counts = useMemo(() => {
@@ -597,9 +805,115 @@ export function ExamRunner({
   const currentPage = Math.min(totalPages - 1, Math.floor(currentIndex / safePageSize));
   const pageStart = currentPage * safePageSize;
   const pageEnd = Math.min(questions.length, pageStart + safePageSize);
-  const pageQuestions = questions.slice(pageStart, pageEnd);
+  const pageQuestions =
+    pageCacheRef.current.get(currentPage) ?? questions.slice(pageStart, pageEnd);
   const pageAnsweredCount = pageQuestions.filter((q) => hasAnswer(q.questionId)).length;
   const pageTotalMarks = pageQuestions.reduce((sum, q) => sum + Number(q.marks), 0);
+
+  // Restore cached pages & last viewed question/page on mount after reload (avoids SSR hydration mismatch).
+  useEffect(() => {
+    if (submitted) return;
+    const hydrated = readCachedPages(attemptId);
+    const cache = pageCacheRef.current;
+    for (const [k, v] of hydrated.entries()) {
+      cache.set(k, v);
+    }
+    const savedPos = readSavedExamPosition(attemptId, questions.length);
+    if (savedPos) {
+      setCurrentIndex(savedPos.currentIndex);
+      setShowSummary(savedPos.showSummary);
+    }
+    positionHydratedRef.current = true;
+  }, [attemptId, questions.length, submitted]);
+
+  // Persist current question/page so reloading the page returns the student to where they left off.
+  useEffect(() => {
+    if (submitted || !positionHydratedRef.current) return;
+    writeSavedExamPosition(attemptId, currentIndex, showSummary);
+  }, [attemptId, currentIndex, showSummary, submitted]);
+
+  // Keep current SSR page slice cached as the student navigates.
+  useEffect(() => {
+    const cache = pageCacheRef.current;
+    const { start, end } = computePageSliceBounds(currentPage, safePageSize, questions.length);
+    if (!cache.has(currentPage)) {
+      writeCachedPage(attemptId, cache, currentPage, questions.slice(start, end));
+    }
+  }, [attemptId, currentPage, questions, safePageSize]);
+
+  // Background preload ONLY the immediately following page + its images while the student
+  // reads and answers the current page. Cancels obsolete requests on rapid page changes.
+  useEffect(() => {
+    if (submitted) return;
+    const nextPageIndex = currentPage + 1;
+    if (nextPageIndex >= totalPages) {
+      setPreloadingNextPage(false);
+      return;
+    }
+
+    // Cancel any previous in-flight preload request before starting the new one.
+    preloadAbortRef.current?.abort();
+    const controller = new AbortController();
+    preloadAbortRef.current = controller;
+
+    const preloadImages = (items: StudentQuestionPayload[]) => {
+      if (typeof window === "undefined" || typeof window.Image === "undefined") return;
+      for (const item of items) {
+        if (!item.mediaId || preloadedMediaIdsRef.current.has(item.mediaId)) continue;
+        preloadedMediaIdsRef.current.add(item.mediaId);
+        const img = new window.Image();
+        img.src = `/api/v1/media/${item.mediaId}`;
+      }
+    };
+
+    const existingCached = pageCacheRef.current.get(nextPageIndex);
+    if (existingCached && fetchedRemotePagesRef.current.has(nextPageIndex)) {
+      preloadImages(existingCached);
+      setPreloadingNextPage(false);
+      return;
+    }
+
+    // Warm local images immediately if SSR slice is already present
+    const nextBounds = computePageSliceBounds(nextPageIndex, safePageSize, questions.length);
+    const ssrNextSlice = questions.slice(nextBounds.start, nextBounds.end);
+    if (ssrNextSlice.length > 0 && !pageCacheRef.current.has(nextPageIndex)) {
+      writeCachedPage(attemptId, pageCacheRef.current, nextPageIndex, ssrNextSlice);
+    }
+    preloadImages(ssrNextSlice);
+
+    if (fetchedRemotePagesRef.current.has(nextPageIndex)) {
+      setPreloadingNextPage(false);
+      return;
+    }
+
+    setPreloadingNextPage(true);
+    void fetch(`/api/v1/attempts/${attemptId}/pages?page=${nextPageIndex + 1}`, {
+      method: "GET",
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok || controller.signal.aborted) return;
+        const data = (await res.json()) as { questions?: StudentQuestionPayload[] };
+        if (!Array.isArray(data.questions) || controller.signal.aborted) return;
+        fetchedRemotePagesRef.current.add(nextPageIndex);
+        if (!pageCacheRef.current.has(nextPageIndex)) {
+          writeCachedPage(attemptId, pageCacheRef.current, nextPageIndex, data.questions);
+        }
+        preloadImages(pageCacheRef.current.get(nextPageIndex) ?? data.questions);
+      })
+      .catch(() => {
+        // Silent fallback: never block answering, saving, flagging, or navigation.
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setPreloadingNextPage(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [attemptId, currentPage, questions, safePageSize, submitted, totalPages]);
 
   const currentQuestion = questions[currentIndex];
   const currentAnswer = currentQuestion ? answers[currentQuestion.questionId] : undefined;
@@ -629,33 +943,41 @@ export function ExamRunner({
 
   function openFinishDialog() {
     setMobileNavOpen(false);
+    setSubmitError(null);
     setShowConfirmSubmit(true);
   }
 
-  const effectiveAssistantMood: WptcAiMood =
-    submitted || submitting
-      ? "submitted"
-      : showConfirmSubmit
-        ? counts.unanswered > 0
-          ? "finish_unanswered"
-          : "finish_review"
-        : syncStatus === "offline"
-          ? "offline"
-          : assistantTransientMood === "tab_switch" ||
-              assistantTransientMood === "welcome_back" ||
-              assistantTransientMood === "reconnected" ||
-              assistantTransientMood === "finish_return"
-            ? assistantTransientMood
-            : syncStatus === "saving" || syncStatus === "reconnecting"
-              ? "saving"
-              : remainingSeconds <= 300
-                ? "low_time"
-                : isIdleSleeping && assistantTransientMood === null
-                  ? "sleeping"
-                  : (assistantTransientMood ?? "focused");
+  const effectiveAssistantMood: WptcAiMood = submitted
+    ? submittedStatus === "AUTO_SUBMITTED"
+      ? "auto_submitted"
+      : "submitted"
+    : submitting
+      ? "submitting_exam"
+      : submitError
+        ? "submit_failed"
+        : showConfirmSubmit
+          ? counts.unanswered > 0
+            ? "finish_unanswered"
+            : "finish_review"
+          : syncStatus === "offline"
+            ? "offline"
+            : assistantTransientMood === "tab_switch" ||
+                assistantTransientMood === "repeated_tab_switch" ||
+                assistantTransientMood === "welcome_back" ||
+                assistantTransientMood === "reconnected" ||
+                assistantTransientMood === "finish_return" ||
+                assistantTransientMood === "submit_failed"
+              ? assistantTransientMood
+              : syncStatus === "saving" || syncStatus === "reconnecting"
+                ? "saving"
+                : remainingSeconds <= 300
+                  ? "low_time"
+                  : isIdleSleeping && assistantTransientMood === null
+                    ? "sleeping"
+                    : (assistantTransientMood ?? "focused");
 
   if (submitted) {
-    const isAuto = initialStatus === "AUTO_SUBMITTED" || remainingSeconds === 0;
+    const isAuto = submittedStatus === "AUTO_SUBMITTED";
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-4 py-12">
         <div className="w-full max-w-lg overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-sm">
@@ -708,11 +1030,12 @@ export function ExamRunner({
           </div>
         </div>
         <WptcAiCompanion
-          mood="submitted"
+          mood={isAuto ? "auto_submitted" : "submitted"}
           tabSwitchCount={tabSwitchCount}
           locale={locale}
           assistantName={assistantName}
           attemptId={attemptId}
+          enabled={wptcAiEnabled}
         />
       </main>
     );
@@ -722,36 +1045,38 @@ export function ExamRunner({
 
   const navSummaryStrip = (
     <div className="space-y-2.5">
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-[8px] border border-[var(--status-success)]/25 bg-[var(--status-success-bg)]/60 px-2 py-2">
-          <p className="text-sm font-bold tabular-nums text-[var(--status-success)]">
-            {counts.answered}
-          </p>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-            Answered
-          </p>
-        </div>
-        <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/70 px-2 py-2">
-          <p className="text-sm font-bold tabular-nums text-[var(--text-primary)]">
-            {counts.unanswered}
-          </p>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-            Unanswered
-          </p>
-        </div>
-        <div className="rounded-[8px] border border-[var(--status-warning)]/25 bg-[var(--status-warning-bg)]/60 px-2 py-2">
-          <p className="text-sm font-bold tabular-nums text-[var(--status-warning)]">
-            {counts.flagged}
-          </p>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-            Flagged
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-medium text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+          <span>Answered</span>
+          <strong className="tabular-nums text-[var(--text-primary)]">{counts.answered}</strong>
+        </span>
+        <span className="text-[var(--border-strong)]" aria-hidden="true">
+          |
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="h-2 w-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]"
+            aria-hidden="true"
+          />
+          <span>Unanswered</span>
+          <strong className="tabular-nums text-[var(--text-primary)]">{counts.unanswered}</strong>
+        </span>
+        <span className="text-[var(--border-strong)]" aria-hidden="true">
+          |
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Flag className="h-2.5 w-2.5 fill-amber-500 text-amber-600" aria-hidden="true" />
+          <span>Flagged</span>
+          <strong className="tabular-nums text-amber-700">{counts.flagged}</strong>
+        </span>
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-          <span>Progress</span>
-          <span className="font-medium tabular-nums text-[var(--text-secondary)]">
+          <span>
+            {counts.answered} of {counts.total} answered
+          </span>
+          <span className="font-semibold tabular-nums text-[var(--text-secondary)]">
             {progressPercent}%
           </span>
         </div>
@@ -764,7 +1089,7 @@ export function ExamRunner({
           aria-label="Examination completion progress"
         >
           <div
-            className="h-full rounded-full bg-[var(--status-success)] transition-all duration-300"
+            className="h-full rounded-full bg-emerald-500 motion-safe:transition-all motion-safe:duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -773,68 +1098,82 @@ export function ExamRunner({
   );
 
   const navLegend = (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
       <span className="inline-flex items-center gap-1.5">
         <span
-          className="h-3 w-3 rounded-[4px] border-2 border-[var(--brand-primary)] bg-[var(--bg-surface)]"
+          className="h-3.5 w-3.5 shrink-0 rounded-[4px] border-2 border-[var(--brand-primary)] bg-[var(--brand-primary-soft)]"
           aria-hidden="true"
         />
         Current
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span
-          className="h-3 w-3 rounded-[4px] border border-[var(--status-success)]/50 bg-[var(--status-success-bg)]"
+          className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border border-emerald-400 bg-emerald-50 text-emerald-700"
           aria-hidden="true"
-        />
+        >
+          <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+        </span>
         Answered
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span
-          className="h-3 w-3 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)]"
+          className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)]"
           aria-hidden="true"
         />
         Unanswered
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <Flag
-          className="h-3 w-3 fill-[var(--status-danger)] text-[var(--status-danger)]"
-          aria-hidden="true"
-        />
-        Flagged
+        <Flag className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-600" aria-hidden="true" />
+        Marked for review
       </span>
     </div>
   );
 
   const navGrid = (
-    <div className="grid grid-cols-5 gap-2">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(42px,1fr))] gap-2 p-0.5">
       {questions.map((q, idx) => {
         const answered = hasAnswer(q.questionId);
         const flagged = answers[q.questionId]?.isFlagged ?? false;
         const current = !showSummary && idx === currentIndex;
         const onCurrentPage = !showSummary && safePageSize > 1 && idx >= pageStart && idx < pageEnd;
+        const stateLabel = answered ? "answered" : "unanswered";
         return (
           <button
             key={q.questionId}
             type="button"
             onClick={() => goToQuestion(idx)}
             aria-current={current ? "step" : undefined}
-            aria-label={`Question ${idx + 1}${answered ? ", answered" : ", not yet answered"}${flagged ? ", flagged" : ""}${current ? ", current" : ""}`}
+            aria-label={`Question ${idx + 1}, ${stateLabel}${flagged ? ", marked for review" : ""}${current ? ", current" : ""}`}
             className={cn(
-              "relative flex h-10 items-center justify-center rounded-[8px] border text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2",
+              "relative flex h-10 w-full items-center justify-center rounded-[10px] border text-sm font-medium tabular-nums motion-safe:transition-all motion-safe:duration-150 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]",
               answered
-                ? "border-[var(--status-success)]/50 bg-[var(--status-success-bg)] font-semibold text-[var(--status-success)] hover:border-[var(--status-success)]"
-                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]/50 hover:bg-[var(--bg-muted)]",
-              onCurrentPage && !current && "border-[var(--brand-primary)]/60",
+                ? "border-emerald-400 bg-emerald-50 font-semibold text-emerald-900 hover:border-emerald-500 hover:bg-emerald-100"
+                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]",
+              flagged && !answered && "border-amber-400",
+              onCurrentPage && !current && "border-[var(--brand-primary)]/70",
               current &&
-                "border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)] ring-offset-1",
+                "border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] font-semibold text-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)] ring-offset-1 ring-offset-[var(--bg-surface)]",
+              current &&
+                answered &&
+                "border-[var(--brand-primary)] bg-emerald-50 text-emerald-900 ring-2 ring-[var(--brand-primary)]",
             )}
           >
-            {idx + 1}
-            {flagged ? (
-              <Flag
-                className="absolute -top-1 -right-1 h-3.5 w-3.5 fill-[var(--status-danger)] text-[var(--status-danger)] drop-shadow-xs"
+            <span>{idx + 1}</span>
+            {answered ? (
+              <span
+                className="absolute right-0.5 bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white"
                 aria-hidden="true"
-              />
+              >
+                <Check className="h-2.5 w-2.5 stroke-[3]" />
+              </span>
+            ) : null}
+            {flagged ? (
+              <span
+                className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-100 ring-1 ring-amber-400"
+                aria-hidden="true"
+              >
+                <Flag className="h-2.5 w-2.5 fill-amber-500 text-amber-600" />
+              </span>
             ) : null}
           </button>
         );
@@ -937,6 +1276,35 @@ export function ExamRunner({
               </p>
               <p className="font-mono text-[11px] text-[var(--text-muted)]">{studentIdLabel}</p>
             </div>
+            <button
+              type="button"
+              onClick={toggleWptcAi}
+              aria-pressed={wptcAiEnabled}
+              title={
+                wptcAiEnabled
+                  ? `Turn ${companionLabel} animation off (security monitoring stays active)`
+                  : `Turn ${companionLabel} animation on`
+              }
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]",
+                wptcAiEnabled
+                  ? "border-[var(--brand-primary)]/30 bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]/80"
+                  : "border-[var(--border-strong)] bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]",
+              )}
+            >
+              <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden whitespace-nowrap sm:inline">{companionLabel}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.2 text-[10px] font-semibold uppercase",
+                  wptcAiEnabled
+                    ? "bg-[var(--brand-primary)] text-white"
+                    : "bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-200",
+                )}
+              >
+                {wptcAiEnabled ? "ON" : "OFF"}
+              </span>
+            </button>
             {saveIndicator}
             {timerPill}
           </div>
@@ -1254,8 +1622,9 @@ export function ExamRunner({
                             <legend className="sr-only">
                               Answer options for question {qIdx + 1}
                             </legend>
-                            {qItem.options.map((opt) => {
+                            {qItem.options.map((opt, optIdx) => {
                               const checked = qAnswer?.answerJson === opt.optionKey;
+                              const displayLabel = getOptionDisplayLabel(optIdx);
                               return (
                                 <label
                                   key={opt.optionKey}
@@ -1297,7 +1666,7 @@ export function ExamRunner({
                                         : "bg-[var(--bg-muted)] text-[var(--text-secondary)]",
                                     )}
                                   >
-                                    {opt.optionKey}
+                                    {displayLabel}
                                   </span>
                                   <span className="min-w-0 flex-1 leading-snug">
                                     <MathText text={opt.text} />
@@ -1311,11 +1680,12 @@ export function ExamRunner({
                             <legend className="sr-only">
                               Multiple select options for question {qIdx + 1}
                             </legend>
-                            {qItem.options.map((opt) => {
+                            {qItem.options.map((opt, optIdx) => {
                               const selected = Array.isArray(qAnswer?.answerJson)
                                 ? (qAnswer.answerJson as string[])
                                 : [];
                               const checked = selected.includes(opt.optionKey);
+                              const displayLabel = getOptionDisplayLabel(optIdx);
                               return (
                                 <label
                                   key={opt.optionKey}
@@ -1357,7 +1727,7 @@ export function ExamRunner({
                                         : "bg-[var(--bg-muted)] text-[var(--text-secondary)]",
                                     )}
                                   >
-                                    {opt.optionKey}
+                                    {displayLabel}
                                   </span>
                                   <span className="min-w-0 flex-1 leading-snug">
                                     <MathText text={opt.text} />
@@ -1368,13 +1738,14 @@ export function ExamRunner({
                           </fieldset>
                         ) : qItem.type === "MATCHING" ? (
                           <div className="space-y-3">
-                            {qItem.options.map((opt) => {
+                            {qItem.options.map((opt, optIdx) => {
                               const pairs =
                                 qAnswer?.answerJson &&
                                 typeof qAnswer.answerJson === "object" &&
                                 !Array.isArray(qAnswer.answerJson)
                                   ? (qAnswer.answerJson as Record<string, string>)
                                   : {};
+                              const displayLabel = getOptionDisplayLabel(optIdx);
                               return (
                                 <div
                                   key={opt.optionKey}
@@ -1382,14 +1753,14 @@ export function ExamRunner({
                                 >
                                   <div className="flex items-start gap-2.5 text-sm">
                                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-[var(--bg-muted)] font-mono text-xs font-semibold text-[var(--text-secondary)]">
-                                      {opt.optionKey}
+                                      {displayLabel}
                                     </span>
                                     <span className="pt-0.5 leading-snug">
                                       <MathText text={opt.text} />
                                     </span>
                                   </div>
                                   <select
-                                    aria-label={`Match for ${opt.optionKey}`}
+                                    aria-label={`Match for ${displayLabel}`}
                                     value={pairs[opt.optionKey] ?? ""}
                                     onChange={(e) => {
                                       setCurrentIndex(qIdx);
@@ -1550,8 +1921,16 @@ export function ExamRunner({
                 </Button>
 
                 {totalPages > 1 ? (
-                  <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
-                    Page {currentPage + 1} of {totalPages}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--text-muted)]">
+                    <span>
+                      Page {currentPage + 1} of {totalPages}
+                    </span>
+                    {preloadingNextPage ? (
+                      <Loader2
+                        className="h-3 w-3 animate-spin text-[var(--brand-primary)]/70"
+                        aria-label="Preloading next page"
+                      />
+                    ) : null}
                   </span>
                 ) : null}
 
@@ -1578,10 +1957,13 @@ export function ExamRunner({
         {/* RIGHT PANEL — Quiz Navigation (Desktop) */}
         <aside data-wptc-protected="nav" className="hidden lg:block" aria-label="Quiz navigation">
           <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] flex-col gap-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
-            <div className="flex shrink-0 items-center justify-between">
+            <div className="flex shrink-0 items-center justify-between gap-2">
               <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                 <LayoutGrid className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-                Quiz Navigation
+                <span>Quiz Navigation</span>
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--text-secondary)]">
+                  {counts.total}
+                </span>
               </h2>
               <button
                 type="button"
@@ -1611,7 +1993,9 @@ export function ExamRunner({
         locale={locale}
         assistantName={assistantName}
         attemptId={attemptId}
+        enabled={wptcAiEnabled}
         isInteracting={isInteracting || showConfirmSubmit}
+        pauseMovement={showConfirmSubmit}
         className={showConfirmSubmit ? "z-[60]" : undefined}
       />
 
@@ -1722,10 +2106,11 @@ export function ExamRunner({
                 id="confirm-submit-title"
                 className="mt-3 text-lg font-semibold text-[var(--text-primary)]"
               >
-                Finish Attempt?
+                Confirm Submission
               </h2>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Once submitted, you cannot change your answers for this attempt.
+                Are you sure you want to submit your examination? You may not be able to change your
+                answers after submission.
               </p>
             </div>
 
@@ -1786,19 +2171,34 @@ export function ExamRunner({
                 </div>
               ) : null}
 
+              {submitError ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-[8px] border border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--status-danger)]"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              ) : null}
+
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <Button
                   type="button"
                   variant="secondary"
                   disabled={submitting}
                   onClick={() => {
+                    setSubmitError(null);
                     setShowConfirmSubmit(false);
                     flashAssistantMood("finish_return", 4_500);
                   }}
                 >
-                  Return to Examination
+                  Continue Exam
                 </Button>
-                <Button type="button" disabled={submitting} onClick={() => void handleSubmitExam()}>
+                <Button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleSubmitExam("manual")}
+                >
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

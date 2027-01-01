@@ -247,11 +247,13 @@ export function LiveMonitorClient({
   quizId,
   courseLabel,
   quizTitle,
+  suspiciousMonitoringEnabled = true,
   initialAttempts,
 }: {
   quizId: string;
   courseLabel?: string;
   quizTitle?: string;
+  suspiciousMonitoringEnabled?: boolean;
   initialAttempts: MonitorAttempt[];
 }) {
   const [attempts, setAttempts] = useState<MonitorAttempt[]>(initialAttempts);
@@ -259,6 +261,8 @@ export function LiveMonitorClient({
   const [reason, setReason] = useState("");
   const [extraMinutes, setExtraMinutes] = useState("10");
   const [searchQuery, setSearchQuery] = useState("");
+  const [eventTypeFilter, setEventTypeFilter] = useState("ALL");
+  const [eventDateFilter, setEventDateFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "IN_PROGRESS" | "SUBMITTED">("ALL");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -285,13 +289,23 @@ export function LiveMonitorClient({
     return attempts.filter((a) => {
       if (statusFilter === "IN_PROGRESS" && a.status !== "IN_PROGRESS") return false;
       if (statusFilter === "SUBMITTED" && a.status === "IN_PROGRESS") return false;
+      if (eventTypeFilter !== "ALL") {
+        const events = a.events ?? [];
+        const hasType = events.some((ev) => ev.eventType === eventTypeFilter);
+        if (!hasType) return false;
+      }
+      if (eventDateFilter) {
+        const events = a.events ?? [];
+        const matchesDate = events.some((ev) => ev.occurredAt.slice(0, 10) === eventDateFilter);
+        if (!matchesDate) return false;
+      }
       if (!q) return true;
       return (
         a.student.fullName.toLowerCase().includes(q) ||
         (a.student.studentId ?? "").toLowerCase().includes(q)
       );
     });
-  }, [attempts, searchQuery, statusFilter]);
+  }, [attempts, searchQuery, statusFilter, eventTypeFilter, eventDateFilter]);
 
   const inProgressAttempts = useMemo(
     () => attempts.filter((a) => a.status === "IN_PROGRESS"),
@@ -563,6 +577,15 @@ export function LiveMonitorClient({
             <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>+1 attempt (all)</span>
           </Button>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+              suspiciousMonitoringEnabled
+                ? "bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"
+                : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+            }`}
+          >
+            Monitoring: {suspiciousMonitoringEnabled ? "ON" : "OFF"}
+          </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             Live updates
@@ -571,8 +594,8 @@ export function LiveMonitorClient({
       </div>
 
       {/* Controls Bar */}
-      <div className="grid gap-3 sm:grid-cols-4">
-        <div className="space-y-1.5 sm:col-span-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="space-y-1.5 lg:col-span-2">
           <label
             htmlFor="monitor-reason"
             className="block text-xs font-medium text-[var(--text-primary)]"
@@ -622,6 +645,41 @@ export function LiveMonitorClient({
               className="pl-9"
             />
           </div>
+        </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="monitor-event-type"
+            className="block text-xs font-medium text-[var(--text-primary)]"
+          >
+            Event type
+          </label>
+          <select
+            id="monitor-event-type"
+            value={eventTypeFilter}
+            onChange={(e) => setEventTypeFilter(e.target.value)}
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-sm"
+          >
+            <option value="ALL">All events</option>
+            <option value="TAB_SWITCH">Tab switch</option>
+            <option value="WINDOW_BLUR">Window left</option>
+            <option value="FULLSCREEN_EXIT">Fullscreen exited</option>
+            <option value="COPY_ATTEMPT">Copy attempt</option>
+            <option value="PASTE_ATTEMPT">Paste attempt</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="monitor-event-date"
+            className="block text-xs font-medium text-[var(--text-primary)]"
+          >
+            Activity date
+          </label>
+          <Input
+            id="monitor-event-date"
+            type="date"
+            value={eventDateFilter}
+            onChange={(e) => setEventDateFilter(e.target.value)}
+          />
         </div>
       </div>
 
