@@ -31,8 +31,8 @@
 
 | Environment | URL | Notes |
 |---|---|---|
-| **Public HTTPS (Cloudflare Tunnel)** | [https://finder-triple-farms-thou.trycloudflare.com](https://finder-triple-farms-thou.trycloudflare.com) | Quick tunnel snapshot — URL changes if `wpcsc-cloudflared` restarts |
-| **Public Login** | [https://finder-triple-farms-thou.trycloudflare.com/login](https://finder-triple-farms-thou.trycloudflare.com/login) | `Secure` `HttpOnly` cookies via preserved `X-Forwarded-Proto` |
+| **Public HTTPS (Tailscale Funnel — Permanent)** | [https://wpc-quiz-portal.taile04526.ts.net](https://wpc-quiz-portal.taile04526.ts.net) | Free fixed HTTPS URL (persists across restarts) |
+| **Public Login** | [https://wpc-quiz-portal.taile04526.ts.net/login](https://wpc-quiz-portal.taile04526.ts.net/login) | `Secure` `HttpOnly` cookies via preserved `X-Forwarded-Proto` |
 | **Local LAN** | `http://10.197.3.32` | Internal campus network access (unchanged) |
 | **College Website** | [https://ict.wptc.edu.et/](https://ict.wptc.edu.et/) | Official WPTC ICT portal |
 | **Contact** | [info@wptc.edu.et](mailto:info@wptc.edu.et) | Default timezone: `Africa/Nairobi` (EAT, UTC+3) |
