@@ -4,6 +4,8 @@ This guide covers production Docker deployment and day-to-day operations for the
 
 For a full step-by-step **Ubuntu Server 26.04 LTS** walkthrough (Docker installation, HTTP/HTTPS modes, firewall, troubleshooting), see [UBUNTU_26_04_DOCKER_LAN.md](UBUNTU_26_04_DOCKER_LAN.md).
 
+For **public HTTPS access without port forwarding** (Cloudflare Tunnel in Docker), see [CLOUDFLARE_TUNNEL.md](CLOUDFLARE_TUNNEL.md).
+
 ---
 
 ## 1. Prerequisites
@@ -38,7 +40,7 @@ chmod +x scripts/backup.sh
 Use this on an isolated local LAN when you do not want browser self-signed certificate warnings:
 
 - Set `APP_URL=http://<SERVER_IP>` in `.env` (example: `APP_URL=http://10.197.3.32`).
-- `docker/nginx/default.conf` serves port `80` directly with `X-Forwarded-Proto $scheme` (no `301` redirect to HTTPS, no `Strict-Transport-Security` header).
+- `docker/nginx/default.conf` serves port `80` directly with `X-Forwarded-Proto $forwarded_proto` (preserving incoming `https` from reverse proxies/tunnels like Cloudflare Tunnel, falling back to `$scheme` on plain HTTP LAN; no `301` redirect to HTTPS, no `Strict-Transport-Security` header).
 - Keep `TRUST_PROXY="true"` on the `app` container (already configured in `docker-compose.yml`). Never set `TRUST_PROXY="true"` if Node is exposed directly without nginx.
 - Open `http://<SERVER_IP>/login` (e.g., `http://10.197.3.32/login`).
 
