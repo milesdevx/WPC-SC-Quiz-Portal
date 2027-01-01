@@ -1,62 +1,170 @@
-# WPTC-SC Quiz Portal
+<div align="center">
+  <img src="public/logo.png" alt="Wolkite Polytechnic College Logo" width="96" />
+  <h1>WPTC-SC Quiz Portal</h1>
+  <p><strong>Production-ready, LAN-first online exam and assessment system for Wolkite Polytechnic College and Satellite Campus (WPTC-SC)</strong></p>
+  <p>Wolkite, Gurage Zone, Central Ethiopia Region &middot; EAT (UTC+3)</p>
 
-Production-ready, LAN-first online exam and assessment system for **Wolkite Polytechnic College and Satellite Campus (WPTC-SC)**, Wolkite, Gurage Zone, Central Ethiopia Region.
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react" alt="React 19" />
+    <img src="https://img.shields.io/badge/Prisma-7-2D3748?style=flat-square&logo=prisma" alt="Prisma 7" />
+    <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
+    <img src="https://img.shields.io/badge/HTTPS-Cloudflare%20Tunnel-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Tunnel" />
+  </p>
 
-- **Website:** https://ict.wptc.edu.et/
-- **Contact:** info@wptc.edu.et
-- **Default Timezone:** `Africa/Nairobi` (EAT, UTC+3)
+  <p>
+    <a href="#live-access">Live Access</a> &middot;
+    <a href="#documentation">Documentation</a> &middot;
+    <a href="#key-capabilities">Features</a> &middot;
+    <a href="#architecture">Architecture</a> &middot;
+    <a href="#quick-start-docker">Quick Start</a> &middot;
+    <a href="#local-development">Local Dev</a> &middot;
+    <a href="#verified-500-student-load-test">Load Test</a> &middot;
+    <a href="#project-assets">Assets</a>
+  </p>
+</div>
+
+---
+
+## Live Access
+
+| Environment | URL | Notes |
+|---|---|---|
+| **Public HTTPS (Cloudflare Tunnel)** | [https://finder-triple-farms-thou.trycloudflare.com](https://finder-triple-farms-thou.trycloudflare.com) | Quick tunnel snapshot — URL changes if `wpcsc-cloudflared` restarts |
+| **Public Login** | [https://finder-triple-farms-thou.trycloudflare.com/login](https://finder-triple-farms-thou.trycloudflare.com/login) | `Secure` `HttpOnly` cookies via preserved `X-Forwarded-Proto` |
+| **Local LAN** | `http://10.197.3.32` | Internal campus network access (unchanged) |
+| **College Website** | [https://ict.wptc.edu.et/](https://ict.wptc.edu.et/) | Official WPTC ICT portal |
+| **Contact** | [info@wptc.edu.et](mailto:info@wptc.edu.et) | Default timezone: `Africa/Nairobi` (EAT, UTC+3) |
+
+> See [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) to check the current active tunnel URL, stop/start public access, or upgrade to a permanent custom domain.
+
+---
+
+## Documentation
+
+| Guide | Description |
+|---|---|
+| [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) | **Public HTTPS via Cloudflare Tunnel** — Docker setup, nginx `X-Forwarded-Proto`, CSRF verification, named-tunnel upgrade, and troubleshooting |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | **Deployment & LAN Operations** — Docker Compose, HTTP/HTTPS modes, database initialization, backups, and security hygiene |
+| [docs/UBUNTU_26_04_DOCKER_LAN.md](docs/UBUNTU_26_04_DOCKER_LAN.md) | **Ubuntu 26.04 LTS Docker Guide** — Step-by-step installation, firewall, TLS certificates, and LAN troubleshooting |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | **Role-Based User Guide** — Workflows for Superadmin, Admin, Department Head, Instructor, and Student |
+| [PRODUCT.md](PRODUCT.md) | Product requirements, goals, and functional scope |
+| [DECISIONS.md](DECISIONS.md) | Architecture Decision Records (ADRs) and technical rationale |
+| [AGENTS.md](AGENTS.md) | Contributor and AI-agent repository conventions |
+
+### Important Configuration & Source Links
+
+- **Containers & Proxy:** [docker-compose.yml](docker-compose.yml) &middot; [Dockerfile](Dockerfile) &middot; [docker/nginx/default.conf](docker/nginx/default.conf) &middot; [.env.example](.env.example)
+- **Database & Scripts:** [prisma/schema.prisma](prisma/schema.prisma) &middot; [scripts/create-superadmin.ts](scripts/create-superadmin.ts) &middot; [scripts/backup.sh](scripts/backup.sh) &middot; [scripts/restore.sh](scripts/restore.sh)
+- **Auth & Exam Engine:** [src/lib/auth/session.ts](src/lib/auth/session.ts) &middot; [src/lib/auth/csrf.ts](src/lib/auth/csrf.ts) &middot; [src/lib/exam-session-lock.ts](src/lib/exam-session-lock.ts) &middot; [src/lib/i18n/exam-messages.ts](src/lib/i18n/exam-messages.ts)
+- **UI & Assets:** [src/components/student/exam-runner.tsx](src/components/student/exam-runner.tsx) &middot; [src/components/student/wptc-ai-companion.tsx](src/components/student/wptc-ai-companion.tsx) &middot; [src/app/manifest.ts](src/app/manifest.ts)
+
+---
 
 ## Key Capabilities
 
-- **Roles & Strict Server-Side Access Control:** `SUPERADMIN`, `ADMIN`, `DEPT_HEAD`, `INSTRUCTOR`, `STUDENT`
-  - **Dual Programs (Diploma & Degree):** Scoped data isolation between Main Campus (Diploma) and Satellite Campus (Degree). Global access is restricted to `SUPERADMIN` and explicitly flagged Global `ADMIN` accounts.
-  - **Department Head Management:** Multi-department support across Dashboard, Quiz Approvals (with Recent Approvals history), Reports & Exports, Question Bank, and scoped User Management (`STUDENT` and `INSTRUCTOR` accounts only).
-- **Authentication, Security & Shared-Lab Safety:**
-  - Argon2id (`m=19 MiB, t=2, p=1`), database-backed HttpOnly cookies, same-origin CSRF checks, failed-only shared-IP rate limiting (500+ students behind one lab NAT IP), account lockout & unlock.
-  - Login by **username, student ID, staff ID, or email** (email optional). Minimum password length: **4 characters**.
-  - **Superadmin Reset Password popup:** Single custom password input with show/hide toggle, optional **Require password change at next login** checkbox, session revocation, and audit logging.
-  - **Persistent User Preferences & Page Restoration:** Per-user database-backed theme, sidebar state, language, density, and last authorized visited page across all 5 roles (`GET/PATCH /api/v1/preferences`). Forced password changes and active student exams always take priority.
-- **Login Page:** Full-viewport local campus gate photo (`/images/campus-gate.jpg`) with dark-blue academic overlay, centered login card, and a floating bottom-right **Student Information (`?`)** modal (static presentation data only).
-- **Unified Academic Management (`/admin/academic`):**
-  - **Program-Based Guided Setup:** Select an active program (or click **`+ New Program`** to start from **`0 of 5 Complete`**) and follow the animated 5-step progress workflow:
-    1. **Academic Levels** (Departments)
-    2. **Study Programs**
-    3. **Courses**
-    4. **Terms** (with clickable calendar date pickers)
-    5. **Sections & Roster** (single & bulk enrollment, instructor assignments)
-  - Full **Modify (Edit)** modals and archive/delete actions across all five steps.
-- **User Management (`/admin/users`) & CSV Import (`/admin/users/import`):**
-  - Modal **Create user** popup with required `*` indicators, right-side **Edit user** drawer, KPI summary cards, 2-row filter grid, sticky Actions `⋯` menu, and drag-and-drop **CSV Import** with 3-step validation preview.
-- **Question Bank (`/teach/questions`):**
-  - Course-first card view with **Instructor filter**, question/quiz counts, all 9 question types, image preview/replace/remove, visual Matching pair builder, search/type filter, `Modify/Copy/Delete` menu, and **multi-select bulk delete**.
-- **Quiz Builder, Workflow & Live Monitor:**
-  - Grouped **Create quiz** cards with calendar pickers, exam password (access code) management, and randomization options.
-  - **Edit quiz** supports **Duration**, **Attempts allowed**, **Opening/Closing time**, **Exam password**, and **Lock attempt to one session / device** (hides non-editable fields when locked).
-  - Workflow: `DRAFT → SUBMITTED → APPROVED → PUBLISHED → CLOSED` (plus `REJECTED` with comment and **Reopen quiz** from `CLOSED`).
-  - **Live Monitor:** Real-time SSE with status filter pills, single & bulk selection across **all** rows (including submitted), `+5m/+10m/+15m/custom`, `Unlock`, `Grant +1/+2 attempts`, `Reset to base`, `Force submit`, and **`Remove attempt`** (single/bulk).
-- **Resilient Exam Engine & Grading:**
-  - Active exam **navigation lock** (blocks Back button, intercepts internal links, `beforeunload` warning, server-side redirect guard for active `IN_PROGRESS` attempts).
-  - Server-owned deadline with monotonic timer, IndexedDB offline answer queue, **automatic submission at `00:00`** (`AUTO_SUBMITTED`), centered **focus-mode submit confirmation modal**, and themed completion card.
-  - **Grading & Results:** Auto-grading for objective types, blind manual grading queue, instructor toggle **Allow students to view exam with answers** (gated `/student/results/[id]` review page), and CSV/Excel exports.
-- **Notifications & System Health:**
-  - Real notifications dispatched on quiz submit (`DEPT_HEAD`), approve/reject (`INSTRUCTOR`), publish & result release (`STUDENT`), with clickable links and live bell badge refresh.
-  - **System Health Monitoring** at `/super/health` & `/api/v1/super/health` with error boundaries (`error.tsx`, `global-error.tsx`).
+### Identity, Roles & Campus Isolation
+- **5 RBAC Roles with Strict Server-Side Enforcement:** `SUPERADMIN`, `ADMIN`, `DEPT_HEAD`, `INSTRUCTOR`, `STUDENT`.
+- **Main Campus & Satellite Campus Support:** Independently configurable campuses supporting **Degree** (Academic Year I–V, Semesters) and **TVET** (Level I–V, Terms), with optional TVET enablement at Satellite Campus.
+- **Department Head Scoping:** Multi-department management across Dashboard, Quiz Approvals (with history), Reports & Exports, Question Bank, and scoped User Management (`STUDENT` and `INSTRUCTOR` accounts only).
+- **Access & Registration Controls (`/super/settings`):** Toggle Student Self-Registration (default: Disabled) and choose exactly which active academic programs appear on the public registration form.
 
-## Verified 500-Student Load Test (`k6`, `wpcsc_quiz_test`)
+### Authentication & Shared-Lab Security
+- **Argon2id Hashing** (`m=19 MiB, t=2, p=1`), database-backed `HttpOnly` cookies, same-origin CSRF checks, failed-only shared-IP rate limiting (500+ students behind one lab NAT IP), and account lockout/unlock.
+- **Flexible Login:** Sign in by **username, student ID, staff ID, or email** (email optional; min 4-char password).
+- **Session Recovery & Revocation UX:** Friendly **Your Session Has Ended** card for expired/revoked sessions, **You have successfully signed out.** banner on logout, safe redirect preservation, and configurable idle timeout.
+- **Persistent User Preferences:** Database-backed theme, sidebar state, language, density, and last visited authorized page (`GET/PATCH /api/v1/preferences`).
+- **Instructor Gender Profile (`/profile`, `/admin/users`):** Optional `MALE` / `FEMALE` profile setting that dynamically names the exam companion on quizzes owned by that instructor (`MALE` → **ፈታኝ**, `FEMALE` → **ፈቷኛ**, Unspecified → **WPTC AI**). Raw gender is never exposed to students.
 
-- **Scenario:** `per-vu-iterations`, 500 distinct student accounts, 1 iteration each, spread over 2 minutes with thinking time (login + access code + answer-leakage check + 3 saves + submit).
-- **Checks succeeded:** `100.00%` (`4,500 / 4,500`) · **HTTP failed:** `0.00%` (`0 / 3,500`)
-- **`save_answer` p(95):** `117.31 ms` (avg `61.84 ms`, max `250.79 ms`, target `<500 ms`)
-- **`login` p(95):** `314.37 ms`
-- **`start_attempt` p(95):** `181.97 ms`
-- **`submit` p(95):** `204.28 ms`
-- **Database verification:** `500` submitted attempts, `500` unique students, `0` duplicates, `1,500` saved answers.
+### Academic, User & Question Management
+- **Unified Academic Management (`/admin/academic`):** Guided 5-step setup (**Departments → Study Programs → Courses → Terms → Sections & Roster**) with full Edit/Archive workflows and dependent campus/structure dropdowns.
+- **User Management (`/admin/users`) & CSV Import (`/admin/users/import`):** Modal creation, right-side **Edit user** drawer, KPI cards, multi-filter grid, single/bulk actions (**Activate**, **Deactivate**, **Drop**), and 3-step drag-and-drop CSV import (auto-restores archived users).
+- **Question Bank (`/teach/questions`):** Course-first card view across all **9 question types** (Single Choice, Multiple Select, True/False, Matching, Ordering, Fill in the Blank, Numeric, Short Answer, Essay), image preview/replace/remove, search/type filter, and multi-select bulk delete.
+
+### Quiz Workflow, Live Monitor & Resilient Exam Engine
+- **Manage Quiz & Instructor-Controlled Settings (`/teach/quizzes/[id]/edit`):** Direct edits without re-approval for **Duration** (`+5m/+10m/+15m`), **Attempts allowed** (`+1/+2`), **Opening/Closing time**, **Exam password**, **Block Concurrent Sessions** (`ON/OFF`), and **Questions per page** (`1–10`), with full audit diffs and unchanged publication status.
+- **Approval Workflow:** `DRAFT → SUBMITTED → APPROVED → PUBLISHED → CLOSED` (plus `REJECTED` with comment and **Reopen quiz** from `CLOSED`).
+- **Live Monitor (SSE):** Real-time status pills, tab-switch counts, last activity timestamps, activity log modal, time extensions, attempt unlocking/grants, force submit, and single/bulk attempt removal.
+- **Modernized Exam UI & Compact WPTC AI Companion:** Clean 3-column desktop / mobile-drawer layout, clickable answer cards, per-question debounced autosave with IndexedDB offline fallback, server-authoritative countdown timer, tab-switch recording, and a permanently minimized floating robot companion with safe-area shifting, cursor-follow eyes, expressions, and Finish Attempt? integration.
+- **Power-Failure & Restart Recovery:** Atomic lease-based session locking (90s lease, 25s heartbeat) restores unfinished attempts with saved answers and original server deadline when students manually select their course and click **Resume Quiz**.
+
+### Grading, Notifications & Health
+- **Auto-Grading & Blind Manual Grading:** Objective auto-grading, blind essay/short-answer queue, instructor toggle **Allow students to view exam with answers**, and CSV/Excel exports.
+- **Notifications & System Health:** Live bell badge notifications for quiz lifecycle events, plus `/super/health` monitoring and error boundaries.
+
+---
+
+## Architecture
+
+```text
+Internet User (HTTPS)                        Campus LAN User (HTTP)
+        │                                              │
+        ▼                                              │
+Cloudflare Edge (automatic TLS)                        │
+        │  QUIC / HTTP2 outbound tunnel                │
+        ▼                                              ▼
+wpcsc-cloudflared ──► nginx (port 80, preserves X-Forwarded-Proto)
+                           │
+                           ▼
+                    app (Next.js 16) ──► postgres (PostgreSQL 17)
+                                                ▲
+                    worker (pg-boss) ───────────┘
+                    backup (nightly cron) ──────┘
+```
+
+All 5 core services (`app`, `worker`, `postgres`, `nginx`, `backup`) run via [docker-compose.yml](docker-compose.yml) on an isolated internal Docker bridge network (`wpc-sc-quiz-portal_internal`).
+
+---
+
+## Quick Start (Docker)
+
+```bash
+# 1. Configure environment secrets
+cp .env.example .env
+# Edit .env — generate hex secrets (avoid base64 '/' or '+' in DATABASE_URL):
+#   openssl rand -hex 24   # POSTGRES_PASSWORD
+#   openssl rand -hex 32   # SESSION_SECRET
+chmod 600 .env
+chmod +x scripts/backup.sh
+
+# 2. Build and start all services
+docker compose up -d --build
+docker compose ps
+
+# 3. Run migrations and bootstrap first SUPERADMIN (via worker container)
+docker compose exec -T worker pnpm exec prisma migrate deploy
+docker compose exec -T worker pnpm db:seed
+docker compose exec worker pnpm db:create-superadmin
+
+# 4. Verify health
+curl -sS http://127.0.0.1/api/v1/health
+```
+
+> **Note:** Always run Prisma CLI commands inside the `worker` container (not `app`), because `app` uses the minimal Next.js standalone runner image.
+
+### Optional: Expose Publicly over HTTPS (Cloudflare Tunnel)
+
+```bash
+docker run -d \
+  --name wpcsc-cloudflared \
+  --network wpc-sc-quiz-portal_internal \
+  --restart unless-stopped \
+  cloudflare/cloudflared:latest \
+  tunnel --no-autoupdate --url http://nginx:80
+
+docker logs wpcsc-cloudflared 2>&1 | grep trycloudflare.com
+```
+
+Full setup, commands, and custom-domain instructions: [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md).
+
+---
 
 ## Local Development
 
 ```bash
 cp .env.example .env
-# Edit .env with your PostgreSQL DATABASE_URL and strong secrets
+# Edit .env with your local PostgreSQL DATABASE_URL and strong secrets
 
 pnpm install
 pnpm db:generate
@@ -68,24 +176,50 @@ pnpm dev                   # web app (http://localhost:3000)
 pnpm worker                # pg-boss background auto-submit worker
 ```
 
-## Testing & Verification Commands
+---
+
+## Testing & Verification
 
 ```bash
-pnpm typecheck             # TypeScript strict check
-pnpm lint                  # Biome format & lint check
-pnpm test                  # Vitest unit + integration tests
-pnpm test:e2e              # Playwright E2E browser tests
-pnpm exec next build --webpack   # Production build
+pnpm typecheck                     # TypeScript strict check
+pnpm lint                          # Biome format & lint check
+pnpm test                          # Vitest unit + integration tests
+pnpm test:e2e                      # Playwright E2E browser tests
+pnpm exec prisma validate          # Prisma schema validation
+pnpm exec next build --webpack     # Production build
 ```
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for LAN/Docker/HTTP/HTTPS/backup operations, [docs/UBUNTU_26_04_DOCKER_LAN.md](docs/UBUNTU_26_04_DOCKER_LAN.md) for the step-by-step Ubuntu 26.04 LTS Docker guide, [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for role-based guides, and [DECISIONS.md](docs/DECISIONS.md) for architecture notes.
+Latest unit check status: `13` test files, `83/83` tests passing (`vitest run tests/unit/ tests/phase1.test.ts`), Biome `0` errors, TypeScript `0` errors.
 
+---
 
-## Recent Enhancements (2026-12-31)
+## Verified 500-Student Load Test (`k6`, `wpcsc_quiz_test`)
 
-- **Branding:** Renamed user-facing branding across the portal, exports, docs, and presentation to **WPTC-SC Quiz Portal** (internal DB/cookie/package identifiers preserved).
-- **Website Icons & PWA Manifest:** Added crest-based local icons in `public/` (`favicon.ico`, `favicon.svg`, `icon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`), wired into `src/app/layout.tsx` metadata and `src/app/manifest.ts` (original `public/logo.png` untouched).
-- **Exam Recovery & Concurrent Session Lock:** Implemented atomic lease-based session locking (`src/lib/exam-session-lock.ts`, 90s lease, 25s heartbeat at `POST /api/v1/attempts/[id]/heartbeat`) to recover unfinished exams after power failures/restarts without resetting deadlines while blocking concurrent logins on other devices with **Examination Already Active**.
-- **User Management & CSV Import:** Added single/bulk checkbox selection (**Activate**, **Deactivate**, **Drop**). Extended CSV import (`src/app/api/v1/users/import/route.ts`) to support `User,Username,ID / Email,Role,Program,Campus,Department,Study Program,Status`, keep `Username` and `ID` identical, restore `ARCHIVED` users on re-import, and assign default temporary password `1234` for newly imported `STUDENT` accounts.
-- **UI Upgrades:** Refreshed Administration dashboard, Superadmin System Settings & System Health dashboards, Profile (all roles), Notifications (filter tabs & type icons), Student & Staff Results pages, Department Head Academic Management, Create Section, Enrollments & Instructors panel (high-contrast buttons), header account dropdown menu, and Study Program code chips in Create Course.
-- **Project Assets:** `WPTC-SC_Quiz_Portal_Project_Presentation_Final.pptx` (18 slides), `students-import.csv` (13 students, `DEG-ICT`), and `os-quiz-20-questions.csv` (20 Operating Systems questions across all 9 types).
+- **Scenario:** `per-vu-iterations`, 500 distinct student accounts, 1 iteration each, spread over 2 minutes with thinking time (login + access code + answer-leakage check + 3 saves + submit).
+
+| Metric | Result | Target |
+|---|---|---|
+| Checks succeeded | `100.00%` (`4,500 / 4,500`) | `100%` |
+| HTTP failed | `0.00%` (`0 / 3,500`) | `0%` |
+| `save_answer` p(95) | `117.31 ms` (avg `61.84 ms`, max `250.79 ms`) | `< 500 ms` |
+| `login` p(95) | `314.37 ms` | — |
+| `start_attempt` p(95) | `181.97 ms` | — |
+| `submit` p(95) | `204.28 ms` | — |
+| DB integrity | `500` attempts, `500` unique students, `0` duplicates, `1,500` saved answers | Exact |
+
+---
+
+## Project Assets
+
+| File | Description |
+|---|---|
+| [WPTC-SC_Quiz_Portal_Project_Presentation_Final.pptx](WPTC-SC_Quiz_Portal_Project_Presentation_Final.pptx) | Final 18-slide project presentation |
+| [students-import.csv](students-import.csv) | Sample student CSV import file (`DEG-ICT`, 13 students) |
+| [quiz-questions.csv](quiz-questions.csv) | Sample question bank CSV across all 9 question types |
+| [public/logo.png](public/logo.png) | Official Wolkite Polytechnic College logo (plus favicon/PWA icons in [public/](public/)) |
+
+---
+
+<div align="center">
+  <p>Maintained by <a href="https://github.com/milesdevx">milesdevx</a> &middot; <a href="https://github.com/milesdevx/WPC-SC-Quiz-Portal">GitHub Repository</a></p>
+</div>
