@@ -4,7 +4,7 @@ This guide covers production Docker deployment and day-to-day operations for the
 
 For a full step-by-step **Ubuntu Server 26.04 LTS** walkthrough (Docker installation, HTTP/HTTPS modes, firewall, troubleshooting), see [UBUNTU_26_04_DOCKER_LAN.md](UBUNTU_26_04_DOCKER_LAN.md).
 
-For **public HTTPS access without port forwarding** (Cloudflare Tunnel in Docker), see [CLOUDFLARE_TUNNEL.md](CLOUDFLARE_TUNNEL.md).
+For **public HTTPS access without port forwarding**, see [TAILSCALE_FUNNEL.md](TAILSCALE_FUNNEL.md) (permanent free `*.ts.net` URL) or [CLOUDFLARE_TUNNEL.md](CLOUDFLARE_TUNNEL.md) (Cloudflare Tunnel in Docker).
 
 ---
 

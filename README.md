@@ -37,7 +37,7 @@
 | **College Website** | [https://ict.wptc.edu.et/](https://ict.wptc.edu.et/) | Official WPTC ICT portal |
 | **Contact** | [info@wptc.edu.et](mailto:info@wptc.edu.et) | Default timezone: `Africa/Nairobi` (EAT, UTC+3) |
 
-> See [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) to check the current active tunnel URL, stop/start public access, or upgrade to a permanent custom domain.
+> See [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md) to manage your permanent public HTTPS URL, stop/start public access, or troubleshoot Funnel. For a temporary quick-tunnel alternative, see [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md).
 
 ---
 
@@ -45,7 +45,8 @@
 
 | Guide | Description |
 |---|---|
-| [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) | **Public HTTPS via Cloudflare Tunnel** — Docker setup, nginx `X-Forwarded-Proto`, CSRF verification, named-tunnel upgrade, and troubleshooting |
+| [docs/TAILSCALE_FUNNEL.md](docs/TAILSCALE_FUNNEL.md) | **Permanent Public HTTPS via Tailscale Funnel** — Free fixed `*.ts.net` URL, Docker setup, Let's Encrypt TLS, commands, and troubleshooting |
+| [docs/CLOUDFLARE_TUNNEL.md](docs/CLOUDFLARE_TUNNEL.md) | **Public HTTPS via Cloudflare Tunnel** — Quick tunnel setup, nginx `X-Forwarded-Proto`, CSRF verification, named-tunnel upgrade, and troubleshooting |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | **Deployment & LAN Operations** — Docker Compose, HTTP/HTTPS modes, database initialization, backups, and security hygiene |
 | [docs/UBUNTU_26_04_DOCKER_LAN.md](docs/UBUNTU_26_04_DOCKER_LAN.md) | **Ubuntu 26.04 LTS Docker Guide** — Step-by-step installation, firewall, TLS certificates, and LAN troubleshooting |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | **Role-Based User Guide** — Workflows for Superadmin, Admin, Department Head, Instructor, and Student |
