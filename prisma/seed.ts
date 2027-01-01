@@ -3,7 +3,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import {
   DEFAULT_SYSTEM_SETTINGS,
+  INITIAL_CAMPUS_STRUCTURES,
   INITIAL_CAMPUSES,
+  INITIAL_DEGREE_DEPARTMENTS,
   INITIAL_DEPARTMENTS,
   INITIAL_DIVISIONS,
 } from "../src/lib/constants";
@@ -66,6 +68,22 @@ async function main() {
     campusByCode.set(saved.code, saved.id);
   }
 
+  console.log("[seed] Seeding campus academic structure offerings...");
+  for (const offering of INITIAL_CAMPUS_STRUCTURES) {
+    const campusId = campusByCode.get(offering.campusCode);
+    const divisionId = divisionByCode.get(offering.divisionCode);
+    if (!campusId || !divisionId) continue;
+    await prisma.campusAcademicDivision.upsert({
+      where: { campusId_divisionId: { campusId, divisionId } },
+      update: {},
+      create: {
+        campusId,
+        divisionId,
+        isEnabled: offering.isEnabled,
+      },
+    });
+  }
+
   const diplomaDivisionId = divisionByCode.get("DIPLOMA") ?? null;
   const mainCampusId = campusByCode.get("MAIN") ?? null;
 
@@ -87,6 +105,31 @@ async function main() {
         colorHex: dept.colorHex,
         divisionId: diplomaDivisionId,
         campusId: mainCampusId,
+      },
+    });
+  }
+
+  const degreeDivisionId = divisionByCode.get("DEGREE") ?? null;
+  const satelliteCampusId = campusByCode.get("SATELLITE") ?? null;
+
+  console.log("[seed] Seeding Degree (Satellite Campus) departments...");
+  for (const dept of INITIAL_DEGREE_DEPARTMENTS) {
+    await prisma.department.upsert({
+      where: { code: dept.code },
+      update: {
+        name: dept.name,
+        nameAm: null,
+        colorHex: dept.colorHex,
+        divisionId: degreeDivisionId,
+        campusId: satelliteCampusId,
+      },
+      create: {
+        code: dept.code,
+        name: dept.name,
+        nameAm: null,
+        colorHex: dept.colorHex,
+        divisionId: degreeDivisionId,
+        campusId: satelliteCampusId,
       },
     });
   }
@@ -152,7 +195,6 @@ async function main() {
   });
 
   console.log("[seed] Completed successfully.");
-  console.log("[seed] Note: Degree (Satellite Campus) departments are configured by SUPERADMIN.");
   console.log("[seed] Note: create the first SUPERADMIN via `pnpm db:create-superadmin`.");
 }
 

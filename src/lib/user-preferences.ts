@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AttemptStatus, type PrismaClient, type Role } from "@/generated/prisma/client";
+import type { PrismaClient, Role } from "@/generated/prisma/client";
 
 const ROLE_HOME_PATHS: Record<Role, string> = {
   SUPERADMIN: "/super",
@@ -107,6 +107,7 @@ export function sanitizeLastVisitedPath(raw: string | null | undefined): string 
 
   const pathname = parsed.pathname;
   if (pathname === "/") return null;
+  if (pathname.startsWith("/student/attempts/")) return null;
   if (BLOCKED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
     return null;
   }
@@ -230,7 +231,8 @@ export async function updateUserPreferences(
 /**
  * Determines the safe server-validated redirect target after login:
  * 1. Forced password change always takes priority.
- * 2. Active unexpired exam attempt always takes priority for STUDENT accounts.
+ * 2. Students always land on the normal Student Dashboard (never auto-launched
+ *    into an unfinished quiz — they manually select their course and click Resume Quiz).
  * 3. Saved lastVisitedPath if sanitized and allowed for the user's current role.
  * 4. Default role dashboard.
  */
@@ -245,18 +247,7 @@ export async function resolvePostLoginRedirect(params: {
   }
 
   if (params.role === "STUDENT") {
-    const activeAttempt = await params.prisma.attempt.findFirst({
-      where: {
-        studentId: params.userId,
-        status: AttemptStatus.IN_PROGRESS,
-        deadlineAt: { gt: new Date() },
-      },
-      orderBy: { startedAt: "desc" },
-      select: { id: true },
-    });
-    if (activeAttempt) {
-      return `/student/attempts/${activeAttempt.id}`;
-    }
+    return ROLE_HOME_PATHS.STUDENT;
   }
 
   const prefs = await getUserPreferences(params.prisma, params.userId);

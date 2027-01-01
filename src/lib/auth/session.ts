@@ -8,6 +8,28 @@ import { recordSystemError } from "@/lib/system-health";
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME ?? "wpcsc_session";
 const SESSION_TTL_HOURS = Math.max(1, Number(process.env.SESSION_TTL_HOURS ?? "12"));
 
+/**
+ * An active session with activity within this window blocks concurrent logins
+ * from another browser or device. After this idle period (e.g. power outage or
+ * unexpectedly closed browser), login recovery is allowed automatically.
+ */
+export const CONCURRENT_LOGIN_IDLE_MS = 10_000;
+const SESSION_TOUCH_INTERVAL_MS = 5_000;
+
+export function extractSessionTokenFromRequest(request: Request): string | undefined {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return undefined;
+  const prefix = `${SESSION_COOKIE_NAME}=`;
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      const value = trimmed.slice(prefix.length).trim();
+      return value ? decodeURIComponent(value) : undefined;
+    }
+  }
+  return undefined;
+}
+
 export interface AuthenticatedUser {
   id: string;
   role: Role;
@@ -32,6 +54,12 @@ export interface AuthenticatedUser {
   programId: string | null;
   levelId: string | null;
   assignedDivisionIds: string[];
+  assignedCampusIds: string[];
+  assignedScopes: Array<{
+    divisionId: string;
+    campusId: string | null;
+    departmentId: string | null;
+  }>;
 }
 
 export interface SessionInfo {
@@ -39,6 +67,12 @@ export interface SessionInfo {
   user: AuthenticatedUser;
   expiresAt: Date;
 }
+
+export type SessionLookupState =
+  | { status: "active"; session: SessionInfo }
+  | { status: "expired"; session: null }
+  | { status: "revoked"; session: null }
+  | { status: "missing"; session: null };
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -144,13 +178,21 @@ export function clearSessionCookie(response: NextResponse, request?: Request): v
 }
 
 export async function getSessionFromToken(token: string | undefined): Promise<SessionInfo | null> {
-  if (!token || token.length < 16) return null;
+  const result = await getSessionStateFromToken(token);
+  return result.status === "active" ? result.session : null;
+}
+
+export async function getSessionStateFromToken(
+  token: string | undefined,
+): Promise<SessionLookupState> {
+  if (!token || token.length < 16) return { status: "missing", session: null };
   const tokenHash = hashToken(token);
 
   let session: {
     id: string;
     expiresAt: Date;
     revokedAt: Date | null;
+    lastSeenAt: Date;
     user: {
       id: string;
       role: Role;
@@ -172,7 +214,11 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
       headedDepartments: { id: string }[];
       programId: string | null;
       levelId: string | null;
-      divisionAssignments: { divisionId: string }[];
+      divisionAssignments: {
+        divisionId: string;
+        campusId: string | null;
+        departmentId: string | null;
+      }[];
       archivedAt: Date | null;
     };
   } | null;
@@ -184,6 +230,7 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
         id: true,
         expiresAt: true,
         revokedAt: true,
+        lastSeenAt: true,
         user: {
           select: {
             id: true,
@@ -209,7 +256,9 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
             },
             programId: true,
             levelId: true,
-            divisionAssignments: { select: { divisionId: true } },
+            divisionAssignments: {
+              select: { divisionId: true, campusId: true, departmentId: true },
+            },
             archivedAt: true,
           },
         },
@@ -220,14 +269,42 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
     throw error;
   }
 
-  if (!session || session.revokedAt) return null;
-  if (session.expiresAt.getTime() <= Date.now()) return null;
-  if (session.user.archivedAt || session.user.status !== "ACTIVE") return null;
+  if (!session) return { status: "missing", session: null };
+  if (session.revokedAt) return { status: "revoked", session: null };
+  if (session.expiresAt.getTime() <= Date.now()) return { status: "expired", session: null };
+  if (session.user.archivedAt || session.user.status !== "ACTIVE") {
+    return { status: "revoked", session: null };
+  }
+
+  // Throttled heartbeat update so concurrent-login checks reflect live activity
+  // without incurring a DB write on every request.
+  const nowMs = Date.now();
+  if (nowMs - session.lastSeenAt.getTime() > SESSION_TOUCH_INTERVAL_MS) {
+    void db.session
+      .update({
+        where: { id: session.id },
+        data: { lastSeenAt: new Date(nowMs) },
+      })
+      .catch(() => {});
+  }
 
   const assignedSet = new Set<string>();
+  const assignedCampusSet = new Set<string>();
+  const assignedScopes: Array<{
+    divisionId: string;
+    campusId: string | null;
+    departmentId: string | null;
+  }> = [];
   if (session.user.divisionId) assignedSet.add(session.user.divisionId);
+  if (session.user.campusId) assignedCampusSet.add(session.user.campusId);
   for (const a of session.user.divisionAssignments) {
     assignedSet.add(a.divisionId);
+    if (a.campusId) assignedCampusSet.add(a.campusId);
+    assignedScopes.push({
+      divisionId: a.divisionId,
+      campusId: a.campusId,
+      departmentId: a.departmentId,
+    });
   }
 
   const headedSet = new Set<string>();
@@ -237,32 +314,37 @@ export async function getSessionFromToken(token: string | undefined): Promise<Se
   }
 
   return {
-    sessionId: session.id,
-    expiresAt: session.expiresAt,
-    user: {
-      id: session.user.id,
-      role: session.user.role,
-      username: session.user.username,
-      studentId: session.user.studentId,
-      employeeId: session.user.employeeId,
-      email: session.user.email,
-      fullName: session.user.fullName,
-      fullNameAm: session.user.fullNameAm,
-      status: session.user.status,
-      mustChangePassword: session.user.mustChangePassword,
-      hasGlobalAccess: session.user.hasGlobalAccess,
-      preferredLocale: session.user.preferredLocale,
-      divisionId: session.user.divisionId,
-      divisionCode: session.user.division?.code ?? null,
-      divisionName: session.user.division?.shortName ?? null,
-      campusId: session.user.campusId,
-      campusCode: session.user.campus?.code ?? null,
-      campusName: session.user.campus?.name ?? null,
-      departmentId: session.user.departmentId,
-      headedDepartmentIds: Array.from(headedSet),
-      programId: session.user.programId,
-      levelId: session.user.levelId,
-      assignedDivisionIds: Array.from(assignedSet),
+    status: "active",
+    session: {
+      sessionId: session.id,
+      expiresAt: session.expiresAt,
+      user: {
+        id: session.user.id,
+        role: session.user.role,
+        username: session.user.username,
+        studentId: session.user.studentId,
+        employeeId: session.user.employeeId,
+        email: session.user.email,
+        fullName: session.user.fullName,
+        fullNameAm: session.user.fullNameAm,
+        status: session.user.status,
+        mustChangePassword: session.user.mustChangePassword,
+        hasGlobalAccess: session.user.hasGlobalAccess,
+        preferredLocale: session.user.preferredLocale,
+        divisionId: session.user.divisionId,
+        divisionCode: session.user.division?.code ?? null,
+        divisionName: session.user.division?.shortName ?? null,
+        campusId: session.user.campusId,
+        campusCode: session.user.campus?.code ?? null,
+        campusName: session.user.campus?.name ?? null,
+        departmentId: session.user.departmentId,
+        headedDepartmentIds: Array.from(headedSet),
+        programId: session.user.programId,
+        levelId: session.user.levelId,
+        assignedDivisionIds: Array.from(assignedSet),
+        assignedCampusIds: Array.from(assignedCampusSet),
+        assignedScopes,
+      },
     },
   };
 }
@@ -271,6 +353,12 @@ export async function getCurrentSession(): Promise<SessionInfo | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   return getSessionFromToken(token);
+}
+
+export async function getCurrentSessionState(): Promise<SessionLookupState> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  return getSessionStateFromToken(token);
 }
 
 export async function revokeSessionById(sessionId: string): Promise<void> {

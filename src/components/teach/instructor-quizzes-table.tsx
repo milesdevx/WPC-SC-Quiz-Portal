@@ -11,6 +11,9 @@ export interface InstructorQuizRow {
   title: string;
   status: string;
   courseCode: string;
+  sectionsLabel?: string;
+  instructorName?: string;
+  dateLabel?: string;
   attemptCount: number;
   lastComment: string | null;
 }
@@ -20,7 +23,7 @@ const STATUS_BADGE: Record<
   { label: string; tone: "neutral" | "info" | "success" | "warning" | "danger" }
 > = {
   DRAFT: { label: "Draft", tone: "neutral" },
-  SUBMITTED: { label: "Awaiting approval", tone: "warning" },
+  SUBMITTED: { label: "Submitted", tone: "warning" },
   APPROVED: { label: "Approved", tone: "info" },
   REJECTED: { label: "Rejected", tone: "danger" },
   PUBLISHED: { label: "Published", tone: "success" },
@@ -29,23 +32,34 @@ const STATUS_BADGE: Record<
 
 const FILTER_TABS = [
   { id: "ALL", label: "All" },
-  { id: "SUBMITTED", label: "Awaiting approval" },
-  { id: "PUBLISHED", label: "Published" },
-  { id: "APPROVED", label: "Approved" },
-  { id: "REJECTED", label: "Rejected" },
   { id: "DRAFT", label: "Draft" },
+  { id: "SUBMITTED", label: "Submitted" },
+  { id: "APPROVED", label: "Approved" },
+  { id: "PUBLISHED", label: "Published" },
+  { id: "CLOSED", label: "Closed" },
+  { id: "REJECTED", label: "Rejected" },
 ] as const;
 
 export function InstructorQuizzesTable({ quizzes }: { quizzes: InstructorQuizRow[] }) {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [query, setQuery] = useState("");
 
+  const showExtendedCols = quizzes.some(
+    (q) =>
+      q.sectionsLabel !== undefined || q.instructorName !== undefined || q.dateLabel !== undefined,
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return quizzes.filter((quiz) => {
       if (statusFilter !== "ALL" && quiz.status !== statusFilter) return false;
       if (q) {
-        return quiz.title.toLowerCase().includes(q) || quiz.courseCode.toLowerCase().includes(q);
+        return (
+          quiz.title.toLowerCase().includes(q) ||
+          quiz.courseCode.toLowerCase().includes(q) ||
+          (quiz.sectionsLabel?.toLowerCase().includes(q) ?? false) ||
+          (quiz.instructorName?.toLowerCase().includes(q) ?? false)
+        );
       }
       return true;
     });
@@ -54,7 +68,7 @@ export function InstructorQuizzesTable({ quizzes }: { quizzes: InstructorQuizRow
   if (quizzes.length === 0) {
     return (
       <p className="mt-4 rounded-[8px] border border-dashed border-[var(--border-strong)] bg-[var(--bg-muted)] px-4 py-10 text-center text-sm text-[var(--text-muted)]">
-        No quizzes created yet. Click <strong>New quiz</strong> to get started.
+        No quizzes created yet. Click <strong>Create Quiz</strong> to get started.
       </p>
     );
   }
@@ -93,20 +107,27 @@ export function InstructorQuizzesTable({ quizzes }: { quizzes: InstructorQuizRow
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search quiz or course…"
+            placeholder="Search quiz, course, section…"
             className="pl-9"
           />
         </div>
       </div>
 
       <div className="overflow-x-auto rounded-[8px] border border-[var(--border-subtle)]">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               <th className="py-2.5 pl-4 pr-3">Quiz</th>
               <th className="py-2.5 pr-3">Course</th>
+              {showExtendedCols ? (
+                <>
+                  <th className="py-2.5 pr-3">Section</th>
+                  <th className="py-2.5 pr-3">Instructor</th>
+                  <th className="py-2.5 pr-3">Date</th>
+                </>
+              ) : null}
               <th className="py-2.5 pr-3">Attempts</th>
-              <th className="py-2.5 pr-3">Approval Status</th>
+              <th className="py-2.5 pr-3">Status</th>
               <th className="py-2.5 pr-3">Latest Comment</th>
               <th className="py-2.5 pr-4 text-right">Actions</th>
             </tr>
@@ -127,17 +148,33 @@ export function InstructorQuizzesTable({ quizzes }: { quizzes: InstructorQuizRow
                   <td className="py-3 pr-3 font-mono text-xs text-[var(--text-secondary)]">
                     {q.courseCode}
                   </td>
+                  {showExtendedCols ? (
+                    <>
+                      <td className="py-3 pr-3 text-xs text-[var(--text-secondary)]">
+                        {q.sectionsLabel || "—"}
+                      </td>
+                      <td className="py-3 pr-3 text-xs text-[var(--text-secondary)]">
+                        {q.instructorName || "—"}
+                      </td>
+                      <td className="py-3 pr-3 text-xs tabular-nums text-[var(--text-secondary)]">
+                        {q.dateLabel || "—"}
+                      </td>
+                    </>
+                  ) : null}
                   <td className="py-3 pr-3 text-xs tabular-nums text-[var(--text-secondary)]">
                     {q.attemptCount}
                   </td>
                   <td className="py-3 pr-3">
                     <Badge tone={badge.tone}>{badge.label}</Badge>
                   </td>
-                  <td className="max-w-[220px] truncate py-3 pr-3 text-xs text-[var(--text-secondary)]">
+                  <td className="max-w-[200px] truncate py-3 pr-3 text-xs text-[var(--text-secondary)]">
                     {q.lastComment ? q.lastComment : "—"}
                   </td>
                   <td className="py-3 pr-4 text-right text-xs">
                     <div className="inline-flex items-center gap-2.5 font-medium text-[var(--brand-primary)]">
+                      <Link href={`/teach/quizzes/${q.id}/preview`} className="hover:underline">
+                        Preview
+                      </Link>
                       <Link href={`/teach/quizzes/${q.id}/edit`} className="hover:underline">
                         Edit
                       </Link>
@@ -161,7 +198,10 @@ export function InstructorQuizzesTable({ quizzes }: { quizzes: InstructorQuizRow
             })}
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-sm text-[var(--text-muted)]">
+                <td
+                  colSpan={showExtendedCols ? 9 : 6}
+                  className="py-8 text-center text-sm text-[var(--text-muted)]"
+                >
                   No quizzes match your filter.
                 </td>
               </tr>

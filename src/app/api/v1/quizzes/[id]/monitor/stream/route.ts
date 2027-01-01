@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { apiError } from "@/lib/api-error";
 import { requireApiRole } from "@/lib/auth/api-guard";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 const uuidSchema = z.string().uuid();
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiRole(["INSTRUCTOR", "DEPT_HEAD"]);
+  const auth = await requireApiRole(["SUPERADMIN", "ADMIN", "DEPT_HEAD", "INSTRUCTOR"]);
   if (auth.error) return auth.error;
 
   const { id: quizId } = await context.params;
@@ -17,7 +18,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 
   const quiz = await db.quiz.findUnique({
     where: { id: quizId },
-    select: { id: true, courseId: true, course: { select: { departmentId: true } } },
+    select: {
+      id: true,
+      courseId: true,
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
+    },
   });
   if (!quiz) return apiError(404, "NOT_FOUND", "Quiz not found.");
 
@@ -25,7 +30,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     if (!(await instructorOwnsCourse(auth.session.user.id, quiz.courseId))) {
       return apiError(403, "FORBIDDEN", "Not allowed.");
     }
-  } else if (quiz.course.departmentId !== auth.session.user.departmentId) {
+  } else if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: quiz.course.campusId,
+      divisionId: quiz.course.divisionId,
+      departmentId: quiz.course.departmentId,
+    })
+  ) {
     return apiError(403, "FORBIDDEN", "Not allowed.");
   }
 
@@ -53,13 +64,34 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
             submittedAt: true,
             lastActivityAt: true,
             student: { select: { fullName: true, studentId: true } },
+            events: {
+              orderBy: { occurredAt: "desc" },
+              take: 50,
+              select: { id: true, eventType: true, occurredAt: true, metadataJson: true },
+            },
             _count: { select: { answers: true, events: true } },
           },
           orderBy: { startedAt: "desc" },
         });
+        const switchCounts =
+          attempts.length > 0
+            ? await db.attemptEvent.groupBy({
+                by: ["attemptId"],
+                where: {
+                  attemptId: { in: attempts.map((a) => a.id) },
+                  eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] },
+                },
+                _count: { _all: true },
+              })
+            : [];
+        const switchMap = new Map(switchCounts.map((s) => [s.attemptId, s._count._all]));
+
         const payload = JSON.stringify({
           timestamp: new Date().toISOString(),
-          attempts,
+          attempts: attempts.map((a) => ({
+            ...a,
+            tabSwitchCount: switchMap.get(a.id) ?? 0,
+          })),
         });
         controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
       };

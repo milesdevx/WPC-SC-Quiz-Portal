@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartmentScoped } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -28,22 +28,22 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       id: true,
       code: true,
       name: true,
-      course: { select: { departmentId: true, divisionId: true, code: true } },
+      course: { select: { departmentId: true, divisionId: true, campusId: true, code: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only edit sections in your authorized program and department.",
+      "You can only edit sections in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -99,22 +99,22 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
       id: true,
       code: true,
       name: true,
-      course: { select: { departmentId: true, divisionId: true, code: true } },
+      course: { select: { departmentId: true, divisionId: true, campusId: true, code: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only delete sections in your authorized division and department.",
+      "You can only delete sections in your authorized campus, academic structure, and department.",
     );
   }
 

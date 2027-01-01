@@ -38,6 +38,7 @@ export type LevelMinAggregateOutputType = {
   id: string | null
   programId: string | null
   name: string | null
+  kind: string | null
   rank: number | null
   archivedAt: Date | null
   createdAt: Date | null
@@ -48,6 +49,7 @@ export type LevelMaxAggregateOutputType = {
   id: string | null
   programId: string | null
   name: string | null
+  kind: string | null
   rank: number | null
   archivedAt: Date | null
   createdAt: Date | null
@@ -58,6 +60,7 @@ export type LevelCountAggregateOutputType = {
   id: number
   programId: number
   name: number
+  kind: number
   rank: number
   archivedAt: number
   createdAt: number
@@ -78,6 +81,7 @@ export type LevelMinAggregateInputType = {
   id?: true
   programId?: true
   name?: true
+  kind?: true
   rank?: true
   archivedAt?: true
   createdAt?: true
@@ -88,6 +92,7 @@ export type LevelMaxAggregateInputType = {
   id?: true
   programId?: true
   name?: true
+  kind?: true
   rank?: true
   archivedAt?: true
   createdAt?: true
@@ -98,6 +103,7 @@ export type LevelCountAggregateInputType = {
   id?: true
   programId?: true
   name?: true
+  kind?: true
   rank?: true
   archivedAt?: true
   createdAt?: true
@@ -195,6 +201,7 @@ export type LevelGroupByOutputType = {
   id: string
   programId: string
   name: string
+  kind: string
   rank: number
   archivedAt: Date | null
   createdAt: Date
@@ -228,6 +235,7 @@ export type LevelWhereInput = {
   id?: Prisma.UuidFilter<"Level"> | string
   programId?: Prisma.UuidFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
+  kind?: Prisma.StringFilter<"Level"> | string
   rank?: Prisma.IntFilter<"Level"> | number
   archivedAt?: Prisma.DateTimeNullableFilter<"Level"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
@@ -241,6 +249,7 @@ export type LevelOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   programId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   rank?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -258,6 +267,7 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
   programId?: Prisma.UuidFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
+  kind?: Prisma.StringFilter<"Level"> | string
   rank?: Prisma.IntFilter<"Level"> | number
   archivedAt?: Prisma.DateTimeNullableFilter<"Level"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
@@ -271,6 +281,7 @@ export type LevelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   programId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   rank?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -289,6 +300,7 @@ export type LevelScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Level"> | string
   programId?: Prisma.UuidWithAggregatesFilter<"Level"> | string
   name?: Prisma.StringWithAggregatesFilter<"Level"> | string
+  kind?: Prisma.StringWithAggregatesFilter<"Level"> | string
   rank?: Prisma.IntWithAggregatesFilter<"Level"> | number
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Level"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Level"> | Date | string
@@ -298,6 +310,7 @@ export type LevelScalarWhereWithAggregatesInput = {
 export type LevelCreateInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -311,6 +324,7 @@ export type LevelUncheckedCreateInput = {
   id?: string
   programId: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -322,6 +336,7 @@ export type LevelUncheckedCreateInput = {
 export type LevelUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -335,6 +350,7 @@ export type LevelUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   programId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -347,6 +363,7 @@ export type LevelCreateManyInput = {
   id?: string
   programId: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -356,6 +373,7 @@ export type LevelCreateManyInput = {
 export type LevelUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -366,6 +384,7 @@ export type LevelUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   programId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -396,6 +415,7 @@ export type LevelCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   programId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   rank?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -410,6 +430,7 @@ export type LevelMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   programId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   rank?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -420,6 +441,7 @@ export type LevelMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   programId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   rank?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -507,6 +529,7 @@ export type LevelUpdateOneWithoutSectionsNestedInput = {
 export type LevelCreateWithoutUsersInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -519,6 +542,7 @@ export type LevelUncheckedCreateWithoutUsersInput = {
   id?: string
   programId: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -545,6 +569,7 @@ export type LevelUpdateToOneWithWhereWithoutUsersInput = {
 export type LevelUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -557,6 +582,7 @@ export type LevelUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   programId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -567,6 +593,7 @@ export type LevelUncheckedUpdateWithoutUsersInput = {
 export type LevelCreateWithoutProgramInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -578,6 +605,7 @@ export type LevelCreateWithoutProgramInput = {
 export type LevelUncheckedCreateWithoutProgramInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -619,6 +647,7 @@ export type LevelScalarWhereInput = {
   id?: Prisma.UuidFilter<"Level"> | string
   programId?: Prisma.UuidFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
+  kind?: Prisma.StringFilter<"Level"> | string
   rank?: Prisma.IntFilter<"Level"> | number
   archivedAt?: Prisma.DateTimeNullableFilter<"Level"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
@@ -628,6 +657,7 @@ export type LevelScalarWhereInput = {
 export type LevelCreateWithoutSectionsInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -640,6 +670,7 @@ export type LevelUncheckedCreateWithoutSectionsInput = {
   id?: string
   programId: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -666,6 +697,7 @@ export type LevelUpdateToOneWithWhereWithoutSectionsInput = {
 export type LevelUpdateWithoutSectionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -678,6 +710,7 @@ export type LevelUncheckedUpdateWithoutSectionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   programId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,6 +721,7 @@ export type LevelUncheckedUpdateWithoutSectionsInput = {
 export type LevelCreateManyProgramInput = {
   id?: string
   name: string
+  kind?: string
   rank: number
   archivedAt?: Date | string | null
   createdAt?: Date | string
@@ -697,6 +731,7 @@ export type LevelCreateManyProgramInput = {
 export type LevelUpdateWithoutProgramInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,6 +743,7 @@ export type LevelUpdateWithoutProgramInput = {
 export type LevelUncheckedUpdateWithoutProgramInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -719,6 +755,7 @@ export type LevelUncheckedUpdateWithoutProgramInput = {
 export type LevelUncheckedUpdateManyWithoutProgramInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   rank?: Prisma.IntFieldUpdateOperationsInput | number
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -769,6 +806,7 @@ export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   programId?: boolean
   name?: boolean
+  kind?: boolean
   rank?: boolean
   archivedAt?: boolean
   createdAt?: boolean
@@ -783,6 +821,7 @@ export type LevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   programId?: boolean
   name?: boolean
+  kind?: boolean
   rank?: boolean
   archivedAt?: boolean
   createdAt?: boolean
@@ -794,6 +833,7 @@ export type LevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   programId?: boolean
   name?: boolean
+  kind?: boolean
   rank?: boolean
   archivedAt?: boolean
   createdAt?: boolean
@@ -805,13 +845,14 @@ export type LevelSelectScalar = {
   id?: boolean
   programId?: boolean
   name?: boolean
+  kind?: boolean
   rank?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "programId" | "name" | "rank" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["level"]>
+export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "programId" | "name" | "kind" | "rank" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["level"]>
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   program?: boolean | Prisma.ProgramDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.Level$sectionsArgs<ExtArgs>
@@ -836,6 +877,7 @@ export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     programId: string
     name: string
+    kind: string
     rank: number
     archivedAt: Date | null
     createdAt: Date
@@ -1269,6 +1311,7 @@ export interface LevelFieldRefs {
   readonly id: Prisma.FieldRef<"Level", 'String'>
   readonly programId: Prisma.FieldRef<"Level", 'String'>
   readonly name: Prisma.FieldRef<"Level", 'String'>
+  readonly kind: Prisma.FieldRef<"Level", 'String'>
   readonly rank: Prisma.FieldRef<"Level", 'Int'>
   readonly archivedAt: Prisma.FieldRef<"Level", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Level", 'DateTime'>

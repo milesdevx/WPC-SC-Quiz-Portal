@@ -8,7 +8,7 @@ export const MESSAGES = {
     "nav.quizzes": "My quizzes",
     "nav.results": "My results",
     "nav.questions": "Question bank",
-    "nav.newQuiz": "New quiz",
+    "nav.newQuiz": "Manage Quiz",
     "nav.approvals": "Approvals",
     "nav.reports": "Reports",
     "nav.users": "Users",

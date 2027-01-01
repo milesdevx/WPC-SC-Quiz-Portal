@@ -6,6 +6,7 @@ import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
 import { hashPassword } from "@/lib/auth/password";
 import {
+  campusPrismaFilter,
   canAccessDivision,
   canManageAccountRole,
   divisionPrismaFilter,
@@ -18,6 +19,7 @@ const createUserSchema = z.object({
   fullName: z.string().trim().min(2).max(180),
   username: z.string().trim().max(64).optional().or(z.literal("")),
   role: z.enum(["ADMIN", "DEPT_HEAD", "INSTRUCTOR", "STUDENT"]),
+  gender: z.enum(["MALE", "FEMALE"]).nullable().optional(),
   studentId: z.string().trim().max(64).optional().or(z.literal("")),
   employeeId: z.string().trim().max(64).optional().or(z.literal("")),
   email: z.string().trim().email().toLowerCase().optional().or(z.literal("")),
@@ -65,14 +67,15 @@ export async function GET(request: Request) {
                 ? [departmentId]
                 : deptHeadDeptIds,
           },
+          ...campusPrismaFilter(auth.session.user, campusId),
           role: { in: ["INSTRUCTOR", "STUDENT"] as Role[] },
         }
       : {
           ...divisionPrismaFilter(auth.session.user, divisionId),
+          ...campusPrismaFilter(auth.session.user, campusId),
           ...(departmentId ? { departmentId } : {}),
           ...(validRoles.includes(roleParam) ? { role: roleParam as Role } : {}),
         }),
-    ...(campusId ? { campusId } : {}),
     ...(programId ? { programId } : {}),
     ...(validStatuses.includes(statusParam) ? { status: statusParam as UserStatus } : {}),
     ...(q
@@ -102,6 +105,7 @@ export async function GET(request: Request) {
         employeeId: true,
         email: true,
         fullName: true,
+        gender: true,
         status: true,
         hasGlobalAccess: true,
         mustChangePassword: true,
@@ -228,6 +232,7 @@ export async function POST(request: Request) {
           fullName: parsed.data.fullName,
           username,
           role: parsed.data.role,
+          gender: parsed.data.gender ?? null,
           email,
           studentId,
           employeeId,
@@ -245,6 +250,7 @@ export async function POST(request: Request) {
           fullName: true,
           username: true,
           role: true,
+          gender: true,
           email: true,
           studentId: true,
           employeeId: true,
@@ -291,6 +297,7 @@ export async function POST(request: Request) {
       entityId: user.id,
       metaJson: {
         role: user.role,
+        gender: user.gender,
         studentId: user.studentId,
         email: user.email,
         divisionId: user.divisionId,

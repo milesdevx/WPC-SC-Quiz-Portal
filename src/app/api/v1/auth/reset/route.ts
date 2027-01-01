@@ -62,8 +62,10 @@ export async function POST(request: Request) {
     where: {
       archivedAt: null,
       OR: [
+        { username: { equals: identifier, mode: "insensitive" } },
         { email: identifier.toLowerCase() },
         { studentId: { equals: identifier, mode: "insensitive" } },
+        { employeeId: { equals: identifier, mode: "insensitive" } },
       ],
     },
     select: { id: true, status: true },

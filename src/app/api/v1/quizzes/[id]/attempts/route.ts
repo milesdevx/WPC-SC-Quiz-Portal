@@ -19,7 +19,11 @@ import {
   CONCURRENT_EXAM_MESSAGE,
   makeSessionLeaseToken,
 } from "@/lib/exam-session-lock";
-import { getQuizLockSingleSession } from "@/lib/quiz-review";
+import {
+  getQuizLockSingleSession,
+  getQuizQuestionsPerPage,
+  setAttemptQuestionsPerPage,
+} from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
 
@@ -263,6 +267,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       },
       select: { id: true },
     });
+
+    const quizQuestionsPerPage = await getQuizQuestionsPerPage(db, quizId);
+    await setAttemptQuestionsPerPage(db, created.id, quizQuestionsPerPage);
 
     return NextResponse.json(
       { attemptId: created.id, resumed: false, sessionTakeoverToken: sessionTokenHash },

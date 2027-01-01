@@ -103,6 +103,7 @@ export function UsersManager({
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [role, setRole] = useState("STUDENT");
+  const [gender, setGender] = useState("");
   const [studentId, setStudentId] = useState("");
   const [employeeId, setEmployeeId] = useState("");
   const [email, setEmail] = useState("");
@@ -275,6 +276,7 @@ export function UsersManager({
           fullName,
           username: username || undefined,
           role,
+          gender: gender || null,
           studentId: studentId || undefined,
           employeeId: employeeId || undefined,
           email: email || undefined,
@@ -303,6 +305,7 @@ export function UsersManager({
       }
       setFullName("");
       setUsername("");
+      setGender("");
       setStudentId("");
       setEmployeeId("");
       setEmail("");
@@ -670,6 +673,24 @@ export function UsersManager({
                 </select>
               </div>
               <div className="space-y-1">
+                <label
+                  htmlFor="u-gender"
+                  className="text-xs font-medium text-[var(--text-primary)]"
+                >
+                  Gender (optional)
+                </label>
+                <select
+                  id="u-gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+                >
+                  <option value="">Unspecified</option>
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                </select>
+              </div>
+              <div className="space-y-1">
                 <label htmlFor="u-div" className="text-xs font-medium text-[var(--text-primary)]">
                   Academic program <span className="text-[var(--status-danger)]">*</span>
                 </label>
@@ -687,7 +708,7 @@ export function UsersManager({
                   <option value="">Select program</option>
                   {divisions.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.shortName} ({d.code})
+                      {d.shortName}
                     </option>
                   ))}
                 </select>
@@ -729,7 +750,7 @@ export function UsersManager({
                   <option value="">None</option>
                   {formDepartments.map((d) => (
                     <option key={d.id} value={d.id}>
-                      {d.name} ({d.code})
+                      {d.name}
                     </option>
                   ))}
                 </select>
@@ -1012,6 +1033,7 @@ export function UsersManager({
               <th className="py-3 pr-3">Campus</th>
               <th className="py-3 pr-3">Department</th>
               <th className="py-3 pr-3">Study Program</th>
+              <th className="py-3 pr-3">Year / Level</th>
               <th className="py-3 pr-3">Status</th>
               <th className="sticky right-0 bg-[var(--bg-muted)] py-3 pl-2 pr-4 text-right">
                 Actions
@@ -1093,6 +1115,15 @@ export function UsersManager({
                   <td className="py-3 pr-3 text-xs text-[var(--text-secondary)]">
                     {u.program ? u.program.code : "—"}
                   </td>
+                  <td className="py-3 pr-3 text-xs text-[var(--text-secondary)]">
+                    {u.level ? (
+                      <Badge tone={u.division?.code === "DEGREE" ? "info" : "neutral"}>
+                        {u.level.name}
+                      </Badge>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="py-3 pr-3">
                     {isLocked ? (
                       <Badge tone="danger">Locked</Badge>
@@ -1130,7 +1161,7 @@ export function UsersManager({
             })}
             {initialUsers.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-8 text-center text-sm text-[var(--text-muted)]">
+                <td colSpan={12} className="py-8 text-center text-sm text-[var(--text-muted)]">
                   No users match the current filter.
                 </td>
               </tr>

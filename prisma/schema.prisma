@@ -19,6 +19,11 @@ enum Role {
   STUDENT
 }
 
+enum Gender {
+  MALE
+  FEMALE
+}
+
 enum AcademicLevel {
   DIPLOMA
   DEGREE
@@ -131,6 +136,7 @@ model User {
   email              String?    @unique @db.VarChar(255)
   fullName           String     @db.VarChar(180)
   fullNameAm         String?    @db.VarChar(180)
+  gender             Gender?
   phone              String?    @db.VarChar(32)
   passwordHash       String
   status             UserStatus @default(ACTIVE)
@@ -240,9 +246,11 @@ model AcademicDivision {
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
 
   campuses            Campus[]
+  campusOfferings     CampusAcademicDivision[]
   departments         Department[]
   programs            Program[]
   courses             Course[]
+  terms               Term[]
   users               User[]                   @relation("DivisionUsers")
   userAssignments     UserDivisionAssignment[]
 
@@ -262,14 +270,33 @@ model Campus {
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
 
-  division        AcademicDivision         @relation(fields: [divisionId], references: [id], onDelete: Restrict)
-  departments     Department[]
-  courses         Course[]
-  users           User[]                   @relation("CampusUsers")
-  userAssignments UserDivisionAssignment[]
+  division          AcademicDivision         @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  structureOfferings CampusAcademicDivision[]
+  departments       Department[]
+  programs          Program[]
+  courses           Course[]
+  terms             Term[]
+  users             User[]                   @relation("CampusUsers")
+  userAssignments   UserDivisionAssignment[]
 
   @@index([divisionId])
   @@index([archivedAt])
+}
+
+model CampusAcademicDivision {
+  id         String   @id @default(uuid()) @db.Uuid
+  campusId   String   @db.Uuid
+  divisionId String   @db.Uuid
+  isEnabled  Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  campus   Campus           @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  division AcademicDivision @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+
+  @@unique([campusId, divisionId])
+  @@index([campusId])
+  @@index([divisionId])
 }
 
 model UserDivisionAssignment {
@@ -329,6 +356,7 @@ model Department {
 model Program {
   id           String    @id @default(uuid()) @db.Uuid
   divisionId   String?   @db.Uuid
+  campusId     String?   @db.Uuid
   departmentId String    @db.Uuid
   code         String    @unique @db.VarChar(32)
   name         String    @db.VarChar(160)
@@ -338,12 +366,14 @@ model Program {
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
   division   AcademicDivision? @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  campus     Campus?           @relation(fields: [campusId], references: [id], onDelete: SetNull)
   department Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
   levels     Level[]
   courses    Course[]
   users      User[]            @relation("ProgramUsers")
 
   @@index([divisionId])
+  @@index([campusId])
   @@index([departmentId])
   @@index([archivedAt])
 }
@@ -352,6 +382,7 @@ model Level {
   id         String    @id @default(uuid()) @db.Uuid
   programId  String    @db.Uuid
   name       String    @db.VarChar(80)
+  kind       String    @default("TVET_LEVEL") @db.VarChar(24)
   rank       Int
   archivedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
@@ -363,22 +394,31 @@ model Level {
 
   @@unique([programId, rank])
   @@index([programId])
+  @@index([kind])
 }
 
 model Term {
-  id         String    @id @default(uuid()) @db.Uuid
-  code       String    @unique @db.VarChar(32)
-  name       String    @db.VarChar(120)
-  nameAm     String?   @db.VarChar(120)
-  startDate  DateTime  @db.Timestamptz(3)
-  endDate    DateTime  @db.Timestamptz(3)
-  isCurrent  Boolean   @default(false)
-  archivedAt DateTime? @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  id             String    @id @default(uuid()) @db.Uuid
+  campusId       String?   @db.Uuid
+  divisionId     String?   @db.Uuid
+  code           String    @unique @db.VarChar(32)
+  name           String    @db.VarChar(120)
+  nameAm         String?   @db.VarChar(120)
+  academicYear   String?   @db.VarChar(32)
+  semesterNumber Int?
+  startDate      DateTime  @db.Timestamptz(3)
+  endDate        DateTime  @db.Timestamptz(3)
+  isCurrent      Boolean   @default(false)
+  archivedAt     DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
+  campus   Campus?           @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  division AcademicDivision? @relation(fields: [divisionId], references: [id], onDelete: SetNull)
   sections Section[]
 
+  @@index([campusId])
+  @@index([divisionId])
   @@index([isCurrent])
   @@index([archivedAt])
 }

@@ -5,7 +5,7 @@ import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
-import { getQuizLockSingleSession } from "@/lib/quiz-review";
+import { getQuizLockSingleSession, getQuizQuestionsPerPage } from "@/lib/quiz-review";
 import { isQuizQuestionListLocked } from "@/lib/quiz-workflow";
 
 export const dynamic = "force-dynamic";
@@ -39,10 +39,11 @@ export default async function EditQuizPage({ params }: { params: Promise<{ id: s
     },
   });
 
-  const [locked, lockSingleSession] = [
-    isQuizQuestionListLocked(quiz.status),
-    await getQuizLockSingleSession(db, quiz.id),
-  ];
+  const [locked, lockSingleSession, questionsPerPage] = await Promise.all([
+    Promise.resolve(isQuizQuestionListLocked(quiz.status)),
+    getQuizLockSingleSession(db, quiz.id),
+    getQuizQuestionsPerPage(db, quiz.id),
+  ]);
 
   return (
     <AppShell
@@ -71,6 +72,7 @@ export default async function EditQuizPage({ params }: { params: Promise<{ id: s
           initialInstructions={quiz.instructions ?? ""}
           initialDurationMinutes={quiz.durationMinutes}
           initialMaxAttempts={quiz.maxAttempts}
+          initialQuestionsPerPage={questionsPerPage}
           initialHasAccessCode={Boolean(quiz.accessCodeHash)}
           initialLockSingleSession={lockSingleSession}
           initialOpenAt={quiz.openAt.toISOString()}

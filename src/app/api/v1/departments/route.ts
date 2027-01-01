@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isStructureEnabledForCampus } from "@/lib/academic-structure-server";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDivision, divisionPrismaFilter } from "@/lib/auth/permissions";
+import {
+  campusPrismaFilter,
+  canAccessAcademicScope,
+  divisionPrismaFilter,
+} from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createDeptSchema = z.object({
@@ -60,7 +65,7 @@ export async function GET(request: Request) {
   const where = {
     archivedAt: null,
     ...divisionPrismaFilter(auth.session.user, divisionId),
-    ...(campusId ? { campusId } : {}),
+    ...campusPrismaFilter(auth.session.user, campusId),
     ...(auth.session.user.role === "DEPT_HEAD"
       ? { id: auth.session.user.departmentId ?? "00000000-0000-0000-0000-000000000000" }
       : {}),
@@ -113,26 +118,110 @@ export async function POST(request: Request) {
   if (!parsed.success) return zodValidationError(parsed.error);
 
   let targetDivisionId = parsed.data.divisionId || auth.session.user.divisionId || null;
-  let targetCampusId = parsed.data.campusId || null;
+  let targetCampusId = parsed.data.campusId || auth.session.user.campusId || null;
 
   if (!targetDivisionId) {
-    const diploma = await db.academicDivision.findUnique({
+    const tvet = await db.academicDivision.findUnique({
       where: { code: "DIPLOMA" },
       select: { id: true },
     });
-    targetDivisionId = diploma?.id ?? null;
-  }
-
-  if (!canAccessDivision(auth.session.user, targetDivisionId)) {
-    return apiError(403, "FORBIDDEN", "You cannot create departments outside your program.");
+    targetDivisionId = tvet?.id ?? null;
   }
 
   if (!targetCampusId && targetDivisionId) {
-    const defaultCampus = await db.campus.findFirst({
-      where: { divisionId: targetDivisionId, archivedAt: null },
-      select: { id: true },
+    const defaultOffering = await db.campusAcademicDivision.findFirst({
+      where: { divisionId: targetDivisionId, isEnabled: true },
+      orderBy: { campus: { code: "asc" } },
+      select: { campusId: true },
     });
-    targetCampusId = defaultCampus?.id ?? null;
+    if (defaultOffering) {
+      targetCampusId = defaultOffering.campusId;
+    } else {
+      const defaultCampus = await db.campus.findFirst({
+        where: { divisionId: targetDivisionId, archivedAt: null },
+        select: { id: true },
+      });
+      targetCampusId = defaultCampus?.id ?? null;
+    }
+  }
+
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: targetCampusId,
+      divisionId: targetDivisionId,
+    })
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot create departments outside your assigned campus and academic structure.",
+    );
+  }
+
+  if (targetCampusId && targetDivisionId) {
+    const enabled = await isStructureEnabledForCampus(targetCampusId, targetDivisionId);
+    if (!enabled) {
+      return apiError(
+        400,
+        "VALIDATION_ERROR",
+        "Selected academic structure is not enabled for this campus.",
+      );
+    }
+  }
+
+  // Prevent duplicate departments (same name on the same campus + academic structure)
+  const existingByName = await db.department.findFirst({
+    where: {
+      campusId: targetCampusId,
+      divisionId: targetDivisionId,
+      name: { equals: parsed.data.name, mode: "insensitive" },
+    },
+    select: { id: true, code: true, name: true, archivedAt: true },
+  });
+
+  if (existingByName && !existingByName.archivedAt) {
+    return apiError(
+      409,
+      "CONFLICT",
+      `Department "${existingByName.name}" (${existingByName.code}) already exists on this campus and academic structure.`,
+    );
+  }
+
+  if (existingByName?.archivedAt) {
+    const restored = await db.department.update({
+      where: { id: existingByName.id },
+      data: {
+        archivedAt: null,
+        name: parsed.data.name,
+        nameAm: parsed.data.nameAm || null,
+        colorHex: parsed.data.colorHex,
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        nameAm: true,
+        colorHex: true,
+        divisionId: true,
+        campusId: true,
+        division: { select: { id: true, code: true, shortName: true } },
+        campus: { select: { id: true, code: true, name: true } },
+      },
+    });
+    await writeAuditLog({
+      actorId: auth.session.user.id,
+      action: "DEPARTMENT_RESTORED",
+      entityType: "Department",
+      entityId: restored.id,
+      metaJson: {
+        code: restored.code,
+        name: restored.name,
+        divisionId: restored.divisionId,
+        campusId: restored.campusId,
+      },
+      request,
+    });
+    return NextResponse.json({ item: restored }, { status: 200 });
   }
 
   let resolvedCode = parsed.data.code?.trim().toUpperCase() || "";

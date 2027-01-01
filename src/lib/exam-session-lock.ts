@@ -7,10 +7,11 @@ import { writeAuditLog } from "@/lib/auth/audit";
  * unexpected server restart).
  */
 export const EXAM_SESSION_LEASE_MS = 90_000;
+export const EXAM_HEARTBEAT_INTERVAL_MS = 25_000;
 
 export const CONCURRENT_EXAM_TITLE = "Examination Already Active";
 export const CONCURRENT_EXAM_MESSAGE =
-  "Your examination is currently active in another session. Multiple simultaneous examination connections are not allowed.";
+  "Your examination is currently active in another browser or device. Multiple simultaneous connections to the same examination are not allowed.";
 
 const LEASE_PREFIX = "lease:";
 

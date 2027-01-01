@@ -10,7 +10,8 @@ import {
   CONCURRENT_EXAM_MESSAGE,
   CONCURRENT_EXAM_TITLE,
 } from "@/lib/exam-session-lock";
-import { getQuizLockSingleSession } from "@/lib/quiz-review";
+import { resolveCompanionName } from "@/lib/i18n/exam-messages";
+import { getAttemptQuestionsPerPage, getQuizLockSingleSession } from "@/lib/quiz-review";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,9 @@ export default async function StudentAttemptExamPage({
         select: {
           id: true,
           title: true,
+          instructions: true,
           course: { select: { code: true, title: true } },
+          creator: { select: { gender: true } },
         },
       },
       questions: {
@@ -115,11 +118,25 @@ export default async function StudentAttemptExamPage({
     ),
   );
 
+  const [tabSwitchCount, questionsPerPage] = await Promise.all([
+    db.attemptEvent.count({
+      where: {
+        attemptId: attempt.id,
+        eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] },
+      },
+    }),
+    getAttemptQuestionsPerPage(db, attempt.id, attempt.quiz.id),
+  ]);
+
+  const initialLocale = session.user.preferredLocale === "am" ? "am" : "en";
+  const assistantName = resolveCompanionName(attempt.quiz.creator.gender);
+
   return (
     <ExamRunner
       attemptId={attempt.id}
       courseLabel={`${attempt.quiz.course.code} — ${attempt.quiz.course.title}`}
       quizTitle={attempt.quiz.title}
+      quizInstructions={attempt.quiz.instructions}
       studentName={session.user.fullName}
       studentIdLabel={session.user.studentId ?? session.user.email ?? ""}
       serverNowIso={new Date().toISOString()}
@@ -128,6 +145,10 @@ export default async function StudentAttemptExamPage({
       questions={sanitizedQuestions}
       initialAnswers={attempt.answers}
       recoveredAfterOutage={recoveredAfterOutage}
+      initialTabSwitchCount={tabSwitchCount}
+      initialLocale={initialLocale}
+      questionsPerPage={questionsPerPage}
+      assistantName={assistantName}
     />
   );
 }

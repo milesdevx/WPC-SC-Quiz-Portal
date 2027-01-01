@@ -167,8 +167,8 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
-    # Server-Sent Events (live monitor) — disable buffering
-    location /api/v1/quizzes/ {
+    # Server-Sent Events (live monitor) and quizzes API — no trailing slash
+    location /api/v1/quizzes {
         proxy_pass http://nextjs_upstream;
         proxy_http_version 1.1;
         proxy_set_header Host $host;

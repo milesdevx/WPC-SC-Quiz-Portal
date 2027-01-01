@@ -9,6 +9,8 @@ import {
   KeyRound,
   Lock,
   Save,
+  Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
@@ -21,6 +23,8 @@ interface QuestionOption {
   type: string;
   difficulty: string;
 }
+
+const QUESTIONS_PER_PAGE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 function toLocalDateTimeInput(iso: string | undefined): string {
   if (!iso) return "";
@@ -36,6 +40,7 @@ export function QuizEditForm({
   initialInstructions,
   initialDurationMinutes,
   initialMaxAttempts,
+  initialQuestionsPerPage = 1,
   initialHasAccessCode,
   initialLockSingleSession,
   initialOpenAt,
@@ -52,6 +57,7 @@ export function QuizEditForm({
   initialInstructions: string;
   initialDurationMinutes: number;
   initialMaxAttempts: number;
+  initialQuestionsPerPage?: number;
   initialHasAccessCode: boolean;
   initialLockSingleSession: boolean;
   initialOpenAt?: string;
@@ -68,7 +74,9 @@ export function QuizEditForm({
   const [instructions, setInstructions] = useState(initialInstructions);
   const [durationMinutes, setDurationMinutes] = useState(String(initialDurationMinutes));
   const [maxAttempts, setMaxAttempts] = useState(String(initialMaxAttempts));
+  const [questionsPerPage, setQuestionsPerPage] = useState(String(initialQuestionsPerPage));
   const [hasAccessCode, setHasAccessCode] = useState(initialHasAccessCode);
+  const [passwordRequired, setPasswordRequired] = useState(initialHasAccessCode);
   const [lockSingleSession, setLockSingleSession] = useState(initialLockSingleSession);
   const [accessCode, setAccessCode] = useState("");
   const [removeAccessCode, setRemoveAccessCode] = useState(false);
@@ -103,21 +111,32 @@ export function QuizEditForm({
         setBusy(false);
         return;
       }
+
       const trimmedCode = accessCode.trim();
-      if (!removeAccessCode && trimmedCode.length > 0 && trimmedCode.length < 4) {
+      const clearingPassword = removeAccessCode || !passwordRequired;
+
+      if (!clearingPassword && trimmedCode.length > 0 && trimmedCode.length < 4) {
         setError("Exam password must be at least 4 characters.");
         setBusy(false);
         return;
       }
-      const accessCodePatch = removeAccessCode
+      if (!clearingPassword && !hasAccessCode && trimmedCode.length < 4) {
+        setError("Enter a password (min 4 characters) to enable Password Required.");
+        setBusy(false);
+        return;
+      }
+
+      const accessCodePatch = clearingPassword
         ? { accessCode: "" }
         : trimmedCode.length >= 4
           ? { accessCode: trimmedCode }
           : {};
+
       const payload: Record<string, unknown> = locked
         ? {
             durationMinutes: Number(durationMinutes),
             maxAttempts: Number(maxAttempts),
+            questionsPerPage: Number(questionsPerPage),
             lockSingleSession,
             ...(openAt ? { openAt: new Date(openAt).toISOString() } : {}),
             ...(closeAt ? { closeAt: new Date(closeAt).toISOString() } : {}),
@@ -128,6 +147,7 @@ export function QuizEditForm({
             instructions,
             durationMinutes: Number(durationMinutes),
             maxAttempts: Number(maxAttempts),
+            questionsPerPage: Number(questionsPerPage),
             lockSingleSession,
             ...(openAt ? { openAt: new Date(openAt).toISOString() } : {}),
             ...(closeAt ? { closeAt: new Date(closeAt).toISOString() } : {}),
@@ -136,6 +156,7 @@ export function QuizEditForm({
             questionIds: selectedQuestionIds,
             ...accessCodePatch,
           };
+
       const res = await fetch(`/api/v1/quizzes/${quizId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -146,13 +167,21 @@ export function QuizEditForm({
         setError(data?.error?.message ?? "Could not save quiz changes.");
         return;
       }
-      if (removeAccessCode) setHasAccessCode(false);
-      else if (trimmedCode.length >= 4) setHasAccessCode(true);
-      setMessage("Quiz changes saved.");
-      router.push(`/teach/quizzes/${quizId}/preview`);
+
+      const nextHasCode = Boolean(data?.item?.hasAccessCode);
+      setHasAccessCode(nextHasCode);
+      setPasswordRequired(nextHasCode);
+      setRemoveAccessCode(false);
+      setAccessCode("");
+      if (typeof data?.item?.questionsPerPage === "number") {
+        setQuestionsPerPage(String(data.item.questionsPerPage));
+      }
+      setMessage(
+        "Quiz settings saved successfully. Your quiz status and existing student attempts were not altered.",
+      );
       router.refresh();
     } catch {
-      setError("Network error.");
+      setError("Network error. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -161,13 +190,16 @@ export function QuizEditForm({
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {locked ? (
-        <div className="flex items-center gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3 text-sm text-[var(--text-secondary)]">
-          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-3.5 text-sm text-[var(--text-secondary)]">
+          <Lock
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+            aria-hidden="true"
+          />
           <span>
-            Status is <strong>{status}</strong>. Questions and quiz settings are locked, but you can
-            still update <strong>Duration (minutes)</strong>, <strong>Attempts allowed</strong>,{" "}
-            <strong>Exam password</strong>, <strong>Opening time</strong>, and{" "}
-            <strong>Closing time</strong>.
+            Status is <strong>{status}</strong>. Question content is locked, but you can update{" "}
+            <strong>Examination Settings</strong>, <strong>Schedule</strong>,{" "}
+            <strong>Access Security</strong>, and <strong>Session Security</strong> directly without
+            requiring another approval.
           </span>
         </div>
       ) : null}
@@ -175,7 +207,7 @@ export function QuizEditForm({
       {error ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[8px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3 text-sm text-[var(--status-danger)]"
+          className="flex items-center gap-2 rounded-[10px] border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] p-3.5 text-sm text-[var(--status-danger)]"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -184,171 +216,228 @@ export function QuizEditForm({
       {message ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-[8px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3 text-sm text-[var(--status-success)]"
+          className="flex items-center gap-2 rounded-[10px] border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] p-3.5 text-sm text-[var(--status-success)]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{message}</span>
         </div>
       ) : null}
 
-      <div className={locked ? "space-y-4" : "grid gap-4 sm:grid-cols-2"}>
-        {!locked ? (
+      {/* Section 1: Examination Settings */}
+      <section className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <Settings className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Examination Settings
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Operational settings editable directly without re-approval.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
-            <label htmlFor="edit-qz-title" className="block text-sm font-medium">
-              Quiz title
+            <label htmlFor="edit-qz-duration" className="block text-sm font-medium">
+              Duration (minutes)
             </label>
-            <Input
-              id="edit-qz-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="edit-qz-duration"
+                type="number"
+                min={1}
+                max={600}
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(e.target.value)}
+                required
+                className="w-24"
+              />
+              {[5, 10, 15].map((add) => (
+                <Button
+                  key={add}
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setDurationMinutes(String(Math.min(600, Number(durationMinutes || "0") + add)))
+                  }
+                >
+                  +{add}m
+                </Button>
+              ))}
+            </div>
           </div>
-        ) : null}
-        <div className="space-y-1.5">
-          <label htmlFor="edit-qz-duration" className="block text-sm font-medium">
-            Duration (minutes)
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              id="edit-qz-duration"
-              type="number"
-              min={1}
-              max={600}
-              value={durationMinutes}
-              onChange={(e) => setDurationMinutes(e.target.value)}
-              required
-              className="w-28"
-            />
-            {[5, 10, 15].map((add) => (
+
+          <div className="space-y-1.5">
+            <label htmlFor="edit-qz-attempts" className="block text-sm font-medium">
+              Attempts allowed
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="edit-qz-attempts"
+                type="number"
+                min={1}
+                max={10}
+                value={maxAttempts}
+                onChange={(e) => setMaxAttempts(e.target.value)}
+                required
+                className="w-20"
+              />
+              {[1, 2].map((add) => (
+                <Button
+                  key={add}
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() =>
+                    setMaxAttempts(String(Math.min(10, Number(maxAttempts || "0") + add)))
+                  }
+                >
+                  +{add}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="edit-qz-per-page" className="block text-sm font-medium">
+              Questions per page
+            </label>
+            <select
+              id="edit-qz-per-page"
+              value={questionsPerPage}
+              onChange={(e) => setQuestionsPerPage(e.target.value)}
+              className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)]"
+            >
+              {QUESTIONS_PER_PAGE_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === 1 ? "question per page" : "questions per page"}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Applies to new attempts. Active attempts keep their original layout.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: Schedule */}
+      <section className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <Calendar className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Schedule</h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Control when students can start this examination.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="edit-qz-open" className="block text-sm font-medium">
+              Opening time
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                ref={openAtRef}
+                id="edit-qz-open"
+                type="datetime-local"
+                min="2020-01-01T00:00"
+                max="2099-12-31T23:59"
+                value={openAt}
+                onChange={(e) => setOpenAt(e.target.value)}
+                className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
+              />
               <Button
-                key={add}
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() =>
-                  setDurationMinutes(String(Math.min(600, Number(durationMinutes || "0") + add)))
-                }
+                aria-label="Open opening time picker"
+                onClick={() => openAtRef.current?.showPicker?.()}
+                className="h-10 shrink-0 px-2.5"
               >
-                +{add}m
+                <Calendar className="h-4 w-4" aria-hidden="true" />
               </Button>
-            ))}
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="edit-qz-attempts" className="block text-sm font-medium">
-            Attempts allowed
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              id="edit-qz-attempts"
-              type="number"
-              min={1}
-              max={10}
-              value={maxAttempts}
-              onChange={(e) => setMaxAttempts(e.target.value)}
-              required
-              className="w-24"
-            />
-            {[1, 2].map((add) => (
+          <div className="space-y-1.5">
+            <label htmlFor="edit-qz-close" className="block text-sm font-medium">
+              Closing time
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                ref={closeAtRef}
+                id="edit-qz-close"
+                type="datetime-local"
+                min="2020-01-01T00:00"
+                max="2099-12-31T23:59"
+                value={closeAt}
+                onChange={(e) => setCloseAt(e.target.value)}
+                className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
+              />
               <Button
-                key={add}
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() =>
-                  setMaxAttempts(String(Math.min(10, Number(maxAttempts || "0") + add)))
-                }
+                aria-label="Open closing time picker"
+                onClick={() => closeAtRef.current?.showPicker?.()}
+                className="h-10 shrink-0 px-2.5"
               >
-                +{add}
+                <Calendar className="h-4 w-4" aria-hidden="true" />
               </Button>
-            ))}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="edit-qz-open" className="block text-sm font-medium">
-            Opening time
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              ref={openAtRef}
-              id="edit-qz-open"
-              type="datetime-local"
-              min="2020-01-01T00:00"
-              max="2099-12-31T23:59"
-              value={openAt}
-              onChange={(e) => setOpenAt(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              aria-label="Open opening time picker"
-              onClick={() => openAtRef.current?.showPicker?.()}
-              className="h-10 shrink-0 px-2.5"
-            >
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="edit-qz-close" className="block text-sm font-medium">
-            Closing time
-          </label>
-          <div className="flex items-center gap-2">
-            <input
-              ref={closeAtRef}
-              id="edit-qz-close"
-              type="datetime-local"
-              min="2020-01-01T00:00"
-              max="2099-12-31T23:59"
-              value={closeAt}
-              onChange={(e) => setCloseAt(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)] dark:[color-scheme:dark]"
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              aria-label="Open closing time picker"
-              onClick={() => closeAtRef.current?.showPicker?.()}
-              className="h-10 shrink-0 px-2.5"
-            >
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Section 3: Access Security */}
+      <section className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-            <label htmlFor="edit-qz-access-code" className="text-sm font-semibold">
-              Exam password (access code)
-            </label>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Access Security</h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Require an exam password (access code) when students start a new attempt.
+              </p>
+            </div>
           </div>
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              hasAccessCode && !removeAccessCode
-                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
-                : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
+              removeAccessCode || !passwordRequired
+                ? "bg-[var(--bg-muted)] text-[var(--text-muted)]"
+                : hasAccessCode
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                  : "bg-[var(--status-warning-bg)] text-[var(--status-warning)]"
             }`}
           >
-            {removeAccessCode
-              ? "Will be removed on save"
+            {removeAccessCode || !passwordRequired
+              ? hasAccessCode
+                ? "Password will be removed on save"
+                : "No password"
               : hasAccessCode
                 ? "Password required"
-                : "No password"}
+                : "Enter new password below"}
           </span>
         </div>
+
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--text-primary)]">
+          <input
+            type="checkbox"
+            checked={passwordRequired && !removeAccessCode}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setPasswordRequired(checked);
+              setRemoveAccessCode(!checked && hasAccessCode);
+              if (!checked) setAccessCode("");
+            }}
+            className="h-4 w-4 accent-[var(--brand-primary)]"
+          />
+          <span>Password required</span>
+        </label>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
@@ -357,14 +446,15 @@ export function QuizEditForm({
               type={showAccessCode ? "text" : "password"}
               minLength={4}
               maxLength={32}
-              disabled={removeAccessCode}
+              disabled={!passwordRequired || removeAccessCode}
               value={accessCode}
               onChange={(e) => setAccessCode(e.target.value)}
               placeholder={
                 hasAccessCode
-                  ? "Enter new password to change (min 4 chars)"
-                  : "Leave blank for no password (min 4 chars)"
+                  ? "Leave empty to keep current password (min 4 chars to change)"
+                  : "Enter exam password (min 4 chars)"
               }
+              aria-label="Exam password"
               className="pr-10"
             />
             <button
@@ -382,46 +472,83 @@ export function QuizEditForm({
           </div>
 
           {hasAccessCode ? (
-            <label className="flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--status-danger)]">
-              <input
-                type="checkbox"
-                checked={removeAccessCode}
-                onChange={(e) => {
-                  setRemoveAccessCode(e.target.checked);
-                  if (e.target.checked) setAccessCode("");
-                }}
-                className="h-3.5 w-3.5 accent-[var(--status-danger)]"
-              />
-              <span>Remove password</span>
-            </label>
+            <Button
+              type="button"
+              variant={removeAccessCode ? "secondary" : "danger"}
+              size="sm"
+              onClick={() => {
+                const next = !removeAccessCode;
+                setRemoveAccessCode(next);
+                setPasswordRequired(!next);
+                if (next) setAccessCode("");
+              }}
+              className="h-10 shrink-0"
+            >
+              {removeAccessCode ? "Undo remove" : "Remove password"}
+            </Button>
           ) : null}
         </div>
         <p className="text-xs text-[var(--text-muted)]">
-          Stored securely as a hash. Leave empty to keep the current password unchanged.
+          Stored securely using Argon2id password hashing. Existing passwords are never displayed.
         </p>
-      </div>
+      </section>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4 transition-colors hover:border-[var(--brand-primary)]">
-        <input
-          type="checkbox"
-          checked={lockSingleSession}
-          onChange={(e) => setLockSingleSession(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
-        />
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold text-[var(--text-primary)]">
-            Lock attempt to one session / device
-          </span>
-          <span className="block text-xs text-[var(--text-secondary)]">
-            Prevents students from opening or resuming the same active quiz attempt from another
-            browser or device. Use <strong>Unlock session</strong> in Live Monitor if a student
-            needs to switch computers.
-          </span>
-        </span>
-      </label>
+      {/* Section 4: Session Security */}
+      <section className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <ShieldCheck className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Session Security</h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Control concurrent connections during an active examination attempt.
+            </p>
+          </div>
+        </div>
 
+        <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-4 transition-colors hover:border-[var(--brand-primary)]">
+          <input
+            type="checkbox"
+            checked={lockSingleSession}
+            onChange={(e) => setLockSingleSession(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
+          />
+          <span className="min-w-0 space-y-1.5">
+            <span className="block text-sm font-semibold text-[var(--text-primary)]">
+              Block Concurrent Sessions
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              <strong>OFF — Allow Recovery:</strong> Students can log in again and resume an
+              unfinished attempt after a power failure or server restart. Saved answers and the
+              original deadline are preserved.
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              <strong>ON — Block Concurrent Connections:</strong> Only one live session is permitted
+              for an attempt. Other simultaneous sessions are blocked. Stale session leases expire
+              safely after 90 seconds so students are never permanently locked out.
+            </span>
+          </span>
+        </label>
+      </section>
+
+      {/* Editable Quiz Content (Draft / Rejected only) */}
       {!locked ? (
-        <>
+        <section className="space-y-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <h2 className="border-b border-[var(--border-subtle)] pb-3 text-sm font-semibold text-[var(--text-primary)]">
+            Quiz Content (Protected after submission)
+          </h2>
+
+          <div className="space-y-1.5">
+            <label htmlFor="edit-qz-title" className="block text-sm font-medium">
+              Quiz title
+            </label>
+            <Input
+              id="edit-qz-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+
           <div className="space-y-1.5">
             <label htmlFor="edit-qz-instructions" className="block text-sm font-medium">
               Instructions
@@ -470,65 +597,64 @@ export function QuizEditForm({
               </span>
             </label>
           </div>
-        </>
-      ) : null}
 
-      {!locked ? (
-        <div className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Select questions ({selectedQuestionIds.length} of {availableQuestions.length})
-            </p>
-            <div className="flex items-center gap-3 text-xs font-medium">
-              <button
-                type="button"
-                onClick={() => setSelectedQuestionIds(availableQuestions.map((q) => q.id))}
-                className="text-[var(--brand-primary)] hover:underline"
-              >
-                Select all
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedQuestionIds([])}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
-              >
-                Clear
-              </button>
+          <div className="space-y-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                Select questions ({selectedQuestionIds.length} of {availableQuestions.length})
+              </p>
+              <div className="flex items-center gap-3 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setSelectedQuestionIds(availableQuestions.map((q) => q.id))}
+                  className="text-[var(--brand-primary)] hover:underline"
+                >
+                  Select all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedQuestionIds([])}
+                  className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div className="max-h-60 space-y-1 overflow-y-auto rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+              {availableQuestions.map((q) => (
+                <label
+                  key={q.id}
+                  className="flex cursor-pointer items-start gap-2.5 rounded-[6px] px-2 py-1.5 text-sm hover:bg-[var(--bg-muted)]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedQuestionIds.includes(q.id)}
+                    onChange={() => toggleQuestion(q.id)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
+                  />
+                  <span className="min-w-0 truncate text-[var(--text-primary)]">
+                    {q.stem.replace(/<[^>]+>/g, "")}{" "}
+                    <span className="text-xs text-[var(--text-muted)]">({q.type})</span>
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
-          <div className="max-h-60 space-y-1 overflow-y-auto rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
-            {availableQuestions.map((q) => (
-              <label
-                key={q.id}
-                className="flex cursor-pointer items-start gap-2.5 rounded-[6px] px-2 py-1.5 text-sm hover:bg-[var(--bg-muted)]"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedQuestionIds.includes(q.id)}
-                  onChange={() => toggleQuestion(q.id)}
-                  className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
-                />
-                <span className="min-w-0 truncate text-[var(--text-primary)]">
-                  {q.stem.replace(/<[^>]+>/g, "")}{" "}
-                  <span className="text-xs text-[var(--text-muted)]">({q.type})</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
+        </section>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={busy}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button type="submit" size="lg" disabled={busy}>
           <Save className="h-4 w-4" aria-hidden="true" />
-          <span>{busy ? "Saving..." : "Save changes"}</span>
+          <span>{busy ? "Saving..." : "Save Changes"}</span>
         </Button>
         <Button
           type="button"
           variant="secondary"
+          size="lg"
           onClick={() => router.push(`/teach/quizzes/${quizId}/preview`)}
         >
-          Cancel
+          Back to Preview
         </Button>
       </div>
     </form>

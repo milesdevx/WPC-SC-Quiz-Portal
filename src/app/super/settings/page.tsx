@@ -11,11 +11,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
-import { SelfRegistrationToggle } from "@/components/super/settings-toggle";
+import { AccessRegistrationPanel } from "@/components/super/access-registration-panel";
 import { Badge } from "@/components/ui/badge";
 import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
-import { isSelfRegistrationEnabled } from "@/lib/auth/settings";
+import {
+  getActiveProgramsForSettings,
+  getAllowedRegistrationProgramIds,
+  isSelfRegistrationEnabled,
+} from "@/lib/auth/settings";
 import { COLLEGE_INFO } from "@/lib/constants";
 import { db } from "@/lib/db";
 
@@ -23,8 +27,17 @@ export const dynamic = "force-dynamic";
 
 export default async function SuperSettingsPage() {
   const session = await requirePageRole(["SUPERADMIN"]);
-  const [selfRegistrationEnabled, userCount, deptCount, auditCount] = await Promise.all([
+  const [
+    selfRegistrationEnabled,
+    allowedProgramIds,
+    activePrograms,
+    userCount,
+    deptCount,
+    auditCount,
+  ] = await Promise.all([
     isSelfRegistrationEnabled(),
+    getAllowedRegistrationProgramIds(),
+    getActiveProgramsForSettings(),
     db.user.count({ where: { archivedAt: null } }),
     db.department.count({ where: { archivedAt: null } }),
     db.auditLog.count(),
@@ -179,13 +192,18 @@ export default async function SuperSettingsPage() {
         <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Access &amp; registration
+              Access &amp; Registration
             </h2>
             <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-              Manage how new student accounts can enter the portal.
+              Manage student registration access and the academic programs available for
+              registration.
             </p>
           </div>
-          <SelfRegistrationToggle initialEnabled={selfRegistrationEnabled} />
+          <AccessRegistrationPanel
+            initialSelfRegistrationEnabled={selfRegistrationEnabled}
+            initialPrograms={activePrograms}
+            initialAllowedProgramIds={allowedProgramIds}
+          />
         </section>
       </div>
     </AppShell>

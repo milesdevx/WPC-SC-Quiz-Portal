@@ -14,6 +14,7 @@ export const csvUserRowSchema = z.object({
   divisionCode: z.string().trim().max(64).optional().or(z.literal("")),
   campusCode: z.string().trim().max(64).optional().or(z.literal("")),
   studyProgramCode: z.string().trim().max(64).optional().or(z.literal("")),
+  levelName: z.string().trim().max(80).optional().or(z.literal("")),
   status: z.enum(["ACTIVE", "SUSPENDED", "PENDING_APPROVAL"]).optional().or(z.literal("")),
 });
 

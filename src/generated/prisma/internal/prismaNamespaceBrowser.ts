@@ -56,6 +56,7 @@ export const ModelName = {
   PasswordResetToken: 'PasswordResetToken',
   AcademicDivision: 'AcademicDivision',
   Campus: 'Campus',
+  CampusAcademicDivision: 'CampusAcademicDivision',
   UserDivisionAssignment: 'UserDivisionAssignment',
   Department: 'Department',
   Program: 'Program',
@@ -114,6 +115,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   fullName: 'fullName',
   fullNameAm: 'fullNameAm',
+  gender: 'gender',
   phone: 'phone',
   passwordHash: 'passwordHash',
   status: 'status',
@@ -200,6 +202,18 @@ export const CampusScalarFieldEnum = {
 export type CampusScalarFieldEnum = (typeof CampusScalarFieldEnum)[keyof typeof CampusScalarFieldEnum]
 
 
+export const CampusAcademicDivisionScalarFieldEnum = {
+  id: 'id',
+  campusId: 'campusId',
+  divisionId: 'divisionId',
+  isEnabled: 'isEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampusAcademicDivisionScalarFieldEnum = (typeof CampusAcademicDivisionScalarFieldEnum)[keyof typeof CampusAcademicDivisionScalarFieldEnum]
+
+
 export const UserDivisionAssignmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -235,6 +249,7 @@ export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof
 export const ProgramScalarFieldEnum = {
   id: 'id',
   divisionId: 'divisionId',
+  campusId: 'campusId',
   departmentId: 'departmentId',
   code: 'code',
   name: 'name',
@@ -251,6 +266,7 @@ export const LevelScalarFieldEnum = {
   id: 'id',
   programId: 'programId',
   name: 'name',
+  kind: 'kind',
   rank: 'rank',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
@@ -262,9 +278,13 @@ export type LevelScalarFieldEnum = (typeof LevelScalarFieldEnum)[keyof typeof Le
 
 export const TermScalarFieldEnum = {
   id: 'id',
+  campusId: 'campusId',
+  divisionId: 'divisionId',
   code: 'code',
   name: 'name',
   nameAm: 'nameAm',
+  academicYear: 'academicYear',
+  semesterNumber: 'semesterNumber',
   startDate: 'startDate',
   endDate: 'endDate',
   isCurrent: 'isCurrent',

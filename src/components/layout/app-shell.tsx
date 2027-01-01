@@ -110,7 +110,7 @@ function getRoleNavSections(role: Role): NavSection[] {
           items: [
             { label: "Dashboard", href: "/teach", icon: "dashboard" },
             { label: "Question Bank", href: "/teach/questions", icon: "courses" },
-            { label: "New Quiz", href: "/teach/quizzes/new", icon: "academic" },
+            { label: "Manage Quiz", href: "/teach/quizzes/new", icon: "academic" },
           ],
         },
       ];
@@ -328,9 +328,9 @@ export function AppShell({
     setSigningOut(true);
     setAccountMenuOpen(false);
     try {
-      await clearAllOfflineExamData();
-      await fetch("/api/v1/auth/logout", { method: "POST" });
-      router.push("/login");
+      await fetch("/api/v1/auth/logout", { method: "POST" }).catch(() => {});
+      await clearAllOfflineExamData().catch(() => {});
+      router.push("/login?reason=signed_out");
       router.refresh();
     } finally {
       setSigningOut(false);

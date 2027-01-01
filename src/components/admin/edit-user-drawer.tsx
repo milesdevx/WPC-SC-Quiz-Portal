@@ -13,6 +13,7 @@ export interface EditableUserRow {
   employeeId: string | null;
   email: string | null;
   fullName: string;
+  gender: string | null;
   status: string;
   hasGlobalAccess: boolean;
   lockedUntil: string | null;
@@ -84,6 +85,7 @@ export function EditUserDrawer({
 }) {
   const [fullName, setFullName] = useState(user.fullName);
   const [username, setUsername] = useState(user.username ?? "");
+  const [gender, setGender] = useState(user.gender ?? "");
   const [email, setEmail] = useState(user.email ?? "");
   const [studentId, setStudentId] = useState(user.studentId ?? "");
   const [employeeId, setEmployeeId] = useState(user.employeeId ?? "");
@@ -161,6 +163,7 @@ export function EditUserDrawer({
         body: JSON.stringify({
           fullName: fullName.trim(),
           username: username.trim() || null,
+          gender: gender || null,
           email: email.trim() || null,
           studentId: studentId.trim() || null,
           employeeId: employeeId.trim() || null,
@@ -353,6 +356,31 @@ export function EditUserDrawer({
                   <option value="PENDING_APPROVAL">Pending approval</option>
                 </select>
               </div>
+
+              <div className="space-y-1 sm:col-span-2">
+                <label
+                  htmlFor="edit-gender"
+                  className="text-xs font-medium text-[var(--text-primary)]"
+                >
+                  Gender (optional)
+                </label>
+                <select
+                  id="edit-gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+                >
+                  <option value="">Unspecified</option>
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                </select>
+                {role === "INSTRUCTOR" ? (
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Used to display the exam companion name: Male → ፈታኝ, Female → ፈቷኛ, Unspecified →
+                    WPTC AI.
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             <div className="border-t border-[var(--border-subtle)] pt-4">
@@ -390,7 +418,7 @@ export function EditUserDrawer({
                       <option value="">None</option>
                       {divisions.map((d) => (
                         <option key={d.id} value={d.id}>
-                          {d.shortName} ({d.code})
+                          {d.shortName}
                         </option>
                       ))}
                     </select>

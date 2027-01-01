@@ -6,7 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boolean }) {
+export function SelfRegistrationToggle({
+  initialEnabled,
+  onChange,
+}: {
+  initialEnabled: boolean;
+  onChange?: (enabled: boolean) => void;
+}) {
   const [enabled, setEnabled] = useState(initialEnabled);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,11 +35,13 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
         setError(data?.error?.message ?? "Could not update setting.");
         return;
       }
-      setEnabled(Boolean(data.selfRegistrationEnabled));
+      const nextEnabled = Boolean(data.selfRegistrationEnabled);
+      setEnabled(nextEnabled);
+      onChange?.(nextEnabled);
       setMessage(
-        data.selfRegistrationEnabled
-          ? "Student self-registration is now enabled. New accounts still require admin approval."
-          : "Student self-registration is now disabled. Only administrators can create accounts.",
+        nextEnabled
+          ? "Student Self-Registration is now enabled. New accounts still require admin approval."
+          : "Student Self-Registration is now disabled. Only authorized administrators can create student accounts.",
       );
     } catch {
       setError("Network error. Please try again.");
@@ -71,7 +79,7 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
           <div className="max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-semibold text-[var(--text-primary)]">
-                Student self-registration
+                Student Self-Registration
               </p>
               <Badge tone={enabled ? "success" : "neutral"}>
                 {enabled ? "Enabled" : "Disabled"}
@@ -79,8 +87,8 @@ export function SelfRegistrationToggle({ initialEnabled }: { initialEnabled: boo
             </div>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
               {enabled
-                ? "Students can submit registration requests publicly. New accounts remain pending until approved by an administrator."
-                : "When off, the public registration page is closed and only administrators can create accounts."}
+                ? "Students can submit registration requests publicly for authorized programs. New accounts remain pending until approved by an administrator."
+                : "When disabled, the public registration page is closed, and only authorized administrators can create student accounts."}
             </p>
           </div>
         </div>

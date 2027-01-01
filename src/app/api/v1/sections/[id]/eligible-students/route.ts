@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/api-error";
 import { requireApiRole } from "@/lib/auth/api-guard";
-import { canAccessDepartmentScoped } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -20,22 +20,22 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     where: { id: sectionId },
     select: {
       id: true,
-      course: { select: { departmentId: true, divisionId: true } },
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only view eligible students in your authorized division and department.",
+      "You can only view eligible students in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -51,6 +51,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     archivedAt: null,
     status: "ACTIVE" as const,
     ...(section.course.divisionId ? { divisionId: section.course.divisionId } : {}),
+    ...(section.course.campusId ? { campusId: section.course.campusId } : {}),
     ...(departmentId ? { departmentId } : {}),
     ...(programId ? { programId } : {}),
     ...(q

@@ -3,7 +3,11 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartmentScoped, divisionPrismaFilter } from "@/lib/auth/permissions";
+import {
+  campusPrismaFilter,
+  canAccessAcademicScope,
+  divisionPrismaFilter,
+} from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createCourseSchema = z.object({
@@ -39,7 +43,7 @@ export async function GET(request: Request) {
   const where = {
     archivedAt: null,
     ...divisionPrismaFilter(auth.session.user, divisionId),
-    ...(campusId ? { campusId } : {}),
+    ...campusPrismaFilter(auth.session.user, campusId),
     ...(enforcedDeptId ? { departmentId: enforcedDeptId } : {}),
     ...(q
       ? {
@@ -99,12 +103,40 @@ export async function POST(request: Request) {
   });
   if (!dept) return apiError(404, "NOT_FOUND", "Department not found.");
 
-  if (!canAccessDepartmentScoped(auth.session.user, dept.id, dept.divisionId)) {
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: dept.campusId,
+      divisionId: dept.divisionId,
+      departmentId: dept.id,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only create courses in your authorized division and department.",
+      "You can only create courses in your authorized campus, academic structure, and department.",
     );
+  }
+
+  if (parsed.data.programId) {
+    const program = await db.program.findUnique({
+      where: { id: parsed.data.programId },
+      select: { id: true, departmentId: true, campusId: true, divisionId: true },
+    });
+    if (!program) return apiError(404, "NOT_FOUND", "Selected program not found.");
+    if (program.departmentId !== dept.id) {
+      return apiError(
+        400,
+        "VALIDATION_ERROR",
+        "Selected program does not belong to the chosen department.",
+      );
+    }
+    if (dept.campusId && program.campusId && program.campusId !== dept.campusId) {
+      return apiError(
+        400,
+        "VALIDATION_ERROR",
+        "Selected program belongs to a different campus than the department.",
+      );
+    }
   }
 
   const existing = await db.course.findUnique({ where: { code: parsed.data.code } });

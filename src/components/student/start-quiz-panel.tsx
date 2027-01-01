@@ -70,7 +70,7 @@ export function StartQuizPanel({
         </p>
         <Button size="lg" onClick={() => setShowConfirm(true)}>
           <Play className="h-4 w-4" aria-hidden="true" />
-          <span>{hasActiveAttempt ? "Continue Attempt" : "Start Quiz"}</span>
+          <span>{hasActiveAttempt ? "Resume Quiz" : "Start Quiz"}</span>
         </Button>
       </div>
 
@@ -189,7 +189,7 @@ export function StartQuizPanel({
                 <Button type="submit" disabled={busy}>
                   <Play className="h-4 w-4" aria-hidden="true" />
                   <span>
-                    {busy ? "Starting..." : hasActiveAttempt ? "Resume now" : "Start attempt"}
+                    {busy ? "Resuming..." : hasActiveAttempt ? "Resume Quiz" : "Start attempt"}
                   </span>
                 </Button>
               </div>

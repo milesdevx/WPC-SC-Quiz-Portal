@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartmentScoped } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { parseCsvRecords } from "@/lib/csv-import";
 import { db } from "@/lib/db";
 
@@ -40,23 +40,25 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       code: true,
       name: true,
       capacity: true,
-      course: { select: { code: true, title: true, departmentId: true, divisionId: true } },
+      course: {
+        select: { code: true, title: true, departmentId: true, divisionId: true, campusId: true },
+      },
       term: { select: { code: true, name: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only view enrollments in your authorized division and department.",
+      "You can only view enrollments in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -113,22 +115,22 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     select: {
       id: true,
       capacity: true,
-      course: { select: { departmentId: true, divisionId: true, code: true } },
+      course: { select: { departmentId: true, divisionId: true, campusId: true, code: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only enroll students in your authorized division and department.",
+      "You can only enroll students in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -143,6 +145,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!parsed.success) return zodValidationError(parsed.error);
 
   const divisionScope = section.course.divisionId ? { divisionId: section.course.divisionId } : {};
+  const campusScope = section.course.campusId ? { campusId: section.course.campusId } : {};
 
   let students: Array<{ id: string }> = [];
 
@@ -154,6 +157,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         archivedAt: null,
         status: "ACTIVE",
         ...divisionScope,
+        ...campusScope,
       },
       select: { id: true },
     });
@@ -166,6 +170,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         departmentId: parsed.data.departmentId,
         ...(parsed.data.programId ? { programId: parsed.data.programId } : {}),
         ...divisionScope,
+        ...campusScope,
       },
       select: { id: true },
     });
@@ -192,6 +197,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         role: "STUDENT",
         archivedAt: null,
         ...divisionScope,
+        ...campusScope,
         OR: identifiers.flatMap((id) => [
           { studentId: { equals: id, mode: "insensitive" as const } },
           { username: { equals: id, mode: "insensitive" as const } },
@@ -206,7 +212,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return apiError(
       404,
       "NOT_FOUND",
-      "No matching eligible student accounts were found in this division.",
+      "No matching eligible student accounts were found in this campus and academic structure.",
     );
   }
 
@@ -286,21 +292,24 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const section = await db.section.findUnique({
     where: { id: sectionId },
-    select: { id: true, course: { select: { departmentId: true, divisionId: true } } },
+    select: {
+      id: true,
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
+    },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only remove enrollments in your authorized division and department.",
+      "You can only remove enrollments in your authorized campus, academic structure, and department.",
     );
   }
 

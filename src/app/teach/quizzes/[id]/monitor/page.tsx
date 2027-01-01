@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { LiveMonitorClient } from "@/components/teach/live-monitor-client";
 import { requirePageRole } from "@/lib/auth/guards";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
@@ -9,7 +10,7 @@ import { instructorOwnsCourse } from "@/lib/question-validation";
 export const dynamic = "force-dynamic";
 
 export default async function QuizMonitorPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await requirePageRole(["INSTRUCTOR", "DEPT_HEAD"]);
+  const session = await requirePageRole(["SUPERADMIN", "ADMIN", "DEPT_HEAD", "INSTRUCTOR"]);
   const { id } = await params;
 
   const quiz = await db.quiz.findUnique({
@@ -18,7 +19,9 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
       id: true,
       title: true,
       courseId: true,
-      course: { select: { code: true, departmentId: true } },
+      course: {
+        select: { code: true, title: true, departmentId: true, divisionId: true, campusId: true },
+      },
       assignments: { select: { sectionId: true } },
       attempts: {
         orderBy: { startedAt: "desc" },
@@ -27,7 +30,13 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
           status: true,
           deadlineAt: true,
           submittedAt: true,
+          lastActivityAt: true,
           student: { select: { fullName: true, studentId: true } },
+          events: {
+            orderBy: { occurredAt: "desc" },
+            take: 50,
+            select: { id: true, eventType: true, occurredAt: true, metadataJson: true },
+          },
           _count: { select: { answers: true, events: true } },
         },
       },
@@ -39,9 +48,30 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
     if (!(await instructorOwnsCourse(session.user.id, quiz.courseId))) {
       redirect("/forbidden");
     }
-  } else if (quiz.course.departmentId !== session.user.departmentId) {
+  } else if (
+    !canAccessAcademicScope(session.user, {
+      campusId: quiz.course.campusId,
+      divisionId: quiz.course.divisionId,
+      departmentId: quiz.course.departmentId,
+    })
+  ) {
     redirect("/forbidden");
   }
+
+  const switchCounts =
+    quiz.attempts.length > 0
+      ? await db.attemptEvent.groupBy({
+          by: ["attemptId"],
+          where: {
+            attemptId: { in: quiz.attempts.map((a) => a.id) },
+            eventType: { in: ["TAB_SWITCH", "WINDOW_BLUR"] },
+          },
+          _count: { _all: true },
+        })
+      : [];
+  const switchMap = new Map(switchCounts.map((s) => [s.attemptId, s._count._all]));
+
+  const courseLabel = `${quiz.course.code} — ${quiz.course.title}`;
 
   return (
     <AppShell
@@ -54,24 +84,37 @@ export default async function QuizMonitorPage({ params }: { params: Promise<{ id
         studentId: session.user.studentId,
       }}
       breadcrumbs={[
-        { label: "Instructor", href: "/teach" },
+        {
+          label: session.user.role === "INSTRUCTOR" ? "Instructor" : "Monitor",
+          href: session.user.role === "INSTRUCTOR" ? "/teach" : "/admin",
+        },
         { label: quiz.title, href: `/teach/quizzes/${quiz.id}/preview` },
         { label: "Live monitor" },
       ]}
     >
-      <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
         <h1 className="text-xl font-semibold text-[var(--text-primary)]">
           Live monitor: {quiz.title}
         </h1>
         <p className="mt-1 mb-6 text-sm text-[var(--text-secondary)]">
-          Real-time Server-Sent Events feed ({quiz.course.code}).
+          Real-time Server-Sent Events feed ({courseLabel}). Tab-switch counts are activity signals
+          and do not automatically indicate misconduct.
         </p>
         <LiveMonitorClient
           quizId={quiz.id}
+          courseLabel={courseLabel}
+          quizTitle={quiz.title}
           initialAttempts={quiz.attempts.map((a) => ({
             ...a,
             deadlineAt: a.deadlineAt.toISOString(),
             submittedAt: a.submittedAt ? a.submittedAt.toISOString() : null,
+            lastActivityAt: a.lastActivityAt.toISOString(),
+            tabSwitchCount: switchMap.get(a.id) ?? 0,
+            events: a.events.map((ev) => ({
+              id: ev.id,
+              eventType: ev.eventType,
+              occurredAt: ev.occurredAt.toISOString(),
+            })),
           }))}
         />
       </div>

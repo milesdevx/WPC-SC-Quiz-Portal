@@ -23,7 +23,6 @@ import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
 import { COLLEGE_INFO } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { redirectIfActiveExam } from "@/lib/exam-active-guard";
 
 const uuidSchema = z.string().uuid();
 
@@ -57,7 +56,6 @@ export default async function StudentQuizStartPage({
   params: Promise<{ id: string }>;
 }) {
   const session = await requirePageRole(["STUDENT"]);
-  await redirectIfActiveExam(session.user.id);
   const { id } = await params;
 
   const userProp = {

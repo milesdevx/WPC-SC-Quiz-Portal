@@ -37,6 +37,21 @@ export async function GET() {
           location: true,
         },
       },
+      campusOfferings: {
+        where: { isEnabled: true, campus: { archivedAt: null, isActive: true } },
+        orderBy: { campus: { code: "asc" } },
+        select: {
+          isEnabled: true,
+          campus: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              location: true,
+            },
+          },
+        },
+      },
     },
   });
 

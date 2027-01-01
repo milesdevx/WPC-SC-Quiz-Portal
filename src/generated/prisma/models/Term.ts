@@ -20,15 +20,29 @@ export type TermModel = runtime.Types.Result.DefaultSelection<Prisma.$TermPayloa
 
 export type AggregateTerm = {
   _count: TermCountAggregateOutputType | null
+  _avg: TermAvgAggregateOutputType | null
+  _sum: TermSumAggregateOutputType | null
   _min: TermMinAggregateOutputType | null
   _max: TermMaxAggregateOutputType | null
 }
 
+export type TermAvgAggregateOutputType = {
+  semesterNumber: number | null
+}
+
+export type TermSumAggregateOutputType = {
+  semesterNumber: number | null
+}
+
 export type TermMinAggregateOutputType = {
   id: string | null
+  campusId: string | null
+  divisionId: string | null
   code: string | null
   name: string | null
   nameAm: string | null
+  academicYear: string | null
+  semesterNumber: number | null
   startDate: Date | null
   endDate: Date | null
   isCurrent: boolean | null
@@ -39,9 +53,13 @@ export type TermMinAggregateOutputType = {
 
 export type TermMaxAggregateOutputType = {
   id: string | null
+  campusId: string | null
+  divisionId: string | null
   code: string | null
   name: string | null
   nameAm: string | null
+  academicYear: string | null
+  semesterNumber: number | null
   startDate: Date | null
   endDate: Date | null
   isCurrent: boolean | null
@@ -52,9 +70,13 @@ export type TermMaxAggregateOutputType = {
 
 export type TermCountAggregateOutputType = {
   id: number
+  campusId: number
+  divisionId: number
   code: number
   name: number
   nameAm: number
+  academicYear: number
+  semesterNumber: number
   startDate: number
   endDate: number
   isCurrent: number
@@ -65,11 +87,23 @@ export type TermCountAggregateOutputType = {
 }
 
 
+export type TermAvgAggregateInputType = {
+  semesterNumber?: true
+}
+
+export type TermSumAggregateInputType = {
+  semesterNumber?: true
+}
+
 export type TermMinAggregateInputType = {
   id?: true
+  campusId?: true
+  divisionId?: true
   code?: true
   name?: true
   nameAm?: true
+  academicYear?: true
+  semesterNumber?: true
   startDate?: true
   endDate?: true
   isCurrent?: true
@@ -80,9 +114,13 @@ export type TermMinAggregateInputType = {
 
 export type TermMaxAggregateInputType = {
   id?: true
+  campusId?: true
+  divisionId?: true
   code?: true
   name?: true
   nameAm?: true
+  academicYear?: true
+  semesterNumber?: true
   startDate?: true
   endDate?: true
   isCurrent?: true
@@ -93,9 +131,13 @@ export type TermMaxAggregateInputType = {
 
 export type TermCountAggregateInputType = {
   id?: true
+  campusId?: true
+  divisionId?: true
   code?: true
   name?: true
   nameAm?: true
+  academicYear?: true
+  semesterNumber?: true
   startDate?: true
   endDate?: true
   isCurrent?: true
@@ -143,6 +185,18 @@ export type TermAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TermAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TermSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TermMinAggregateInputType
@@ -173,15 +227,21 @@ export type TermGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TermCountAggregateInputType | true
+  _avg?: TermAvgAggregateInputType
+  _sum?: TermSumAggregateInputType
   _min?: TermMinAggregateInputType
   _max?: TermMaxAggregateInputType
 }
 
 export type TermGroupByOutputType = {
   id: string
+  campusId: string | null
+  divisionId: string | null
   code: string
   name: string
   nameAm: string | null
+  academicYear: string | null
+  semesterNumber: number | null
   startDate: Date
   endDate: Date
   isCurrent: boolean
@@ -189,6 +249,8 @@ export type TermGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: TermCountAggregateOutputType | null
+  _avg: TermAvgAggregateOutputType | null
+  _sum: TermSumAggregateOutputType | null
   _min: TermMinAggregateOutputType | null
   _max: TermMaxAggregateOutputType | null
 }
@@ -213,29 +275,41 @@ export type TermWhereInput = {
   OR?: Prisma.TermWhereInput[]
   NOT?: Prisma.TermWhereInput | Prisma.TermWhereInput[]
   id?: Prisma.UuidFilter<"Term"> | string
+  campusId?: Prisma.UuidNullableFilter<"Term"> | string | null
+  divisionId?: Prisma.UuidNullableFilter<"Term"> | string | null
   code?: Prisma.StringFilter<"Term"> | string
   name?: Prisma.StringFilter<"Term"> | string
   nameAm?: Prisma.StringNullableFilter<"Term"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"Term"> | string | null
+  semesterNumber?: Prisma.IntNullableFilter<"Term"> | number | null
   startDate?: Prisma.DateTimeFilter<"Term"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Term"> | Date | string
   isCurrent?: Prisma.BoolFilter<"Term"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Term"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Term"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Term"> | Date | string
+  campus?: Prisma.XOR<Prisma.CampusNullableScalarRelationFilter, Prisma.CampusWhereInput> | null
+  division?: Prisma.XOR<Prisma.AcademicDivisionNullableScalarRelationFilter, Prisma.AcademicDivisionWhereInput> | null
   sections?: Prisma.SectionListRelationFilter
 }
 
 export type TermOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  campusId?: Prisma.SortOrderInput | Prisma.SortOrder
+  divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameAm?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  semesterNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  campus?: Prisma.CampusOrderByWithRelationInput
+  division?: Prisma.AcademicDivisionOrderByWithRelationInput
   sections?: Prisma.SectionOrderByRelationAggregateInput
 }
 
@@ -245,22 +319,32 @@ export type TermWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.TermWhereInput | Prisma.TermWhereInput[]
   OR?: Prisma.TermWhereInput[]
   NOT?: Prisma.TermWhereInput | Prisma.TermWhereInput[]
+  campusId?: Prisma.UuidNullableFilter<"Term"> | string | null
+  divisionId?: Prisma.UuidNullableFilter<"Term"> | string | null
   name?: Prisma.StringFilter<"Term"> | string
   nameAm?: Prisma.StringNullableFilter<"Term"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"Term"> | string | null
+  semesterNumber?: Prisma.IntNullableFilter<"Term"> | number | null
   startDate?: Prisma.DateTimeFilter<"Term"> | Date | string
   endDate?: Prisma.DateTimeFilter<"Term"> | Date | string
   isCurrent?: Prisma.BoolFilter<"Term"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Term"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Term"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Term"> | Date | string
+  campus?: Prisma.XOR<Prisma.CampusNullableScalarRelationFilter, Prisma.CampusWhereInput> | null
+  division?: Prisma.XOR<Prisma.AcademicDivisionNullableScalarRelationFilter, Prisma.AcademicDivisionWhereInput> | null
   sections?: Prisma.SectionListRelationFilter
 }, "id" | "code">
 
 export type TermOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  campusId?: Prisma.SortOrderInput | Prisma.SortOrder
+  divisionId?: Prisma.SortOrderInput | Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameAm?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  semesterNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
@@ -268,8 +352,10 @@ export type TermOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TermCountOrderByAggregateInput
+  _avg?: Prisma.TermAvgOrderByAggregateInput
   _max?: Prisma.TermMaxOrderByAggregateInput
   _min?: Prisma.TermMinOrderByAggregateInput
+  _sum?: Prisma.TermSumOrderByAggregateInput
 }
 
 export type TermScalarWhereWithAggregatesInput = {
@@ -277,9 +363,13 @@ export type TermScalarWhereWithAggregatesInput = {
   OR?: Prisma.TermScalarWhereWithAggregatesInput[]
   NOT?: Prisma.TermScalarWhereWithAggregatesInput | Prisma.TermScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Term"> | string
+  campusId?: Prisma.UuidNullableWithAggregatesFilter<"Term"> | string | null
+  divisionId?: Prisma.UuidNullableWithAggregatesFilter<"Term"> | string | null
   code?: Prisma.StringWithAggregatesFilter<"Term"> | string
   name?: Prisma.StringWithAggregatesFilter<"Term"> | string
   nameAm?: Prisma.StringNullableWithAggregatesFilter<"Term"> | string | null
+  academicYear?: Prisma.StringNullableWithAggregatesFilter<"Term"> | string | null
+  semesterNumber?: Prisma.IntNullableWithAggregatesFilter<"Term"> | number | null
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Term"> | Date | string
   endDate?: Prisma.DateTimeWithAggregatesFilter<"Term"> | Date | string
   isCurrent?: Prisma.BoolWithAggregatesFilter<"Term"> | boolean
@@ -293,20 +383,28 @@ export type TermCreateInput = {
   code: string
   name: string
   nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
   startDate: Date | string
   endDate: Date | string
   isCurrent?: boolean
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campus?: Prisma.CampusCreateNestedOneWithoutTermsInput
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutTermsInput
   sections?: Prisma.SectionCreateNestedManyWithoutTermInput
 }
 
 export type TermUncheckedCreateInput = {
   id?: string
+  campusId?: string | null
+  divisionId?: string | null
   code: string
   name: string
   nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
   startDate: Date | string
   endDate: Date | string
   isCurrent?: boolean
@@ -321,20 +419,28 @@ export type TermUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campus?: Prisma.CampusUpdateOneWithoutTermsNestedInput
+  division?: Prisma.AcademicDivisionUpdateOneWithoutTermsNestedInput
   sections?: Prisma.SectionUpdateManyWithoutTermNestedInput
 }
 
 export type TermUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -346,9 +452,13 @@ export type TermUncheckedUpdateInput = {
 
 export type TermCreateManyInput = {
   id?: string
+  campusId?: string | null
+  divisionId?: string | null
   code: string
   name: string
   nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
   startDate: Date | string
   endDate: Date | string
   isCurrent?: boolean
@@ -362,6 +472,8 @@ export type TermUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -372,9 +484,13 @@ export type TermUpdateManyMutationInput = {
 
 export type TermUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -383,11 +499,25 @@ export type TermUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type TermListRelationFilter = {
+  every?: Prisma.TermWhereInput
+  some?: Prisma.TermWhereInput
+  none?: Prisma.TermWhereInput
+}
+
+export type TermOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type TermCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameAm?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  semesterNumber?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
@@ -396,11 +526,19 @@ export type TermCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type TermAvgOrderByAggregateInput = {
+  semesterNumber?: Prisma.SortOrder
+}
+
 export type TermMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameAm?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  semesterNumber?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
@@ -411,9 +549,13 @@ export type TermMaxOrderByAggregateInput = {
 
 export type TermMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  campusId?: Prisma.SortOrder
+  divisionId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   nameAm?: Prisma.SortOrder
+  academicYear?: Prisma.SortOrder
+  semesterNumber?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
@@ -422,9 +564,105 @@ export type TermMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type TermSumOrderByAggregateInput = {
+  semesterNumber?: Prisma.SortOrder
+}
+
 export type TermScalarRelationFilter = {
   is?: Prisma.TermWhereInput
   isNot?: Prisma.TermWhereInput
+}
+
+export type TermCreateNestedManyWithoutDivisionInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput> | Prisma.TermCreateWithoutDivisionInput[] | Prisma.TermUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutDivisionInput | Prisma.TermCreateOrConnectWithoutDivisionInput[]
+  createMany?: Prisma.TermCreateManyDivisionInputEnvelope
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+}
+
+export type TermUncheckedCreateNestedManyWithoutDivisionInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput> | Prisma.TermCreateWithoutDivisionInput[] | Prisma.TermUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutDivisionInput | Prisma.TermCreateOrConnectWithoutDivisionInput[]
+  createMany?: Prisma.TermCreateManyDivisionInputEnvelope
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+}
+
+export type TermUpdateManyWithoutDivisionNestedInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput> | Prisma.TermCreateWithoutDivisionInput[] | Prisma.TermUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutDivisionInput | Prisma.TermCreateOrConnectWithoutDivisionInput[]
+  upsert?: Prisma.TermUpsertWithWhereUniqueWithoutDivisionInput | Prisma.TermUpsertWithWhereUniqueWithoutDivisionInput[]
+  createMany?: Prisma.TermCreateManyDivisionInputEnvelope
+  set?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  disconnect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  delete?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  update?: Prisma.TermUpdateWithWhereUniqueWithoutDivisionInput | Prisma.TermUpdateWithWhereUniqueWithoutDivisionInput[]
+  updateMany?: Prisma.TermUpdateManyWithWhereWithoutDivisionInput | Prisma.TermUpdateManyWithWhereWithoutDivisionInput[]
+  deleteMany?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+}
+
+export type TermUncheckedUpdateManyWithoutDivisionNestedInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput> | Prisma.TermCreateWithoutDivisionInput[] | Prisma.TermUncheckedCreateWithoutDivisionInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutDivisionInput | Prisma.TermCreateOrConnectWithoutDivisionInput[]
+  upsert?: Prisma.TermUpsertWithWhereUniqueWithoutDivisionInput | Prisma.TermUpsertWithWhereUniqueWithoutDivisionInput[]
+  createMany?: Prisma.TermCreateManyDivisionInputEnvelope
+  set?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  disconnect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  delete?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  update?: Prisma.TermUpdateWithWhereUniqueWithoutDivisionInput | Prisma.TermUpdateWithWhereUniqueWithoutDivisionInput[]
+  updateMany?: Prisma.TermUpdateManyWithWhereWithoutDivisionInput | Prisma.TermUpdateManyWithWhereWithoutDivisionInput[]
+  deleteMany?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+}
+
+export type TermCreateNestedManyWithoutCampusInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput> | Prisma.TermCreateWithoutCampusInput[] | Prisma.TermUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutCampusInput | Prisma.TermCreateOrConnectWithoutCampusInput[]
+  createMany?: Prisma.TermCreateManyCampusInputEnvelope
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+}
+
+export type TermUncheckedCreateNestedManyWithoutCampusInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput> | Prisma.TermCreateWithoutCampusInput[] | Prisma.TermUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutCampusInput | Prisma.TermCreateOrConnectWithoutCampusInput[]
+  createMany?: Prisma.TermCreateManyCampusInputEnvelope
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+}
+
+export type TermUpdateManyWithoutCampusNestedInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput> | Prisma.TermCreateWithoutCampusInput[] | Prisma.TermUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutCampusInput | Prisma.TermCreateOrConnectWithoutCampusInput[]
+  upsert?: Prisma.TermUpsertWithWhereUniqueWithoutCampusInput | Prisma.TermUpsertWithWhereUniqueWithoutCampusInput[]
+  createMany?: Prisma.TermCreateManyCampusInputEnvelope
+  set?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  disconnect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  delete?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  update?: Prisma.TermUpdateWithWhereUniqueWithoutCampusInput | Prisma.TermUpdateWithWhereUniqueWithoutCampusInput[]
+  updateMany?: Prisma.TermUpdateManyWithWhereWithoutCampusInput | Prisma.TermUpdateManyWithWhereWithoutCampusInput[]
+  deleteMany?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+}
+
+export type TermUncheckedUpdateManyWithoutCampusNestedInput = {
+  create?: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput> | Prisma.TermCreateWithoutCampusInput[] | Prisma.TermUncheckedCreateWithoutCampusInput[]
+  connectOrCreate?: Prisma.TermCreateOrConnectWithoutCampusInput | Prisma.TermCreateOrConnectWithoutCampusInput[]
+  upsert?: Prisma.TermUpsertWithWhereUniqueWithoutCampusInput | Prisma.TermUpsertWithWhereUniqueWithoutCampusInput[]
+  createMany?: Prisma.TermCreateManyCampusInputEnvelope
+  set?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  disconnect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  delete?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  connect?: Prisma.TermWhereUniqueInput | Prisma.TermWhereUniqueInput[]
+  update?: Prisma.TermUpdateWithWhereUniqueWithoutCampusInput | Prisma.TermUpdateWithWhereUniqueWithoutCampusInput[]
+  updateMany?: Prisma.TermUpdateManyWithWhereWithoutCampusInput | Prisma.TermUpdateManyWithWhereWithoutCampusInput[]
+  deleteMany?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type TermCreateNestedOneWithoutSectionsInput = {
@@ -441,24 +679,172 @@ export type TermUpdateOneRequiredWithoutSectionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TermUpdateToOneWithWhereWithoutSectionsInput, Prisma.TermUpdateWithoutSectionsInput>, Prisma.TermUncheckedUpdateWithoutSectionsInput>
 }
 
-export type TermCreateWithoutSectionsInput = {
+export type TermCreateWithoutDivisionInput = {
   id?: string
   code: string
   name: string
   nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
   startDate: Date | string
   endDate: Date | string
   isCurrent?: boolean
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campus?: Prisma.CampusCreateNestedOneWithoutTermsInput
+  sections?: Prisma.SectionCreateNestedManyWithoutTermInput
 }
 
-export type TermUncheckedCreateWithoutSectionsInput = {
+export type TermUncheckedCreateWithoutDivisionInput = {
+  id?: string
+  campusId?: string | null
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutTermInput
+}
+
+export type TermCreateOrConnectWithoutDivisionInput = {
+  where: Prisma.TermWhereUniqueInput
+  create: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput>
+}
+
+export type TermCreateManyDivisionInputEnvelope = {
+  data: Prisma.TermCreateManyDivisionInput | Prisma.TermCreateManyDivisionInput[]
+  skipDuplicates?: boolean
+}
+
+export type TermUpsertWithWhereUniqueWithoutDivisionInput = {
+  where: Prisma.TermWhereUniqueInput
+  update: Prisma.XOR<Prisma.TermUpdateWithoutDivisionInput, Prisma.TermUncheckedUpdateWithoutDivisionInput>
+  create: Prisma.XOR<Prisma.TermCreateWithoutDivisionInput, Prisma.TermUncheckedCreateWithoutDivisionInput>
+}
+
+export type TermUpdateWithWhereUniqueWithoutDivisionInput = {
+  where: Prisma.TermWhereUniqueInput
+  data: Prisma.XOR<Prisma.TermUpdateWithoutDivisionInput, Prisma.TermUncheckedUpdateWithoutDivisionInput>
+}
+
+export type TermUpdateManyWithWhereWithoutDivisionInput = {
+  where: Prisma.TermScalarWhereInput
+  data: Prisma.XOR<Prisma.TermUpdateManyMutationInput, Prisma.TermUncheckedUpdateManyWithoutDivisionInput>
+}
+
+export type TermScalarWhereInput = {
+  AND?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+  OR?: Prisma.TermScalarWhereInput[]
+  NOT?: Prisma.TermScalarWhereInput | Prisma.TermScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Term"> | string
+  campusId?: Prisma.UuidNullableFilter<"Term"> | string | null
+  divisionId?: Prisma.UuidNullableFilter<"Term"> | string | null
+  code?: Prisma.StringFilter<"Term"> | string
+  name?: Prisma.StringFilter<"Term"> | string
+  nameAm?: Prisma.StringNullableFilter<"Term"> | string | null
+  academicYear?: Prisma.StringNullableFilter<"Term"> | string | null
+  semesterNumber?: Prisma.IntNullableFilter<"Term"> | number | null
+  startDate?: Prisma.DateTimeFilter<"Term"> | Date | string
+  endDate?: Prisma.DateTimeFilter<"Term"> | Date | string
+  isCurrent?: Prisma.BoolFilter<"Term"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"Term"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"Term"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Term"> | Date | string
+}
+
+export type TermCreateWithoutCampusInput = {
   id?: string
   code: string
   name: string
   nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutTermsInput
+  sections?: Prisma.SectionCreateNestedManyWithoutTermInput
+}
+
+export type TermUncheckedCreateWithoutCampusInput = {
+  id?: string
+  divisionId?: string | null
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.SectionUncheckedCreateNestedManyWithoutTermInput
+}
+
+export type TermCreateOrConnectWithoutCampusInput = {
+  where: Prisma.TermWhereUniqueInput
+  create: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput>
+}
+
+export type TermCreateManyCampusInputEnvelope = {
+  data: Prisma.TermCreateManyCampusInput | Prisma.TermCreateManyCampusInput[]
+  skipDuplicates?: boolean
+}
+
+export type TermUpsertWithWhereUniqueWithoutCampusInput = {
+  where: Prisma.TermWhereUniqueInput
+  update: Prisma.XOR<Prisma.TermUpdateWithoutCampusInput, Prisma.TermUncheckedUpdateWithoutCampusInput>
+  create: Prisma.XOR<Prisma.TermCreateWithoutCampusInput, Prisma.TermUncheckedCreateWithoutCampusInput>
+}
+
+export type TermUpdateWithWhereUniqueWithoutCampusInput = {
+  where: Prisma.TermWhereUniqueInput
+  data: Prisma.XOR<Prisma.TermUpdateWithoutCampusInput, Prisma.TermUncheckedUpdateWithoutCampusInput>
+}
+
+export type TermUpdateManyWithWhereWithoutCampusInput = {
+  where: Prisma.TermScalarWhereInput
+  data: Prisma.XOR<Prisma.TermUpdateManyMutationInput, Prisma.TermUncheckedUpdateManyWithoutCampusInput>
+}
+
+export type TermCreateWithoutSectionsInput = {
+  id?: string
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campus?: Prisma.CampusCreateNestedOneWithoutTermsInput
+  division?: Prisma.AcademicDivisionCreateNestedOneWithoutTermsInput
+}
+
+export type TermUncheckedCreateWithoutSectionsInput = {
+  id?: string
+  campusId?: string | null
+  divisionId?: string | null
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
   startDate: Date | string
   endDate: Date | string
   isCurrent?: boolean
@@ -488,6 +874,27 @@ export type TermUpdateWithoutSectionsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campus?: Prisma.CampusUpdateOneWithoutTermsNestedInput
+  division?: Prisma.AcademicDivisionUpdateOneWithoutTermsNestedInput
+}
+
+export type TermUncheckedUpdateWithoutSectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -496,11 +903,130 @@ export type TermUpdateWithoutSectionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type TermUncheckedUpdateWithoutSectionsInput = {
+export type TermCreateManyDivisionInput = {
+  id?: string
+  campusId?: string | null
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TermUpdateWithoutDivisionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campus?: Prisma.CampusUpdateOneWithoutTermsNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutTermNestedInput
+}
+
+export type TermUncheckedUpdateWithoutDivisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutTermNestedInput
+}
+
+export type TermUncheckedUpdateManyWithoutDivisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  campusId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TermCreateManyCampusInput = {
+  id?: string
+  divisionId?: string | null
+  code: string
+  name: string
+  nameAm?: string | null
+  academicYear?: string | null
+  semesterNumber?: number | null
+  startDate: Date | string
+  endDate: Date | string
+  isCurrent?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TermUpdateWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  division?: Prisma.AcademicDivisionUpdateOneWithoutTermsNestedInput
+  sections?: Prisma.SectionUpdateManyWithoutTermNestedInput
+}
+
+export type TermUncheckedUpdateWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.SectionUncheckedUpdateManyWithoutTermNestedInput
+}
+
+export type TermUncheckedUpdateManyWithoutCampusInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  divisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  semesterNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -542,50 +1068,72 @@ export type TermCountOutputTypeCountSectionsArgs<ExtArgs extends runtime.Types.E
 
 export type TermSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  campusId?: boolean
+  divisionId?: boolean
   code?: boolean
   name?: boolean
   nameAm?: boolean
+  academicYear?: boolean
+  semesterNumber?: boolean
   startDate?: boolean
   endDate?: boolean
   isCurrent?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
   sections?: boolean | Prisma.Term$sectionsArgs<ExtArgs>
   _count?: boolean | Prisma.TermCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["term"]>
 
 export type TermSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  campusId?: boolean
+  divisionId?: boolean
   code?: boolean
   name?: boolean
   nameAm?: boolean
+  academicYear?: boolean
+  semesterNumber?: boolean
   startDate?: boolean
   endDate?: boolean
   isCurrent?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
 }, ExtArgs["result"]["term"]>
 
 export type TermSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  campusId?: boolean
+  divisionId?: boolean
   code?: boolean
   name?: boolean
   nameAm?: boolean
+  academicYear?: boolean
+  semesterNumber?: boolean
   startDate?: boolean
   endDate?: boolean
   isCurrent?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
 }, ExtArgs["result"]["term"]>
 
 export type TermSelectScalar = {
   id?: boolean
+  campusId?: boolean
+  divisionId?: boolean
   code?: boolean
   name?: boolean
   nameAm?: boolean
+  academicYear?: boolean
+  semesterNumber?: boolean
   startDate?: boolean
   endDate?: boolean
   isCurrent?: boolean
@@ -594,24 +1142,38 @@ export type TermSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TermOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "nameAm" | "startDate" | "endDate" | "isCurrent" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["term"]>
+export type TermOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "campusId" | "divisionId" | "code" | "name" | "nameAm" | "academicYear" | "semesterNumber" | "startDate" | "endDate" | "isCurrent" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["term"]>
 export type TermInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
   sections?: boolean | Prisma.Term$sectionsArgs<ExtArgs>
   _count?: boolean | Prisma.TermCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type TermIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type TermIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type TermIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
+}
+export type TermIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campus?: boolean | Prisma.Term$campusArgs<ExtArgs>
+  division?: boolean | Prisma.Term$divisionArgs<ExtArgs>
+}
 
 export type $TermPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Term"
   objects: {
+    campus: Prisma.$CampusPayload<ExtArgs> | null
+    division: Prisma.$AcademicDivisionPayload<ExtArgs> | null
     sections: Prisma.$SectionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    campusId: string | null
+    divisionId: string | null
     code: string
     name: string
     nameAm: string | null
+    academicYear: string | null
+    semesterNumber: number | null
     startDate: Date
     endDate: Date
     isCurrent: boolean
@@ -1012,6 +1574,8 @@ readonly fields: TermFieldRefs;
  */
 export interface Prisma__TermClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  campus<T extends Prisma.Term$campusArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Term$campusArgs<ExtArgs>>): Prisma.Prisma__CampusClient<runtime.Types.Result.GetResult<Prisma.$CampusPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  division<T extends Prisma.Term$divisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Term$divisionArgs<ExtArgs>>): Prisma.Prisma__AcademicDivisionClient<runtime.Types.Result.GetResult<Prisma.$AcademicDivisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sections<T extends Prisma.Term$sectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Term$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1043,9 +1607,13 @@ export interface Prisma__TermClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface TermFieldRefs {
   readonly id: Prisma.FieldRef<"Term", 'String'>
+  readonly campusId: Prisma.FieldRef<"Term", 'String'>
+  readonly divisionId: Prisma.FieldRef<"Term", 'String'>
   readonly code: Prisma.FieldRef<"Term", 'String'>
   readonly name: Prisma.FieldRef<"Term", 'String'>
   readonly nameAm: Prisma.FieldRef<"Term", 'String'>
+  readonly academicYear: Prisma.FieldRef<"Term", 'String'>
+  readonly semesterNumber: Prisma.FieldRef<"Term", 'Int'>
   readonly startDate: Prisma.FieldRef<"Term", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"Term", 'DateTime'>
   readonly isCurrent: Prisma.FieldRef<"Term", 'Boolean'>
@@ -1306,6 +1874,10 @@ export type TermCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.TermCreateManyInput | Prisma.TermCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TermIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1376,6 +1948,10 @@ export type TermUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Terms to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TermIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1442,6 +2018,44 @@ export type TermDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Terms to delete.
    */
   limit?: number
+}
+
+/**
+ * Term.campus
+ */
+export type Term$campusArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campus
+   */
+  select?: Prisma.CampusSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campus
+   */
+  omit?: Prisma.CampusOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampusInclude<ExtArgs> | null
+  where?: Prisma.CampusWhereInput
+}
+
+/**
+ * Term.division
+ */
+export type Term$divisionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AcademicDivision
+   */
+  select?: Prisma.AcademicDivisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AcademicDivision
+   */
+  omit?: Prisma.AcademicDivisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AcademicDivisionInclude<ExtArgs> | null
+  where?: Prisma.AcademicDivisionWhereInput
 }
 
 /**

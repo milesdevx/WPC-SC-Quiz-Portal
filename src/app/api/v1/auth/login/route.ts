@@ -11,7 +11,14 @@ import {
   LAB_IP_WINDOW_MS,
   resetRateLimitKey,
 } from "@/lib/auth/rate-limit";
-import { createSession, setSessionCookie } from "@/lib/auth/session";
+import { resolveSafeNextPath } from "@/lib/auth/safe-redirect";
+import {
+  CONCURRENT_LOGIN_IDLE_MS,
+  extractSessionTokenFromRequest,
+  generateOpaqueToken,
+  hashToken,
+  setSessionCookie,
+} from "@/lib/auth/session";
 import { getLoginLockoutConfig } from "@/lib/auth/settings";
 import { db } from "@/lib/db";
 import { resolvePostLoginRedirect } from "@/lib/user-preferences";
@@ -19,6 +26,7 @@ import { resolvePostLoginRedirect } from "@/lib/user-preferences";
 const loginSchema = z.object({
   identifier: z.string().trim().min(1, "Enter your username, student ID, or email"),
   password: z.string().min(1, "Enter your password"),
+  next: z.string().max(512).optional(),
 });
 
 export async function POST(request: Request) {
@@ -160,18 +168,91 @@ export async function POST(request: Request) {
     return apiError(401, "UNAUTHORIZED", "Invalid username, student ID, email, or password.");
   }
 
-  await db.user.update({
-    where: { id: user.id },
-    data: {
-      failedLoginCount: 0,
-      lockedUntil: null,
-      lastLoginAt: now,
-    },
+  // Atomic single-active-session acquisition per account using a PostgreSQL
+  // transaction-scoped advisory lock to eliminate concurrent login race conditions.
+  const existingCookieToken = extractSessionTokenFromRequest(request);
+  const currentTokenHash = existingCookieToken ? hashToken(existingCookieToken) : null;
+  const activeCutoff = new Date(now.getTime() - CONCURRENT_LOGIN_IDLE_MS);
+  const newToken = generateOpaqueToken(32);
+  const newTokenHash = hashToken(newToken);
+  const sessionTtlHours = Math.max(1, Number(process.env.SESSION_TTL_HOURS ?? "12"));
+  const expiresAt = new Date(now.getTime() + sessionTtlHours * 3600_000);
+
+  const loginOutcome = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))`;
+
+    const liveOtherSession = await tx.session.findFirst({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        expiresAt: { gt: now },
+        lastSeenAt: { gt: activeCutoff },
+        ...(currentTokenHash ? { tokenHash: { not: currentTokenHash } } : {}),
+      },
+      orderBy: { lastSeenAt: "desc" },
+      select: { id: true, lastSeenAt: true },
+    });
+
+    if (liveOtherSession) {
+      return { blocked: true as const, existing: liveOtherSession };
+    }
+
+    await tx.session.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: now },
+    });
+
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        failedLoginCount: 0,
+        lockedUntil: null,
+        lastLoginAt: now,
+      },
+    });
+
+    const created = await tx.session.create({
+      data: {
+        userId: user.id,
+        tokenHash: newTokenHash,
+        expiresAt,
+        lastSeenAt: now,
+        ipAddress: ipAddress?.slice(0, 64) ?? null,
+        userAgent: userAgent?.slice(0, 512) ?? null,
+      },
+      select: { id: true, expiresAt: true },
+    });
+
+    return { blocked: false as const, sessionId: created.id, expiresAt: created.expiresAt };
   });
+
+  if (loginOutcome.blocked) {
+    await writeAuditLog({
+      actorId: user.id,
+      action: "AUTH_CONCURRENT_LOGIN_BLOCKED",
+      entityType: "User",
+      entityId: user.id,
+      metaJson: {
+        role: user.role,
+        existingSessionId: loginOutcome.existing.id,
+        existingLastSeenAt: loginOutcome.existing.lastSeenAt.toISOString(),
+      },
+      request,
+    });
+    return apiError(
+      409,
+      "CONFLICT",
+      "Another device is currently connected to this account. Please sign out first, or wait 10 seconds if the previous device disconnected.",
+    );
+  }
 
   resetRateLimitKey(`login:account:${user.id}`);
 
-  const session = await createSession(user.id, { ipAddress, userAgent });
+  const session = {
+    token: newToken,
+    sessionId: loginOutcome.sessionId,
+    expiresAt: loginOutcome.expiresAt,
+  };
 
   await writeAuditLog({
     actorId: user.id,
@@ -182,12 +263,17 @@ export async function POST(request: Request) {
     request,
   });
 
-  const redirectTo = await resolvePostLoginRedirect({
+  const defaultRedirectTo = await resolvePostLoginRedirect({
     prisma: db,
     userId: user.id,
     role: user.role,
     mustChangePassword: user.mustChangePassword,
   });
+  const safeNext =
+    !user.mustChangePassword && parsed.data.next
+      ? resolveSafeNextPath(parsed.data.next, user.role)
+      : null;
+  const redirectTo = safeNext ?? defaultRedirectTo;
   const response = NextResponse.json({
     user: {
       id: user.id,

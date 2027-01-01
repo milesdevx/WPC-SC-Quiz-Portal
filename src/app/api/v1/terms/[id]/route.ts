@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -26,9 +27,31 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const term = await db.term.findUnique({
     where: { id },
-    select: { id: true, code: true, name: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      campusId: true,
+      divisionId: true,
+      startDate: true,
+      endDate: true,
+    },
   });
   if (!term) return apiError(404, "NOT_FOUND", "Term not found.");
+
+  if (
+    (term.campusId || term.divisionId) &&
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: term.campusId,
+      divisionId: term.divisionId,
+    })
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot update terms outside your assigned campus and academic structure.",
+    );
+  }
 
   let body: unknown;
   try {
@@ -39,19 +62,36 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const parsed = updateTermSchema.safeParse(body);
   if (!parsed.success) return zodValidationError(parsed.error);
 
+  const nextStartDate =
+    parsed.data.startDate !== undefined ? new Date(parsed.data.startDate) : term.startDate;
+  const nextEndDate =
+    parsed.data.endDate !== undefined ? new Date(parsed.data.endDate) : term.endDate;
+  if (
+    Number.isNaN(nextStartDate.getTime()) ||
+    Number.isNaN(nextEndDate.getTime()) ||
+    nextEndDate <= nextStartDate
+  ) {
+    return apiError(400, "VALIDATION_ERROR", "End date must be after start date.");
+  }
+
   const updated = await db.$transaction(async (tx) => {
     if (parsed.data.isCurrent) {
-      await tx.term.updateMany({ where: { isCurrent: true }, data: { isCurrent: false } });
+      await tx.term.updateMany({
+        where: {
+          isCurrent: true,
+          campusId: term.campusId,
+          divisionId: term.divisionId,
+        },
+        data: { isCurrent: false },
+      });
     }
     return tx.term.update({
       where: { id },
       data: {
         ...(parsed.data.code !== undefined ? { code: parsed.data.code.toUpperCase() } : {}),
         ...(parsed.data.name !== undefined ? { name: parsed.data.name } : {}),
-        ...(parsed.data.startDate !== undefined
-          ? { startDate: new Date(parsed.data.startDate) }
-          : {}),
-        ...(parsed.data.endDate !== undefined ? { endDate: new Date(parsed.data.endDate) } : {}),
+        ...(parsed.data.startDate !== undefined ? { startDate: nextStartDate } : {}),
+        ...(parsed.data.endDate !== undefined ? { endDate: nextEndDate } : {}),
         ...(parsed.data.isCurrent !== undefined ? { isCurrent: parsed.data.isCurrent } : {}),
       },
       select: { id: true, code: true, name: true, isCurrent: true },
@@ -82,9 +122,23 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const term = await db.term.findUnique({
     where: { id },
-    select: { id: true, code: true, name: true },
+    select: { id: true, code: true, name: true, campusId: true, divisionId: true },
   });
   if (!term) return apiError(404, "NOT_FOUND", "Term not found.");
+
+  if (
+    (term.campusId || term.divisionId) &&
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: term.campusId,
+      divisionId: term.divisionId,
+    })
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot archive terms outside your assigned campus and academic structure.",
+    );
+  }
 
   await db.term.update({
     where: { id },

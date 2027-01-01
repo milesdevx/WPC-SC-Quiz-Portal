@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDivision } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -24,12 +24,29 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const program = await db.program.findUnique({
     where: { id },
-    select: { id: true, code: true, name: true, divisionId: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      divisionId: true,
+      campusId: true,
+      departmentId: true,
+    },
   });
   if (!program) return apiError(404, "NOT_FOUND", "Study program not found.");
 
-  if (!canAccessDivision(auth.session.user, program.divisionId)) {
-    return apiError(403, "FORBIDDEN", "You cannot edit study programs outside your program.");
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: program.campusId,
+      divisionId: program.divisionId,
+      departmentId: program.departmentId,
+    })
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot edit programs outside your assigned campus and academic structure.",
+    );
   }
 
   let body: unknown;
@@ -74,12 +91,29 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const program = await db.program.findUnique({
     where: { id },
-    select: { id: true, code: true, name: true, divisionId: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      divisionId: true,
+      campusId: true,
+      departmentId: true,
+    },
   });
   if (!program) return apiError(404, "NOT_FOUND", "Program not found.");
 
-  if (!canAccessDivision(auth.session.user, program.divisionId)) {
-    return apiError(403, "FORBIDDEN", "You cannot archive programs outside your program.");
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: program.campusId,
+      divisionId: program.divisionId,
+      departmentId: program.departmentId,
+    })
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "You cannot archive programs outside your assigned campus and academic structure.",
+    );
   }
 
   await db.program.update({

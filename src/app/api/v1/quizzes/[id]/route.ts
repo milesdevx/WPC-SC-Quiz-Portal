@@ -6,7 +6,12 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { hashPassword } from "@/lib/auth/password";
 import { db } from "@/lib/db";
 import { instructorOwnsCourse } from "@/lib/question-validation";
-import { setQuizLockSingleSession } from "@/lib/quiz-review";
+import {
+  getQuizLockSingleSession,
+  getQuizQuestionsPerPage,
+  setQuizLockSingleSession,
+  setQuizQuestionsPerPage,
+} from "@/lib/quiz-review";
 import { isQuizQuestionListLocked, updateQuizSchema } from "@/lib/quiz-workflow";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 
@@ -52,7 +57,18 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return apiError(403, "FORBIDDEN", "Not allowed to view quizzes outside your department.");
   }
 
-  return NextResponse.json({ item: quiz });
+  const [lockSingleSession, questionsPerPage] = await Promise.all([
+    getQuizLockSingleSession(db, quiz.id),
+    getQuizQuestionsPerPage(db, quiz.id),
+  ]);
+
+  return NextResponse.json({
+    item: {
+      ...quiz,
+      lockSingleSession,
+      questionsPerPage,
+    },
+  });
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -67,7 +83,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const existing = await db.quiz.findUnique({
     where: { id },
-    select: { id: true, courseId: true, status: true },
+    select: {
+      id: true,
+      courseId: true,
+      status: true,
+      durationMinutes: true,
+      maxAttempts: true,
+      openAt: true,
+      closeAt: true,
+      accessCodeHash: true,
+    },
   });
   if (!existing) return apiError(404, "NOT_FOUND", "Quiz not found.");
 
@@ -85,6 +110,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!parsed.success) return zodValidationError(parsed.error);
 
   // Lock question edits once quiz is submitted, approved, published, or closed.
+  // Operational settings (duration, attempts, schedule, password, concurrent-session lock,
+  // questions per page) remain editable without changing quiz status or requiring re-approval.
   if (parsed.data.questionIds !== undefined && isQuizQuestionListLocked(existing.status)) {
     return apiError(
       409,
@@ -92,6 +119,23 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       "Questions cannot be edited after the quiz has been submitted or published.",
     );
   }
+
+  const nextOpenAt =
+    parsed.data.openAt !== undefined ? new Date(parsed.data.openAt) : existing.openAt;
+  const nextCloseAt =
+    parsed.data.closeAt !== undefined ? new Date(parsed.data.closeAt) : existing.closeAt;
+
+  if (Number.isNaN(nextOpenAt.getTime()) || Number.isNaN(nextCloseAt.getTime())) {
+    return apiError(400, "VALIDATION_ERROR", "Provide valid opening and closing times.");
+  }
+  if (nextCloseAt.getTime() <= nextOpenAt.getTime()) {
+    return apiError(400, "VALIDATION_ERROR", "Closing time must be after opening time.");
+  }
+
+  const [prevLockSingleSession, prevQuestionsPerPage] = await Promise.all([
+    getQuizLockSingleSession(db, id),
+    getQuizQuestionsPerPage(db, id),
+  ]);
 
   const nextAccessCodeHash =
     parsed.data.accessCode !== undefined
@@ -138,9 +182,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           ? { durationMinutes: parsed.data.durationMinutes }
           : {}),
         ...(parsed.data.maxAttempts !== undefined ? { maxAttempts: parsed.data.maxAttempts } : {}),
-        ...(parsed.data.maxAttempts !== undefined ? { maxAttempts: parsed.data.maxAttempts } : {}),
-        ...(parsed.data.openAt !== undefined ? { openAt: new Date(parsed.data.openAt) } : {}),
-        ...(parsed.data.closeAt !== undefined ? { closeAt: new Date(parsed.data.closeAt) } : {}),
+        ...(parsed.data.openAt !== undefined ? { openAt: nextOpenAt } : {}),
+        ...(parsed.data.closeAt !== undefined ? { closeAt: nextCloseAt } : {}),
         ...(parsed.data.shuffleQuestions !== undefined
           ? { shuffleQuestions: parsed.data.shuffleQuestions }
           : {}),
@@ -149,12 +192,79 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           : {}),
         ...(nextAccessCodeHash !== undefined ? { accessCodeHash: nextAccessCodeHash } : {}),
       },
-      select: { id: true, title: true, status: true },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        durationMinutes: true,
+        maxAttempts: true,
+        openAt: true,
+        closeAt: true,
+        accessCodeHash: true,
+      },
     });
   });
 
   if (parsed.data.lockSingleSession !== undefined) {
     await setQuizLockSingleSession(db, id, parsed.data.lockSingleSession);
+  }
+  const savedQuestionsPerPage =
+    parsed.data.questionsPerPage !== undefined
+      ? await setQuizQuestionsPerPage(db, id, parsed.data.questionsPerPage)
+      : prevQuestionsPerPage;
+
+  // Build structured audit diff without ever recording plaintext passwords or hashes
+  const changes: Record<
+    string,
+    { previous: string | number | boolean; next: string | number | boolean }
+  > = {};
+  if (
+    parsed.data.durationMinutes !== undefined &&
+    parsed.data.durationMinutes !== existing.durationMinutes
+  ) {
+    changes.durationMinutes = {
+      previous: existing.durationMinutes,
+      next: parsed.data.durationMinutes,
+    };
+  }
+  if (parsed.data.maxAttempts !== undefined && parsed.data.maxAttempts !== existing.maxAttempts) {
+    changes.maxAttempts = { previous: existing.maxAttempts, next: parsed.data.maxAttempts };
+  }
+  if (parsed.data.openAt !== undefined && nextOpenAt.getTime() !== existing.openAt.getTime()) {
+    changes.openAt = {
+      previous: existing.openAt.toISOString(),
+      next: nextOpenAt.toISOString(),
+    };
+  }
+  if (parsed.data.closeAt !== undefined && nextCloseAt.getTime() !== existing.closeAt.getTime()) {
+    changes.closeAt = {
+      previous: existing.closeAt.toISOString(),
+      next: nextCloseAt.toISOString(),
+    };
+  }
+  if (nextAccessCodeHash !== undefined) {
+    changes.password = {
+      previous: existing.accessCodeHash ? "set" : "none",
+      next: nextAccessCodeHash ? "set" : "removed",
+    };
+  }
+  if (
+    parsed.data.lockSingleSession !== undefined &&
+    parsed.data.lockSingleSession !== prevLockSingleSession
+  ) {
+    changes.lockSingleSession = {
+      previous: prevLockSingleSession,
+      next: parsed.data.lockSingleSession,
+    };
+  }
+  if (
+    parsed.data.questionsPerPage !== undefined &&
+    savedQuestionsPerPage !== prevQuestionsPerPage
+  ) {
+    changes.questionsPerPage = {
+      previous: prevQuestionsPerPage,
+      next: savedQuestionsPerPage,
+    };
   }
 
   await writeAuditLog({
@@ -162,12 +272,28 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     action: "QUIZ_UPDATED",
     entityType: "Quiz",
     entityId: id,
-    metaJson:
-      parsed.data.lockSingleSession !== undefined
-        ? { lockSingleSession: parsed.data.lockSingleSession }
-        : undefined,
+    metaJson: {
+      statusPreserved: updated.status,
+      changes,
+    },
     request,
   });
 
-  return NextResponse.json({ item: updated });
+  return NextResponse.json({
+    item: {
+      id: updated.id,
+      title: updated.title,
+      status: updated.status,
+      durationMinutes: updated.durationMinutes,
+      maxAttempts: updated.maxAttempts,
+      openAt: updated.openAt,
+      closeAt: updated.closeAt,
+      hasAccessCode: Boolean(updated.accessCodeHash),
+      lockSingleSession:
+        parsed.data.lockSingleSession !== undefined
+          ? parsed.data.lockSingleSession
+          : prevLockSingleSession,
+      questionsPerPage: savedQuestionsPerPage,
+    },
+  });
 }

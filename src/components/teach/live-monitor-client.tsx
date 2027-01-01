@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Clock,
   LockOpen,
@@ -11,20 +12,45 @@ import {
   SquareSlash,
   Trash2,
   Users,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+interface AttemptEventItem {
+  id: string;
+  eventType: string;
+  occurredAt: string;
+}
+
 interface MonitorAttempt {
   id: string;
   status: string;
   deadlineAt: string;
   submittedAt: string | null;
+  lastActivityAt?: string | null;
+  tabSwitchCount?: number;
+  events?: AttemptEventItem[];
   student: { id?: string; fullName: string; studentId: string | null };
   _count: { answers: number; events: number };
 }
+
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  TAB_SWITCH: "Tab switch",
+  WINDOW_BLUR: "Window left",
+  FULLSCREEN_EXIT: "Fullscreen exited",
+  COPY_ATTEMPT: "Copy attempt",
+  PASTE_ATTEMPT: "Paste attempt",
+  ATTEMPT_STARTED: "Attempt started",
+  SESSION_TAKEOVER: "Session recovered",
+  TIME_ADDED: "Extra time added",
+  ATTEMPT_UNLOCKED: "Session unlocked",
+  FORCE_SUBMITTED: "Force submitted",
+  AUTO_SUBMITTED: "Auto-submitted",
+  MANUAL_SUBMITTED: "Submitted",
+};
 
 type MonitorAction = "ADD_TIME" | "UNLOCK" | "FORCE_SUBMIT" | "REMOVE";
 
@@ -219,12 +245,17 @@ function AttemptActionsMenu({
 
 export function LiveMonitorClient({
   quizId,
+  courseLabel,
+  quizTitle,
   initialAttempts,
 }: {
   quizId: string;
+  courseLabel?: string;
+  quizTitle?: string;
   initialAttempts: MonitorAttempt[];
 }) {
   const [attempts, setAttempts] = useState<MonitorAttempt[]>(initialAttempts);
+  const [inspectedAttemptId, setInspectedAttemptId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [extraMinutes, setExtraMinutes] = useState("10");
   const [searchQuery, setSearchQuery] = useState("");
@@ -721,6 +752,8 @@ export function LiveMonitorClient({
               <th className="py-2.5 pr-3">Status</th>
               <th className="py-2.5 pr-3">Deadline</th>
               <th className="py-2.5 pr-3">Answered</th>
+              <th className="py-2.5 pr-3">Tab switches</th>
+              <th className="py-2.5 pr-3">Last activity</th>
               <th className="py-2.5 pr-3">Events</th>
               <th className="py-2.5 pr-4 text-right">Actions</th>
             </tr>
@@ -777,7 +810,41 @@ export function LiveMonitorClient({
                     })}
                   </td>
                   <td className="py-3 pr-3 tabular-nums">{a._count.answers}</td>
-                  <td className="py-3 pr-3 tabular-nums">{a._count.events}</td>
+                  <td className="py-3 pr-3">
+                    <button
+                      type="button"
+                      onClick={() => setInspectedAttemptId(a.id)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums transition-colors hover:opacity-85 ${
+                        (a.tabSwitchCount ?? 0) > 0
+                          ? "bg-[var(--status-warning-bg)] text-[var(--status-warning)] ring-1 ring-[var(--status-warning)]/30"
+                          : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {(a.tabSwitchCount ?? 0) > 0 ? (
+                        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                      ) : null}
+                      <span>{a.tabSwitchCount ?? 0}</span>
+                    </button>
+                  </td>
+                  <td className="py-3 pr-3 text-xs tabular-nums text-[var(--text-secondary)]">
+                    {a.lastActivityAt
+                      ? new Date(a.lastActivityAt).toLocaleTimeString("en-ET", {
+                          timeZone: "Africa/Nairobi",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })
+                      : "—"}
+                  </td>
+                  <td className="py-3 pr-3 tabular-nums">
+                    <button
+                      type="button"
+                      onClick={() => setInspectedAttemptId(a.id)}
+                      className="text-xs font-medium text-[var(--brand-primary)] hover:underline"
+                    >
+                      {a._count.events}
+                    </button>
+                  </td>
                   <td className="py-3 pr-4 text-right">
                     <AttemptActionsMenu
                       studentName={a.student.fullName}
@@ -800,7 +867,7 @@ export function LiveMonitorClient({
             })}
             {filteredAttempts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-sm text-[var(--text-muted)]">
+                <td colSpan={9} className="py-8 text-center text-sm text-[var(--text-muted)]">
                   {attempts.length === 0
                     ? "No students have started this quiz yet."
                     : "No students match your search."}
@@ -810,6 +877,130 @@ export function LiveMonitorClient({
           </tbody>
         </table>
       </div>
+
+      {/* Recorded Tab-Switch & Activity Events Modal */}
+      {(() => {
+        const inspected = inspectedAttemptId
+          ? (attempts.find((a) => a.id === inspectedAttemptId) ?? null)
+          : null;
+        if (!inspected) return null;
+        const events = inspected.events ?? [];
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="attempt-events-title"
+          >
+            <button
+              type="button"
+              aria-label="Close activity log"
+              onClick={() => setInspectedAttemptId(null)}
+              className="absolute inset-0 cursor-default bg-black/50 backdrop-blur-[2px]"
+            />
+            <div className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
+                <div>
+                  <h2
+                    id="attempt-events-title"
+                    className="text-base font-semibold text-[var(--text-primary)]"
+                  >
+                    Activity log — {inspected.student.fullName}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                    {inspected.student.studentId ?? "No ID"}
+                    {courseLabel ? ` · ${courseLabel}` : ""}
+                    {quizTitle ? ` · ${quizTitle}` : ""}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedAttemptId(null)}
+                  aria-label="Close"
+                  className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="space-y-4 overflow-y-auto px-5 py-4">
+                <dl className="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-2.5">
+                    <dt className="text-[var(--text-muted)]">Tab switches</dt>
+                    <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--status-warning)]">
+                      {inspected.tabSwitchCount ?? 0}
+                    </dd>
+                  </div>
+                  <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-2.5">
+                    <dt className="text-[var(--text-muted)]">Total events</dt>
+                    <dd className="mt-0.5 text-lg font-bold tabular-nums text-[var(--text-primary)]">
+                      {inspected._count.events}
+                    </dd>
+                  </div>
+                  <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-2.5">
+                    <dt className="text-[var(--text-muted)]">Status</dt>
+                    <dd className="mt-1 font-semibold text-[var(--text-primary)]">
+                      {inspected.status.replaceAll("_", " ")}
+                    </dd>
+                  </div>
+                </dl>
+
+                <p className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+                  Tab-switch and focus events indicate browser window changes only and are not
+                  automatic proof of misconduct.
+                </p>
+
+                {events.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-[var(--text-muted)]">
+                    No activity events recorded for this attempt.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)]">
+                    {events.map((ev) => {
+                      const isSwitch =
+                        ev.eventType === "TAB_SWITCH" || ev.eventType === "WINDOW_BLUR";
+                      return (
+                        <li
+                          key={ev.id}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                        >
+                          <span className="inline-flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                isSwitch
+                                  ? "bg-[var(--status-warning)]"
+                                  : "bg-[var(--brand-primary)]"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {EVENT_TYPE_LABELS[ev.eventType] ?? ev.eventType}
+                          </span>
+                          <time className="tabular-nums text-[var(--text-muted)]">
+                            {new Date(ev.occurredAt).toLocaleString("en-ET", {
+                              timeZone: "Africa/Nairobi",
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              second: "2-digit",
+                            })}
+                          </time>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="flex justify-end border-t border-[var(--border-subtle)] px-5 py-3">
+                <Button variant="secondary" size="sm" onClick={() => setInspectedAttemptId(null)}>
+                  Close
+                </Button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

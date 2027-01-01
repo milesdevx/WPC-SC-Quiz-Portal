@@ -16,6 +16,7 @@ const uuidSchema = z.string().uuid();
 const updateUserSchema = z.object({
   fullName: z.string().trim().min(2).max(180).optional(),
   username: z.string().trim().max(64).nullable().optional(),
+  gender: z.enum(["MALE", "FEMALE"]).nullable().optional(),
   email: z.string().trim().email().toLowerCase().nullable().optional(),
   studentId: z.string().trim().max(64).nullable().optional(),
   employeeId: z.string().trim().max(64).nullable().optional(),
@@ -65,6 +66,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
       email: true,
       fullName: true,
       fullNameAm: true,
+      gender: true,
       phone: true,
       status: true,
       hasGlobalAccess: true,
@@ -99,9 +101,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   if (!user) return apiError(404, "NOT_FOUND", "User not found.");
   if (!canManageAccountRole(auth.session.user.role, user.role)) {
-    return apiError(403, "FORBIDDEN", "Only a SUPERADMIN can view admin accounts.");
-  }
-  if (!canManageAccountRole(auth.session.user.role, user.role)) {
     return apiError(403, "FORBIDDEN", "Not allowed to access this user account.");
   }
   if (
@@ -135,6 +134,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     select: {
       id: true,
       role: true,
+      gender: true,
       status: true,
       divisionId: true,
       campusId: true,
@@ -283,6 +283,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         where: { id },
         data: {
           ...(parsed.data.fullName !== undefined ? { fullName: parsed.data.fullName } : {}),
+          ...(parsed.data.gender !== undefined ? { gender: parsed.data.gender } : {}),
           ...(parsed.data.username !== undefined
             ? { username: normalizeOpt(parsed.data.username) }
             : {}),
@@ -321,6 +322,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
           email: true,
           studentId: true,
           employeeId: true,
+          gender: true,
           status: true,
           role: true,
           hasGlobalAccess: true,
@@ -367,7 +369,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         }
       }
 
-      if (parsed.data.status === "SUSPENDED" || newPasswordHash) {
+      const roleChanged = parsed.data.role !== undefined && parsed.data.role !== target.role;
+      const statusDeactivated = parsed.data.status !== undefined && parsed.data.status !== "ACTIVE";
+      const privilegeChanged = nextHasGlobalAccess !== target.hasGlobalAccess;
+      const scopeChanged =
+        (parsed.data.divisionId !== undefined && parsed.data.divisionId !== target.divisionId) ||
+        (parsed.data.campusId !== undefined && parsed.data.campusId !== target.campusId);
+
+      if (statusDeactivated || newPasswordHash || roleChanged || privilegeChanged || scopeChanged) {
         await tx.session.updateMany({
           where: { userId: id, revokedAt: null },
           data: { revokedAt: new Date() },
@@ -384,6 +393,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       entityId: id,
       metaJson: {
         role: updated.role,
+        gender: updated.gender,
+        ...(parsed.data.gender !== undefined && parsed.data.gender !== target.gender
+          ? { previousGender: target.gender }
+          : {}),
         status: updated.status,
         divisionId: updated.divisionId,
         campusId: updated.campusId,

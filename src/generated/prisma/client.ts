@@ -67,6 +67,11 @@ export type AcademicDivision = Prisma.AcademicDivisionModel
  */
 export type Campus = Prisma.CampusModel
 /**
+ * Model CampusAcademicDivision
+ * 
+ */
+export type CampusAcademicDivision = Prisma.CampusAcademicDivisionModel
+/**
  * Model UserDivisionAssignment
  * 
  */

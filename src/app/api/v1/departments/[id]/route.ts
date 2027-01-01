@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDivision } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -27,14 +27,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const existingDept = await db.department.findUnique({
     where: { id },
-    select: { id: true, divisionId: true },
+    select: { id: true, divisionId: true, campusId: true },
   });
   if (!existingDept) return apiError(404, "NOT_FOUND", "Department not found.");
-  if (!canAccessDivision(auth.session.user, existingDept.divisionId)) {
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: existingDept.campusId,
+      divisionId: existingDept.divisionId,
+      departmentId: existingDept.id,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You cannot update departments outside your assigned program.",
+      "You cannot update departments outside your assigned campus and academic structure.",
     );
   }
 
@@ -79,14 +85,20 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const existingDept = await db.department.findUnique({
     where: { id },
-    select: { id: true, divisionId: true },
+    select: { id: true, divisionId: true, campusId: true },
   });
   if (!existingDept) return apiError(404, "NOT_FOUND", "Department not found.");
-  if (!canAccessDivision(auth.session.user, existingDept.divisionId)) {
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: existingDept.campusId,
+      divisionId: existingDept.divisionId,
+      departmentId: existingDept.id,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You cannot archive departments outside your assigned program.",
+      "You cannot archive departments outside your assigned campus and academic structure.",
     );
   }
 

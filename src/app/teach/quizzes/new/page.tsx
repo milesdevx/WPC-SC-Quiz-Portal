@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/layout/app-shell";
-import { QuizBuilderForm } from "@/components/teach/quiz-builder-form";
+import { ManageQuizWorkspace } from "@/components/teach/manage-quiz-workspace";
 import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -7,13 +7,13 @@ import { getInstructorCourseIds } from "@/lib/question-validation";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewQuizPage() {
+export default async function ManageQuizPage() {
   const session = await requirePageRole(["INSTRUCTOR"]);
   const courseIds = await getInstructorCourseIds(session.user.id);
 
-  const courses =
+  const [courses, quizzes] = await Promise.all([
     courseIds.length > 0
-      ? await db.course.findMany({
+      ? db.course.findMany({
           where: { id: { in: courseIds }, archivedAt: null },
           orderBy: { code: "asc" },
           select: {
@@ -38,7 +38,29 @@ export default async function NewQuizPage() {
             },
           },
         })
-      : [];
+      : Promise.resolve([]),
+    db.quiz.findMany({
+      where: { creatorId: session.user.id, archivedAt: null },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        openAt: true,
+        course: { select: { code: true } },
+        creator: { select: { fullName: true } },
+        assignments: {
+          select: { section: { select: { code: true } } },
+        },
+        _count: { select: { attempts: true } },
+        approvals: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { comment: true },
+        },
+      },
+    }),
+  ]);
 
   return (
     <AppShell
@@ -50,28 +72,33 @@ export default async function NewQuizPage() {
         email: session.user.email,
         studentId: session.user.studentId,
       }}
-      breadcrumbs={[{ label: "Instructor", href: "/teach" }, { label: "New quiz" }]}
+      breadcrumbs={[{ label: "Instructor", href: "/teach" }, { label: "Manage Quiz" }]}
     >
-      <div className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-        <h1 className="text-xl font-semibold text-[var(--text-primary)]">Create quiz</h1>
-        <p className="mt-1 mb-6 text-sm text-[var(--text-secondary)]">
-          Configure settings, assign sections, and choose fixed or random questions.
-        </p>
-        <QuizBuilderForm
-          courses={courses.map((c) => ({
-            id: c.id,
-            code: c.code,
-            title: c.title,
-            sections: c.sections,
-            questions: c.questions.map((q) => ({
-              id: q.id,
-              type: q.type,
-              difficulty: q.difficulty,
-              stem: q.versions[0]?.stem ?? "",
-            })),
-          }))}
-        />
-      </div>
+      <ManageQuizWorkspace
+        courses={courses.map((c) => ({
+          id: c.id,
+          code: c.code,
+          title: c.title,
+          sections: c.sections,
+          questions: c.questions.map((q) => ({
+            id: q.id,
+            type: q.type,
+            difficulty: q.difficulty,
+            stem: q.versions[0]?.stem ?? "",
+          })),
+        }))}
+        quizzes={quizzes.map((q) => ({
+          id: q.id,
+          title: q.title,
+          status: q.status,
+          courseCode: q.course.code,
+          sectionsLabel: q.assignments.map((a) => a.section.code).join(", "),
+          instructorName: q.creator.fullName,
+          dateLabel: q.openAt.toISOString().slice(0, 10),
+          attemptCount: q._count.attempts,
+          lastComment: q.approvals[0]?.comment ?? null,
+        }))}
+      />
     </AppShell>
   );
 }

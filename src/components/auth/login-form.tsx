@@ -7,7 +7,13 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function LoginForm({ selfRegistrationEnabled }: { selfRegistrationEnabled: boolean }) {
+export function LoginForm({
+  selfRegistrationEnabled,
+  nextPath,
+}: {
+  selfRegistrationEnabled: boolean;
+  nextPath?: string | null;
+}) {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -24,16 +30,26 @@ export function LoginForm({ selfRegistrationEnabled }: { selfRegistrationEnabled
       const response = await fetch("/api/v1/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({
+          identifier,
+          password,
+          ...(nextPath ? { next: nextPath } : {}),
+        }),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get("content-type") ?? "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
       if (!response.ok) {
-        setError(data?.error?.message ?? "Unable to sign in. Check your details and try again.");
+        setError(
+          data?.error?.message ??
+            (response.status === 409
+              ? "Another device is currently connected to this account."
+              : `Unable to sign in (HTTP ${response.status}). Check your details and try again.`),
+        );
         return;
       }
 
-      router.push(data.redirectTo ?? "/");
+      router.push(data?.redirectTo ?? "/");
       router.refresh();
     } catch {
       setError("Network error. Check your connection to the college LAN and try again.");

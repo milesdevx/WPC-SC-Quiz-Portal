@@ -1,16 +1,23 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getStructureLabels } from "@/lib/academic-structure";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDivision, divisionPrismaFilter } from "@/lib/auth/permissions";
+import {
+  campusPrismaFilter,
+  canAccessAcademicScope,
+  divisionPrismaFilter,
+} from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const createProgramSchema = z.object({
   departmentId: z.string().uuid("Select a department"),
+  campusId: z.string().uuid().optional().or(z.literal("")),
   code: z.string().trim().min(2).max(32).toUpperCase(),
   name: z.string().trim().min(2).max(160),
   nameAm: z.string().trim().max(160).optional().or(z.literal("")),
+  maxLevelRank: z.coerce.number().int().min(1).max(5).optional(),
 });
 
 export async function GET(request: Request) {
@@ -19,12 +26,14 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const divisionId = searchParams.get("divisionId")?.trim() || null;
+  const campusId = searchParams.get("campusId")?.trim() || null;
   const departmentId = searchParams.get("departmentId")?.trim() || null;
 
   const items = await db.program.findMany({
     where: {
       archivedAt: null,
       ...divisionPrismaFilter(auth.session.user, divisionId),
+      ...campusPrismaFilter(auth.session.user, campusId),
       ...(departmentId ? { departmentId } : {}),
       ...(auth.session.user.role === "DEPT_HEAD"
         ? {
@@ -39,9 +48,16 @@ export async function GET(request: Request) {
       name: true,
       nameAm: true,
       divisionId: true,
+      campusId: true,
       departmentId: true,
       division: { select: { id: true, code: true, shortName: true } },
+      campus: { select: { id: true, code: true, name: true } },
       department: { select: { name: true, code: true } },
+      levels: {
+        where: { archivedAt: null },
+        orderBy: { rank: "asc" },
+        select: { id: true, name: true, rank: true, kind: true },
+      },
     },
   });
 
@@ -65,39 +81,82 @@ export async function POST(request: Request) {
 
   const dept = await db.department.findUnique({
     where: { id: parsed.data.departmentId },
-    select: { id: true, divisionId: true },
+    select: {
+      id: true,
+      divisionId: true,
+      campusId: true,
+      division: { select: { code: true } },
+    },
   });
   if (!dept) return apiError(404, "NOT_FOUND", "Department not found.");
 
-  if (!canAccessDivision(auth.session.user, dept.divisionId)) {
+  const resolvedCampusId = parsed.data.campusId || dept.campusId || null;
+  if (dept.campusId && resolvedCampusId && dept.campusId !== resolvedCampusId) {
+    return apiError(
+      400,
+      "VALIDATION_ERROR",
+      "Selected campus does not match the department's campus.",
+    );
+  }
+
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: resolvedCampusId,
+      divisionId: dept.divisionId,
+      departmentId: dept.id,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You cannot create programs for a department outside your program.",
+      "You cannot create programs outside your assigned campus and academic structure.",
     );
   }
 
   const existing = await db.program.findUnique({ where: { code: parsed.data.code } });
   if (existing) return apiError(409, "CONFLICT", "A program with this code already exists.");
 
-  const item = await db.program.create({
-    data: {
-      divisionId: dept.divisionId,
-      departmentId: parsed.data.departmentId,
-      code: parsed.data.code,
-      name: parsed.data.name,
-      nameAm: parsed.data.nameAm || null,
-    },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-      nameAm: true,
-      divisionId: true,
-      departmentId: true,
-      division: { select: { id: true, code: true, shortName: true } },
-      department: { select: { name: true, code: true } },
-    },
+  const labels = getStructureLabels(dept.division?.code);
+  const maxRank = parsed.data.maxLevelRank;
+
+  const item = await db.$transaction(async (tx) => {
+    const created = await tx.program.create({
+      data: {
+        divisionId: dept.divisionId,
+        campusId: resolvedCampusId,
+        departmentId: parsed.data.departmentId,
+        code: parsed.data.code,
+        name: parsed.data.name,
+        nameAm: parsed.data.nameAm || null,
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        nameAm: true,
+        divisionId: true,
+        campusId: true,
+        departmentId: true,
+        division: { select: { id: true, code: true, shortName: true } },
+        campus: { select: { id: true, code: true, name: true } },
+        department: { select: { name: true, code: true } },
+      },
+    });
+
+    if (maxRank) {
+      for (const lvl of labels.defaultLevels.filter((l) => l.rank <= maxRank)) {
+        await tx.level.create({
+          data: {
+            programId: created.id,
+            rank: lvl.rank,
+            name: lvl.name,
+            kind: labels.progressionKind,
+          },
+        });
+      }
+    }
+
+    return created;
   });
 
   await writeAuditLog({
@@ -105,7 +164,13 @@ export async function POST(request: Request) {
     action: "PROGRAM_CREATED",
     entityType: "Program",
     entityId: item.id,
-    metaJson: { code: item.code, divisionId: item.divisionId, departmentId: item.departmentId },
+    metaJson: {
+      code: item.code,
+      campusId: item.campusId,
+      divisionId: item.divisionId,
+      departmentId: item.departmentId,
+      maxLevelRank: maxRank ?? null,
+    },
     request,
   });
 

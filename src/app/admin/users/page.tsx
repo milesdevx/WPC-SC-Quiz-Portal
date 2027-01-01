@@ -115,6 +115,7 @@ export default async function AdminUsersPage({
         employeeId: true,
         email: true,
         fullName: true,
+        gender: true,
         status: true,
         hasGlobalAccess: true,
         lockedUntil: true,

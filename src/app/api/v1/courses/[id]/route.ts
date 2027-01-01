@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartmentScoped } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -25,15 +25,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const course = await db.course.findUnique({
     where: { id },
-    select: { id: true, departmentId: true, divisionId: true },
+    select: { id: true, departmentId: true, divisionId: true, campusId: true },
   });
   if (!course) return apiError(404, "NOT_FOUND", "Course not found.");
 
-  if (!canAccessDepartmentScoped(auth.session.user, course.departmentId, course.divisionId)) {
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: course.campusId,
+      divisionId: course.divisionId,
+      departmentId: course.departmentId,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only edit courses in your own program and department.",
+      "You can only edit courses in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -79,15 +85,21 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const course = await db.course.findUnique({
     where: { id },
-    select: { id: true, departmentId: true, divisionId: true },
+    select: { id: true, departmentId: true, divisionId: true, campusId: true },
   });
   if (!course) return apiError(404, "NOT_FOUND", "Course not found.");
 
-  if (!canAccessDepartmentScoped(auth.session.user, course.departmentId, course.divisionId)) {
+  if (
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: course.campusId,
+      divisionId: course.divisionId,
+      departmentId: course.departmentId,
+    })
+  ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only archive courses in your own program and department.",
+      "You can only archive courses in your authorized campus, academic structure, and department.",
     );
   }
 

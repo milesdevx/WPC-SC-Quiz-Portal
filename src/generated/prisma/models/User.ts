@@ -43,6 +43,7 @@ export type UserMinAggregateOutputType = {
   email: string | null
   fullName: string | null
   fullNameAm: string | null
+  gender: $Enums.Gender | null
   phone: string | null
   passwordHash: string | null
   status: $Enums.UserStatus | null
@@ -71,6 +72,7 @@ export type UserMaxAggregateOutputType = {
   email: string | null
   fullName: string | null
   fullNameAm: string | null
+  gender: $Enums.Gender | null
   phone: string | null
   passwordHash: string | null
   status: $Enums.UserStatus | null
@@ -99,6 +101,7 @@ export type UserCountAggregateOutputType = {
   email: number
   fullName: number
   fullNameAm: number
+  gender: number
   phone: number
   passwordHash: number
   status: number
@@ -137,6 +140,7 @@ export type UserMinAggregateInputType = {
   email?: true
   fullName?: true
   fullNameAm?: true
+  gender?: true
   phone?: true
   passwordHash?: true
   status?: true
@@ -165,6 +169,7 @@ export type UserMaxAggregateInputType = {
   email?: true
   fullName?: true
   fullNameAm?: true
+  gender?: true
   phone?: true
   passwordHash?: true
   status?: true
@@ -193,6 +198,7 @@ export type UserCountAggregateInputType = {
   email?: true
   fullName?: true
   fullNameAm?: true
+  gender?: true
   phone?: true
   passwordHash?: true
   status?: true
@@ -308,6 +314,7 @@ export type UserGroupByOutputType = {
   email: string | null
   fullName: string
   fullNameAm: string | null
+  gender: $Enums.Gender | null
   phone: string | null
   passwordHash: string
   status: $Enums.UserStatus
@@ -359,6 +366,7 @@ export type UserWhereInput = {
   email?: Prisma.StringNullableFilter<"User"> | string | null
   fullName?: Prisma.StringFilter<"User"> | string
   fullNameAm?: Prisma.StringNullableFilter<"User"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"User"> | $Enums.Gender | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
@@ -412,6 +420,7 @@ export type UserOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   fullNameAm?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -468,6 +477,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   fullName?: Prisma.StringFilter<"User"> | string
   fullNameAm?: Prisma.StringNullableFilter<"User"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"User"> | $Enums.Gender | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
@@ -521,6 +531,7 @@ export type UserOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
   fullNameAm?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -557,6 +568,7 @@ export type UserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   fullName?: Prisma.StringWithAggregatesFilter<"User"> | string
   fullNameAm?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  gender?: Prisma.EnumGenderNullableWithAggregatesFilter<"User"> | $Enums.Gender | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
@@ -585,6 +597,7 @@ export type UserCreateInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -633,6 +646,7 @@ export type UserUncheckedCreateInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -681,6 +695,7 @@ export type UserUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -729,6 +744,7 @@ export type UserUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -777,6 +793,7 @@ export type UserCreateManyInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -805,6 +822,7 @@ export type UserUpdateManyMutationInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -828,6 +846,7 @@ export type UserUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -856,6 +875,7 @@ export type UserCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   fullNameAm?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -888,6 +908,7 @@ export type UserMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   fullNameAm?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -916,6 +937,7 @@ export type UserMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
   fullNameAm?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -969,6 +991,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type NullableEnumGenderFieldUpdateOperationsInput = {
+  set?: $Enums.Gender | null
 }
 
 export type EnumUserStatusFieldUpdateOperationsInput = {
@@ -1506,6 +1532,7 @@ export type UserCreateWithoutSessionsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1553,6 +1580,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1616,6 +1644,7 @@ export type UserUpdateWithoutSessionsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -1663,6 +1692,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -1710,6 +1740,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1757,6 +1788,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1809,6 +1841,7 @@ export type UserCreateWithoutIssuedResetTokensInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1856,6 +1889,7 @@ export type UserUncheckedCreateWithoutIssuedResetTokensInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -1919,6 +1953,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -1966,6 +2001,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2024,6 +2060,7 @@ export type UserUpdateWithoutIssuedResetTokensInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2071,6 +2108,7 @@ export type UserUncheckedUpdateWithoutIssuedResetTokensInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2118,6 +2156,7 @@ export type UserCreateWithoutDivisionInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2165,6 +2204,7 @@ export type UserUncheckedCreateWithoutDivisionInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2241,6 +2281,7 @@ export type UserScalarWhereInput = {
   email?: Prisma.StringNullableFilter<"User"> | string | null
   fullName?: Prisma.StringFilter<"User"> | string
   fullNameAm?: Prisma.StringNullableFilter<"User"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"User"> | $Enums.Gender | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
@@ -2269,6 +2310,7 @@ export type UserCreateWithoutCampusInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2316,6 +2358,7 @@ export type UserUncheckedCreateWithoutCampusInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2389,6 +2432,7 @@ export type UserCreateWithoutDivisionAssignmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2436,6 +2480,7 @@ export type UserUncheckedCreateWithoutDivisionAssignmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2499,6 +2544,7 @@ export type UserUpdateWithoutDivisionAssignmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2546,6 +2592,7 @@ export type UserUncheckedUpdateWithoutDivisionAssignmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2593,6 +2640,7 @@ export type UserCreateWithoutHeadedDepartmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2640,6 +2688,7 @@ export type UserUncheckedCreateWithoutHeadedDepartmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2692,6 +2741,7 @@ export type UserCreateWithoutDepartmentInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2739,6 +2789,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2807,6 +2858,7 @@ export type UserUpdateWithoutHeadedDepartmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2854,6 +2906,7 @@ export type UserUncheckedUpdateWithoutHeadedDepartmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -2917,6 +2970,7 @@ export type UserCreateWithoutProgramInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -2964,6 +3018,7 @@ export type UserUncheckedCreateWithoutProgramInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3037,6 +3092,7 @@ export type UserCreateWithoutLevelInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3084,6 +3140,7 @@ export type UserUncheckedCreateWithoutLevelInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3157,6 +3214,7 @@ export type UserCreateWithoutEnrollmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3204,6 +3262,7 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3267,6 +3326,7 @@ export type UserUpdateWithoutEnrollmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3314,6 +3374,7 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3361,6 +3422,7 @@ export type UserCreateWithoutTeachingAssignmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3408,6 +3470,7 @@ export type UserUncheckedCreateWithoutTeachingAssignmentsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3471,6 +3534,7 @@ export type UserUpdateWithoutTeachingAssignmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3518,6 +3582,7 @@ export type UserUncheckedUpdateWithoutTeachingAssignmentsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3565,6 +3630,7 @@ export type UserCreateWithoutMediaUploadsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3612,6 +3678,7 @@ export type UserUncheckedCreateWithoutMediaUploadsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3675,6 +3742,7 @@ export type UserUpdateWithoutMediaUploadsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3722,6 +3790,7 @@ export type UserUncheckedUpdateWithoutMediaUploadsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3769,6 +3838,7 @@ export type UserCreateWithoutAuthoredQuestionsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3816,6 +3886,7 @@ export type UserUncheckedCreateWithoutAuthoredQuestionsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -3879,6 +3950,7 @@ export type UserUpdateWithoutAuthoredQuestionsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3926,6 +3998,7 @@ export type UserUncheckedUpdateWithoutAuthoredQuestionsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -3973,6 +4046,7 @@ export type UserCreateWithoutCreatedQuizzesInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4020,6 +4094,7 @@ export type UserUncheckedCreateWithoutCreatedQuizzesInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4083,6 +4158,7 @@ export type UserUpdateWithoutCreatedQuizzesInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4130,6 +4206,7 @@ export type UserUncheckedUpdateWithoutCreatedQuizzesInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4177,6 +4254,7 @@ export type UserCreateWithoutQuizAccommodationsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4224,6 +4302,7 @@ export type UserUncheckedCreateWithoutQuizAccommodationsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4276,6 +4355,7 @@ export type UserCreateWithoutGrantedAccommInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4323,6 +4403,7 @@ export type UserUncheckedCreateWithoutGrantedAccommInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4386,6 +4467,7 @@ export type UserUpdateWithoutQuizAccommodationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4433,6 +4515,7 @@ export type UserUncheckedUpdateWithoutQuizAccommodationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4491,6 +4574,7 @@ export type UserUpdateWithoutGrantedAccommInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4538,6 +4622,7 @@ export type UserUncheckedUpdateWithoutGrantedAccommInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4585,6 +4670,7 @@ export type UserCreateWithoutQuizApprovalsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4632,6 +4718,7 @@ export type UserUncheckedCreateWithoutQuizApprovalsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4695,6 +4782,7 @@ export type UserUpdateWithoutQuizApprovalsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4742,6 +4830,7 @@ export type UserUncheckedUpdateWithoutQuizApprovalsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4789,6 +4878,7 @@ export type UserCreateWithoutAttemptsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4836,6 +4926,7 @@ export type UserUncheckedCreateWithoutAttemptsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -4899,6 +4990,7 @@ export type UserUpdateWithoutAttemptsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4946,6 +5038,7 @@ export type UserUncheckedUpdateWithoutAttemptsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -4993,6 +5086,7 @@ export type UserCreateWithoutGradesGivenInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5040,6 +5134,7 @@ export type UserUncheckedCreateWithoutGradesGivenInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5103,6 +5198,7 @@ export type UserUpdateWithoutGradesGivenInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5150,6 +5246,7 @@ export type UserUncheckedUpdateWithoutGradesGivenInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5197,6 +5294,7 @@ export type UserCreateWithoutResultsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5244,6 +5342,7 @@ export type UserUncheckedCreateWithoutResultsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5307,6 +5406,7 @@ export type UserUpdateWithoutResultsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5354,6 +5454,7 @@ export type UserUncheckedUpdateWithoutResultsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5401,6 +5502,7 @@ export type UserCreateWithoutAppealsSubmittedInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5448,6 +5550,7 @@ export type UserUncheckedCreateWithoutAppealsSubmittedInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5500,6 +5603,7 @@ export type UserCreateWithoutAppealsReviewedInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5547,6 +5651,7 @@ export type UserUncheckedCreateWithoutAppealsReviewedInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5610,6 +5715,7 @@ export type UserUpdateWithoutAppealsSubmittedInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5657,6 +5763,7 @@ export type UserUncheckedUpdateWithoutAppealsSubmittedInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5715,6 +5822,7 @@ export type UserUpdateWithoutAppealsReviewedInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5762,6 +5870,7 @@ export type UserUncheckedUpdateWithoutAppealsReviewedInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5809,6 +5918,7 @@ export type UserCreateWithoutNotificationsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5856,6 +5966,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -5919,6 +6030,7 @@ export type UserUpdateWithoutNotificationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -5966,6 +6078,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6013,6 +6126,7 @@ export type UserCreateWithoutAuditLogsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6060,6 +6174,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6123,6 +6238,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6170,6 +6286,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6217,6 +6334,7 @@ export type UserCreateManyDivisionInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6244,6 +6362,7 @@ export type UserUpdateWithoutDivisionInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6291,6 +6410,7 @@ export type UserUncheckedUpdateWithoutDivisionInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6338,6 +6458,7 @@ export type UserUncheckedUpdateManyWithoutDivisionInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6365,6 +6486,7 @@ export type UserCreateManyCampusInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6392,6 +6514,7 @@ export type UserUpdateWithoutCampusInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6439,6 +6562,7 @@ export type UserUncheckedUpdateWithoutCampusInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6486,6 +6610,7 @@ export type UserUncheckedUpdateManyWithoutCampusInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6513,6 +6638,7 @@ export type UserCreateManyDepartmentInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6540,6 +6666,7 @@ export type UserUpdateWithoutDepartmentInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6587,6 +6714,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6634,6 +6762,7 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6661,6 +6790,7 @@ export type UserCreateManyProgramInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6688,6 +6818,7 @@ export type UserUpdateWithoutProgramInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6735,6 +6866,7 @@ export type UserUncheckedUpdateWithoutProgramInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6782,6 +6914,7 @@ export type UserUncheckedUpdateManyWithoutProgramInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6809,6 +6942,7 @@ export type UserCreateManyLevelInput = {
   email?: string | null
   fullName: string
   fullNameAm?: string | null
+  gender?: $Enums.Gender | null
   phone?: string | null
   passwordHash: string
   status?: $Enums.UserStatus
@@ -6836,6 +6970,7 @@ export type UserUpdateWithoutLevelInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6883,6 +7018,7 @@ export type UserUncheckedUpdateWithoutLevelInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -6930,6 +7066,7 @@ export type UserUncheckedUpdateManyWithoutLevelInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
   fullNameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
@@ -7159,6 +7296,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   email?: boolean
   fullName?: boolean
   fullNameAm?: boolean
+  gender?: boolean
   phone?: boolean
   passwordHash?: boolean
   status?: boolean
@@ -7213,6 +7351,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   fullName?: boolean
   fullNameAm?: boolean
+  gender?: boolean
   phone?: boolean
   passwordHash?: boolean
   status?: boolean
@@ -7246,6 +7385,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   fullName?: boolean
   fullNameAm?: boolean
+  gender?: boolean
   phone?: boolean
   passwordHash?: boolean
   status?: boolean
@@ -7279,6 +7419,7 @@ export type UserSelectScalar = {
   email?: boolean
   fullName?: boolean
   fullNameAm?: boolean
+  gender?: boolean
   phone?: boolean
   passwordHash?: boolean
   status?: boolean
@@ -7298,7 +7439,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "username" | "studentId" | "employeeId" | "email" | "fullName" | "fullNameAm" | "phone" | "passwordHash" | "status" | "mustChangePassword" | "hasGlobalAccess" | "failedLoginCount" | "lockedUntil" | "lastLoginAt" | "preferredLocale" | "divisionId" | "campusId" | "departmentId" | "programId" | "levelId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "username" | "studentId" | "employeeId" | "email" | "fullName" | "fullNameAm" | "gender" | "phone" | "passwordHash" | "status" | "mustChangePassword" | "hasGlobalAccess" | "failedLoginCount" | "lockedUntil" | "lastLoginAt" | "preferredLocale" | "divisionId" | "campusId" | "departmentId" | "programId" | "levelId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   division?: boolean | Prisma.User$divisionArgs<ExtArgs>
   campus?: boolean | Prisma.User$campusArgs<ExtArgs>
@@ -7380,6 +7521,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     email: string | null
     fullName: string
     fullNameAm: string | null
+    gender: $Enums.Gender | null
     phone: string | null
     passwordHash: string
     status: $Enums.UserStatus
@@ -7853,6 +7995,7 @@ export interface UserFieldRefs {
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly fullName: Prisma.FieldRef<"User", 'String'>
   readonly fullNameAm: Prisma.FieldRef<"User", 'String'>
+  readonly gender: Prisma.FieldRef<"User", 'Gender'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>

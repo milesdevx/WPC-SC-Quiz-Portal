@@ -6,6 +6,7 @@ import { writeAuditLog } from "@/lib/auth/audit";
 import { hashPassword } from "@/lib/auth/password";
 import { db } from "@/lib/db";
 import { getInstructorCourseIds, instructorOwnsCourse } from "@/lib/question-validation";
+import { setQuizLockSingleSession } from "@/lib/quiz-review";
 import { createQuizSchema } from "@/lib/quiz-workflow";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 
@@ -142,6 +143,10 @@ export async function POST(request: Request) {
     });
     return created;
   });
+
+  if (parsed.data.lockSingleSession !== undefined) {
+    await setQuizLockSingleSession(db, quiz.id, parsed.data.lockSingleSession);
+  }
 
   await writeAuditLog({
     actorId: auth.session.user.id,

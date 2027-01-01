@@ -1,14 +1,21 @@
 import { redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/client";
-import { getCurrentSession, type SessionInfo } from "./session";
+import { getCurrentSessionState, type SessionInfo } from "./session";
 
 export async function requirePageAuth(options?: {
   allowPasswordChangePending?: boolean;
 }): Promise<SessionInfo> {
-  const session = await getCurrentSession();
-  if (!session) {
-    redirect("/login");
+  const result = await getCurrentSessionState();
+  if (result.status !== "active") {
+    if (result.status === "expired") {
+      redirect("/login?reason=expired");
+    }
+    if (result.status === "revoked") {
+      redirect("/login?reason=revoked");
+    }
+    redirect("/login?reason=required");
   }
+  const { session } = result;
   if (session.user.mustChangePassword && !options?.allowPasswordChangePending) {
     redirect("/change-password");
   }

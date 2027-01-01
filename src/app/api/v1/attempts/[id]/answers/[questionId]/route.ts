@@ -3,8 +3,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
+import { writeAuditLog } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
 import { isWithinSubmissionDeadline } from "@/lib/exam-engine";
+import {
+  CONCURRENT_EXAM_MESSAGE,
+  isLeaseExpired,
+  makeSessionLeaseToken,
+} from "@/lib/exam-session-lock";
+import { getQuizLockSingleSession } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
 const saveAnswerSchema = z.object({
@@ -50,7 +57,15 @@ export async function PUT(
   const [attempt, attemptQuestion] = await Promise.all([
     db.attempt.findUnique({
       where: { id: attemptId },
-      select: { id: true, studentId: true, status: true, deadlineAt: true },
+      select: {
+        id: true,
+        quizId: true,
+        studentId: true,
+        status: true,
+        deadlineAt: true,
+        activeSessionToken: true,
+        lastActivityAt: true,
+      },
     }),
     db.attemptQuestion.findUnique({
       where: { attemptId_questionId: { attemptId, questionId } },
@@ -72,6 +87,27 @@ export async function PUT(
   const now = new Date();
   if (!isWithinSubmissionDeadline(attempt.deadlineAt, now)) {
     return apiError(403, "FORBIDDEN", "Deadline has passed. Answer rejected.");
+  }
+
+  // Enforce Block Concurrent Sessions rule on answer saves so a second live device
+  // cannot overwrite answers while another unexpired session holds the attempt lease.
+  const leaseToken = makeSessionLeaseToken(auth.session.sessionId);
+  const enforceLock = await getQuizLockSingleSession(db, attempt.quizId);
+  if (
+    enforceLock &&
+    attempt.activeSessionToken &&
+    attempt.activeSessionToken !== leaseToken &&
+    !isLeaseExpired(attempt.lastActivityAt, now)
+  ) {
+    void writeAuditLog({
+      actorId: auth.session.user.id,
+      action: "EXAM_CONCURRENT_SAVE_BLOCKED",
+      entityType: "Attempt",
+      entityId: attempt.id,
+      metaJson: { quizId: attempt.quizId, questionId },
+      request,
+    }).catch(() => {});
+    return apiError(409, "CONFLICT", CONCURRENT_EXAM_MESSAGE);
   }
 
   const newId = randomUUID();

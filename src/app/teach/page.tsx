@@ -111,7 +111,7 @@ export default async function InstructorDashboardPage() {
                 className="inline-flex h-10 items-center gap-1.5 rounded-[8px] bg-[var(--brand-primary)] px-4 text-sm font-medium text-white hover:opacity-95"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>New quiz</span>
+                <span>Create Quiz</span>
               </Link>
             </div>
           </div>

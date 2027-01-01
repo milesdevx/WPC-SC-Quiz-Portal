@@ -231,9 +231,11 @@ export type AcademicDivisionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"AcademicDivision"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AcademicDivision"> | Date | string
   campuses?: Prisma.CampusListRelationFilter
+  campusOfferings?: Prisma.CampusAcademicDivisionListRelationFilter
   departments?: Prisma.DepartmentListRelationFilter
   programs?: Prisma.ProgramListRelationFilter
   courses?: Prisma.CourseListRelationFilter
+  terms?: Prisma.TermListRelationFilter
   users?: Prisma.UserListRelationFilter
   userAssignments?: Prisma.UserDivisionAssignmentListRelationFilter
 }
@@ -251,9 +253,11 @@ export type AcademicDivisionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   campuses?: Prisma.CampusOrderByRelationAggregateInput
+  campusOfferings?: Prisma.CampusAcademicDivisionOrderByRelationAggregateInput
   departments?: Prisma.DepartmentOrderByRelationAggregateInput
   programs?: Prisma.ProgramOrderByRelationAggregateInput
   courses?: Prisma.CourseOrderByRelationAggregateInput
+  terms?: Prisma.TermOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
   userAssignments?: Prisma.UserDivisionAssignmentOrderByRelationAggregateInput
 }
@@ -274,9 +278,11 @@ export type AcademicDivisionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AcademicDivision"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AcademicDivision"> | Date | string
   campuses?: Prisma.CampusListRelationFilter
+  campusOfferings?: Prisma.CampusAcademicDivisionListRelationFilter
   departments?: Prisma.DepartmentListRelationFilter
   programs?: Prisma.ProgramListRelationFilter
   courses?: Prisma.CourseListRelationFilter
+  terms?: Prisma.TermListRelationFilter
   users?: Prisma.UserListRelationFilter
   userAssignments?: Prisma.UserDivisionAssignmentListRelationFilter
 }, "id" | "code">
@@ -328,9 +334,11 @@ export type AcademicDivisionCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
@@ -348,9 +356,11 @@ export type AcademicDivisionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
@@ -368,9 +378,11 @@ export type AcademicDivisionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
@@ -388,9 +400,11 @@ export type AcademicDivisionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
 }
@@ -523,6 +537,20 @@ export type AcademicDivisionUpdateOneRequiredWithoutCampusesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicDivisionUpdateToOneWithWhereWithoutCampusesInput, Prisma.AcademicDivisionUpdateWithoutCampusesInput>, Prisma.AcademicDivisionUncheckedUpdateWithoutCampusesInput>
 }
 
+export type AcademicDivisionCreateNestedOneWithoutCampusOfferingsInput = {
+  create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedCreateWithoutCampusOfferingsInput>
+  connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutCampusOfferingsInput
+  connect?: Prisma.AcademicDivisionWhereUniqueInput
+}
+
+export type AcademicDivisionUpdateOneRequiredWithoutCampusOfferingsNestedInput = {
+  create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedCreateWithoutCampusOfferingsInput>
+  connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutCampusOfferingsInput
+  upsert?: Prisma.AcademicDivisionUpsertWithoutCampusOfferingsInput
+  connect?: Prisma.AcademicDivisionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicDivisionUpdateToOneWithWhereWithoutCampusOfferingsInput, Prisma.AcademicDivisionUpdateWithoutCampusOfferingsInput>, Prisma.AcademicDivisionUncheckedUpdateWithoutCampusOfferingsInput>
+}
+
 export type AcademicDivisionCreateNestedOneWithoutUserAssignmentsInput = {
   create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutUserAssignmentsInput, Prisma.AcademicDivisionUncheckedCreateWithoutUserAssignmentsInput>
   connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutUserAssignmentsInput
@@ -569,6 +597,22 @@ export type AcademicDivisionUpdateOneWithoutProgramsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicDivisionUpdateToOneWithWhereWithoutProgramsInput, Prisma.AcademicDivisionUpdateWithoutProgramsInput>, Prisma.AcademicDivisionUncheckedUpdateWithoutProgramsInput>
 }
 
+export type AcademicDivisionCreateNestedOneWithoutTermsInput = {
+  create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutTermsInput, Prisma.AcademicDivisionUncheckedCreateWithoutTermsInput>
+  connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutTermsInput
+  connect?: Prisma.AcademicDivisionWhereUniqueInput
+}
+
+export type AcademicDivisionUpdateOneWithoutTermsNestedInput = {
+  create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutTermsInput, Prisma.AcademicDivisionUncheckedCreateWithoutTermsInput>
+  connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutTermsInput
+  upsert?: Prisma.AcademicDivisionUpsertWithoutTermsInput
+  disconnect?: Prisma.AcademicDivisionWhereInput | boolean
+  delete?: Prisma.AcademicDivisionWhereInput | boolean
+  connect?: Prisma.AcademicDivisionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicDivisionUpdateToOneWithWhereWithoutTermsInput, Prisma.AcademicDivisionUpdateWithoutTermsInput>, Prisma.AcademicDivisionUncheckedUpdateWithoutTermsInput>
+}
+
 export type AcademicDivisionCreateNestedOneWithoutCoursesInput = {
   create?: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutCoursesInput, Prisma.AcademicDivisionUncheckedCreateWithoutCoursesInput>
   connectOrCreate?: Prisma.AcademicDivisionCreateOrConnectWithoutCoursesInput
@@ -598,9 +642,11 @@ export type AcademicDivisionCreateWithoutUsersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
 
@@ -617,9 +663,11 @@ export type AcademicDivisionUncheckedCreateWithoutUsersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
 
@@ -652,9 +700,11 @@ export type AcademicDivisionUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
 
@@ -671,9 +721,11 @@ export type AcademicDivisionUncheckedUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
 }
 
@@ -689,9 +741,11 @@ export type AcademicDivisionCreateWithoutCampusesInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
@@ -708,9 +762,11 @@ export type AcademicDivisionUncheckedCreateWithoutCampusesInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
@@ -743,9 +799,11 @@ export type AcademicDivisionUpdateWithoutCampusesInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
@@ -762,9 +820,111 @@ export type AcademicDivisionUncheckedUpdateWithoutCampusesInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
+  userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
+}
+
+export type AcademicDivisionCreateWithoutCampusOfferingsInput = {
+  id?: string
+  code: string
+  shortName: string
+  name: string
+  nameAm?: string | null
+  academicLevel: $Enums.AcademicLevel
+  description?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
+  programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
+  courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
+  users?: Prisma.UserCreateNestedManyWithoutDivisionInput
+  userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
+}
+
+export type AcademicDivisionUncheckedCreateWithoutCampusOfferingsInput = {
+  id?: string
+  code: string
+  shortName: string
+  name: string
+  nameAm?: string | null
+  academicLevel: $Enums.AcademicLevel
+  description?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
+  programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
+  userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
+}
+
+export type AcademicDivisionCreateOrConnectWithoutCampusOfferingsInput = {
+  where: Prisma.AcademicDivisionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedCreateWithoutCampusOfferingsInput>
+}
+
+export type AcademicDivisionUpsertWithoutCampusOfferingsInput = {
+  update: Prisma.XOR<Prisma.AcademicDivisionUpdateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedUpdateWithoutCampusOfferingsInput>
+  create: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedCreateWithoutCampusOfferingsInput>
+  where?: Prisma.AcademicDivisionWhereInput
+}
+
+export type AcademicDivisionUpdateToOneWithWhereWithoutCampusOfferingsInput = {
+  where?: Prisma.AcademicDivisionWhereInput
+  data: Prisma.XOR<Prisma.AcademicDivisionUpdateWithoutCampusOfferingsInput, Prisma.AcademicDivisionUncheckedUpdateWithoutCampusOfferingsInput>
+}
+
+export type AcademicDivisionUpdateWithoutCampusOfferingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicLevel?: Prisma.EnumAcademicLevelFieldUpdateOperationsInput | $Enums.AcademicLevel
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
+  programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
+  users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
+  userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
+}
+
+export type AcademicDivisionUncheckedUpdateWithoutCampusOfferingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicLevel?: Prisma.EnumAcademicLevelFieldUpdateOperationsInput | $Enums.AcademicLevel
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
+  programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
 }
@@ -782,9 +942,11 @@ export type AcademicDivisionCreateWithoutUserAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
 }
 
@@ -801,9 +963,11 @@ export type AcademicDivisionUncheckedCreateWithoutUserAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
 }
 
@@ -836,9 +1000,11 @@ export type AcademicDivisionUpdateWithoutUserAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
 }
 
@@ -855,9 +1021,11 @@ export type AcademicDivisionUncheckedUpdateWithoutUserAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
 }
 
@@ -874,8 +1042,10 @@ export type AcademicDivisionCreateWithoutDepartmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
@@ -893,8 +1063,10 @@ export type AcademicDivisionUncheckedCreateWithoutDepartmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
@@ -928,8 +1100,10 @@ export type AcademicDivisionUpdateWithoutDepartmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
@@ -947,8 +1121,10 @@ export type AcademicDivisionUncheckedUpdateWithoutDepartmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
 }
@@ -966,8 +1142,10 @@ export type AcademicDivisionCreateWithoutProgramsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
@@ -985,8 +1163,10 @@ export type AcademicDivisionUncheckedCreateWithoutProgramsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
@@ -1020,8 +1200,10 @@ export type AcademicDivisionUpdateWithoutProgramsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
@@ -1039,7 +1221,109 @@ export type AcademicDivisionUncheckedUpdateWithoutProgramsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
+  userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
+}
+
+export type AcademicDivisionCreateWithoutTermsInput = {
+  id?: string
+  code: string
+  shortName: string
+  name: string
+  nameAm?: string | null
+  academicLevel: $Enums.AcademicLevel
+  description?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
+  departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
+  programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
+  courses?: Prisma.CourseCreateNestedManyWithoutDivisionInput
+  users?: Prisma.UserCreateNestedManyWithoutDivisionInput
+  userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
+}
+
+export type AcademicDivisionUncheckedCreateWithoutTermsInput = {
+  id?: string
+  code: string
+  shortName: string
+  name: string
+  nameAm?: string | null
+  academicLevel: $Enums.AcademicLevel
+  description?: string | null
+  isActive?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
+  departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
+  programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutDivisionInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
+  userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
+}
+
+export type AcademicDivisionCreateOrConnectWithoutTermsInput = {
+  where: Prisma.AcademicDivisionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutTermsInput, Prisma.AcademicDivisionUncheckedCreateWithoutTermsInput>
+}
+
+export type AcademicDivisionUpsertWithoutTermsInput = {
+  update: Prisma.XOR<Prisma.AcademicDivisionUpdateWithoutTermsInput, Prisma.AcademicDivisionUncheckedUpdateWithoutTermsInput>
+  create: Prisma.XOR<Prisma.AcademicDivisionCreateWithoutTermsInput, Prisma.AcademicDivisionUncheckedCreateWithoutTermsInput>
+  where?: Prisma.AcademicDivisionWhereInput
+}
+
+export type AcademicDivisionUpdateToOneWithWhereWithoutTermsInput = {
+  where?: Prisma.AcademicDivisionWhereInput
+  data: Prisma.XOR<Prisma.AcademicDivisionUpdateWithoutTermsInput, Prisma.AcademicDivisionUncheckedUpdateWithoutTermsInput>
+}
+
+export type AcademicDivisionUpdateWithoutTermsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicLevel?: Prisma.EnumAcademicLevelFieldUpdateOperationsInput | $Enums.AcademicLevel
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
+  departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
+  programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutDivisionNestedInput
+  users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
+  userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
+}
+
+export type AcademicDivisionUncheckedUpdateWithoutTermsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  shortName?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameAm?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicLevel?: Prisma.EnumAcademicLevelFieldUpdateOperationsInput | $Enums.AcademicLevel
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
+  departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
+  programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
   courses?: Prisma.CourseUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
@@ -1058,8 +1342,10 @@ export type AcademicDivisionCreateWithoutCoursesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentCreateNestedManyWithoutDivisionInput
 }
@@ -1077,8 +1363,10 @@ export type AcademicDivisionUncheckedCreateWithoutCoursesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   campuses?: Prisma.CampusUncheckedCreateNestedManyWithoutDivisionInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedCreateNestedManyWithoutDivisionInput
   departments?: Prisma.DepartmentUncheckedCreateNestedManyWithoutDivisionInput
   programs?: Prisma.ProgramUncheckedCreateNestedManyWithoutDivisionInput
+  terms?: Prisma.TermUncheckedCreateNestedManyWithoutDivisionInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutDivisionInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedCreateNestedManyWithoutDivisionInput
 }
@@ -1112,8 +1400,10 @@ export type AcademicDivisionUpdateWithoutCoursesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUpdateManyWithoutDivisionNestedInput
 }
@@ -1131,8 +1421,10 @@ export type AcademicDivisionUncheckedUpdateWithoutCoursesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   campuses?: Prisma.CampusUncheckedUpdateManyWithoutDivisionNestedInput
+  campusOfferings?: Prisma.CampusAcademicDivisionUncheckedUpdateManyWithoutDivisionNestedInput
   departments?: Prisma.DepartmentUncheckedUpdateManyWithoutDivisionNestedInput
   programs?: Prisma.ProgramUncheckedUpdateManyWithoutDivisionNestedInput
+  terms?: Prisma.TermUncheckedUpdateManyWithoutDivisionNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutDivisionNestedInput
   userAssignments?: Prisma.UserDivisionAssignmentUncheckedUpdateManyWithoutDivisionNestedInput
 }
@@ -1144,18 +1436,22 @@ export type AcademicDivisionUncheckedUpdateWithoutCoursesInput = {
 
 export type AcademicDivisionCountOutputType = {
   campuses: number
+  campusOfferings: number
   departments: number
   programs: number
   courses: number
+  terms: number
   users: number
   userAssignments: number
 }
 
 export type AcademicDivisionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   campuses?: boolean | AcademicDivisionCountOutputTypeCountCampusesArgs
+  campusOfferings?: boolean | AcademicDivisionCountOutputTypeCountCampusOfferingsArgs
   departments?: boolean | AcademicDivisionCountOutputTypeCountDepartmentsArgs
   programs?: boolean | AcademicDivisionCountOutputTypeCountProgramsArgs
   courses?: boolean | AcademicDivisionCountOutputTypeCountCoursesArgs
+  terms?: boolean | AcademicDivisionCountOutputTypeCountTermsArgs
   users?: boolean | AcademicDivisionCountOutputTypeCountUsersArgs
   userAssignments?: boolean | AcademicDivisionCountOutputTypeCountUserAssignmentsArgs
 }
@@ -1180,6 +1476,13 @@ export type AcademicDivisionCountOutputTypeCountCampusesArgs<ExtArgs extends run
 /**
  * AcademicDivisionCountOutputType without action
  */
+export type AcademicDivisionCountOutputTypeCountCampusOfferingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampusAcademicDivisionWhereInput
+}
+
+/**
+ * AcademicDivisionCountOutputType without action
+ */
 export type AcademicDivisionCountOutputTypeCountDepartmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DepartmentWhereInput
 }
@@ -1196,6 +1499,13 @@ export type AcademicDivisionCountOutputTypeCountProgramsArgs<ExtArgs extends run
  */
 export type AcademicDivisionCountOutputTypeCountCoursesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CourseWhereInput
+}
+
+/**
+ * AcademicDivisionCountOutputType without action
+ */
+export type AcademicDivisionCountOutputTypeCountTermsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TermWhereInput
 }
 
 /**
@@ -1226,9 +1536,11 @@ export type AcademicDivisionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   createdAt?: boolean
   updatedAt?: boolean
   campuses?: boolean | Prisma.AcademicDivision$campusesArgs<ExtArgs>
+  campusOfferings?: boolean | Prisma.AcademicDivision$campusOfferingsArgs<ExtArgs>
   departments?: boolean | Prisma.AcademicDivision$departmentsArgs<ExtArgs>
   programs?: boolean | Prisma.AcademicDivision$programsArgs<ExtArgs>
   courses?: boolean | Prisma.AcademicDivision$coursesArgs<ExtArgs>
+  terms?: boolean | Prisma.AcademicDivision$termsArgs<ExtArgs>
   users?: boolean | Prisma.AcademicDivision$usersArgs<ExtArgs>
   userAssignments?: boolean | Prisma.AcademicDivision$userAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicDivisionCountOutputTypeDefaultArgs<ExtArgs>
@@ -1279,9 +1591,11 @@ export type AcademicDivisionSelectScalar = {
 export type AcademicDivisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "shortName" | "name" | "nameAm" | "academicLevel" | "description" | "isActive" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["academicDivision"]>
 export type AcademicDivisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   campuses?: boolean | Prisma.AcademicDivision$campusesArgs<ExtArgs>
+  campusOfferings?: boolean | Prisma.AcademicDivision$campusOfferingsArgs<ExtArgs>
   departments?: boolean | Prisma.AcademicDivision$departmentsArgs<ExtArgs>
   programs?: boolean | Prisma.AcademicDivision$programsArgs<ExtArgs>
   courses?: boolean | Prisma.AcademicDivision$coursesArgs<ExtArgs>
+  terms?: boolean | Prisma.AcademicDivision$termsArgs<ExtArgs>
   users?: boolean | Prisma.AcademicDivision$usersArgs<ExtArgs>
   userAssignments?: boolean | Prisma.AcademicDivision$userAssignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicDivisionCountOutputTypeDefaultArgs<ExtArgs>
@@ -1293,9 +1607,11 @@ export type $AcademicDivisionPayload<ExtArgs extends runtime.Types.Extensions.In
   name: "AcademicDivision"
   objects: {
     campuses: Prisma.$CampusPayload<ExtArgs>[]
+    campusOfferings: Prisma.$CampusAcademicDivisionPayload<ExtArgs>[]
     departments: Prisma.$DepartmentPayload<ExtArgs>[]
     programs: Prisma.$ProgramPayload<ExtArgs>[]
     courses: Prisma.$CoursePayload<ExtArgs>[]
+    terms: Prisma.$TermPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
     userAssignments: Prisma.$UserDivisionAssignmentPayload<ExtArgs>[]
   }
@@ -1706,9 +2022,11 @@ readonly fields: AcademicDivisionFieldRefs;
 export interface Prisma__AcademicDivisionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   campuses<T extends Prisma.AcademicDivision$campusesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$campusesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampusPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  campusOfferings<T extends Prisma.AcademicDivision$campusOfferingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$campusOfferingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampusAcademicDivisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   departments<T extends Prisma.AcademicDivision$departmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$departmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   programs<T extends Prisma.AcademicDivision$programsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$programsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courses<T extends Prisma.AcademicDivision$coursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$coursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  terms<T extends Prisma.AcademicDivision$termsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$termsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TermPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.AcademicDivision$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userAssignments<T extends Prisma.AcademicDivision$userAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicDivision$userAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserDivisionAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2168,6 +2486,30 @@ export type AcademicDivision$campusesArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * AcademicDivision.campusOfferings
+ */
+export type AcademicDivision$campusOfferingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampusAcademicDivision
+   */
+  select?: Prisma.CampusAcademicDivisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampusAcademicDivision
+   */
+  omit?: Prisma.CampusAcademicDivisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampusAcademicDivisionInclude<ExtArgs> | null
+  where?: Prisma.CampusAcademicDivisionWhereInput
+  orderBy?: Prisma.CampusAcademicDivisionOrderByWithRelationInput | Prisma.CampusAcademicDivisionOrderByWithRelationInput[]
+  cursor?: Prisma.CampusAcademicDivisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampusAcademicDivisionScalarFieldEnum | Prisma.CampusAcademicDivisionScalarFieldEnum[]
+}
+
+/**
  * AcademicDivision.departments
  */
 export type AcademicDivision$departmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2237,6 +2579,30 @@ export type AcademicDivision$coursesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.CourseScalarFieldEnum | Prisma.CourseScalarFieldEnum[]
+}
+
+/**
+ * AcademicDivision.terms
+ */
+export type AcademicDivision$termsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Term
+   */
+  select?: Prisma.TermSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Term
+   */
+  omit?: Prisma.TermOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TermInclude<ExtArgs> | null
+  where?: Prisma.TermWhereInput
+  orderBy?: Prisma.TermOrderByWithRelationInput | Prisma.TermOrderByWithRelationInput[]
+  cursor?: Prisma.TermWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TermScalarFieldEnum | Prisma.TermScalarFieldEnum[]
 }
 
 /**

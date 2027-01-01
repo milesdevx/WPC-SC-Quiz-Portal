@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
+import { GenderSettingForm } from "@/components/profile/gender-setting-form";
 import { Badge } from "@/components/ui/badge";
 import { requirePageAuth } from "@/lib/auth/guards";
 import { roleHomePath, roleLabel } from "@/lib/auth/session";
@@ -41,7 +42,11 @@ export default async function ProfilePage() {
   const session = await requirePageAuth();
   const user = session.user;
 
-  const [department, division, campus, program] = await Promise.all([
+  const [profileRecord, department, division, campus, program] = await Promise.all([
+    db.user.findUnique({
+      where: { id: user.id },
+      select: { gender: true },
+    }),
     user.departmentId
       ? db.department.findUnique({
           where: { id: user.departmentId },
@@ -135,6 +140,17 @@ export default async function ProfilePage() {
           },
         ]
       : []),
+    {
+      label: "Gender",
+      value:
+        profileRecord?.gender === "MALE"
+          ? "Male"
+          : profileRecord?.gender === "FEMALE"
+            ? "Female"
+            : "Unspecified",
+      icon: UserIcon,
+      mono: false,
+    },
     {
       label: "Language preference",
       value: user.preferredLocale === "am" ? "Amharic" : "English",
@@ -284,6 +300,8 @@ export default async function ProfilePage() {
             })}
           </dl>
         </section>
+
+        <GenderSettingForm initialGender={profileRecord?.gender ?? null} role={user.role} />
       </div>
     </AppShell>
   );

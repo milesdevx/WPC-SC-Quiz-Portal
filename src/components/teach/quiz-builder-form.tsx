@@ -31,6 +31,7 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
   const closeAtRef = useRef<HTMLInputElement>(null);
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
   const [shuffleOptions, setShuffleOptions] = useState(true);
+  const [lockSingleSession, setLockSingleSession] = useState(false);
   const [resultReleasePolicy, setResultReleasePolicy] = useState("AFTER_CLOSE");
   const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>(
     courses[0]?.sections[0] ? [courses[0].sections[0].id] : [],
@@ -49,6 +50,20 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const openDate = new Date(openAt);
+    const closeDate = new Date(closeAt);
+    if (Number.isNaN(openDate.getTime()) || Number.isNaN(closeDate.getTime())) {
+      setError("Please select valid opening and closing dates.");
+      return;
+    }
+    if (closeDate <= openDate) {
+      setError("Closing time must be after opening time.");
+      return;
+    }
+    if (selectedSectionIds.length === 0) {
+      setError("Please assign at least one section.");
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/v1/quizzes", {
@@ -60,14 +75,15 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
           instructions,
           selectionMode,
           randomRules: selectionMode === "RANDOM" ? [{ count: Number(randomCount) }] : undefined,
-          openAt: new Date(openAt).toISOString(),
-          closeAt: new Date(closeAt).toISOString(),
+          openAt: openDate.toISOString(),
+          closeAt: closeDate.toISOString(),
           durationMinutes: Number(durationMinutes),
           maxAttempts: Number(maxAttempts),
           passMarkPercent: Number(passMarkPercent),
           accessCode: accessCode || undefined,
           shuffleQuestions,
           shuffleOptions,
+          lockSingleSession,
           allowNegativeMarking: false,
           allowPartialCredit: false,
           resultReleasePolicy,
@@ -75,15 +91,20 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
           questionIds: selectionMode === "FIXED" ? selectedQuestionIds : [],
         }),
       });
-      const data = await res.json();
+      const contentType = res.headers.get("content-type") ?? "";
+      const data = contentType.includes("application/json") ? await res.json() : null;
       if (!res.ok) {
-        setError(data?.error?.message ?? "Failed to create quiz.");
+        setError(data?.error?.message ?? `Failed to create quiz (HTTP ${res.status}).`);
+        return;
+      }
+      if (!data?.item?.id) {
+        setError("Unexpected response from server while creating quiz.");
         return;
       }
       router.push(`/teach/quizzes/${data.item.id}/preview`);
       router.refresh();
     } catch {
-      setError("Network error.");
+      setError("Network error. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -328,6 +349,24 @@ export function QuizBuilderForm({ courses }: { courses: CourseOpt[] }) {
             </select>
           </div>
         </div>
+        <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 transition-colors hover:border-[var(--brand-primary)]">
+          <input
+            type="checkbox"
+            checked={lockSingleSession}
+            onChange={(e) => setLockSingleSession(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--brand-primary)]"
+          />
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-[var(--text-primary)]">
+              Block Concurrent Sessions
+            </span>
+            <span className="block text-xs text-[var(--text-secondary)]">
+              Prevents students from accessing the same quiz attempt simultaneously from multiple
+              devices, browsers, or locations. Leave off to allow immediate recovery after power
+              failure or server restart.
+            </span>
+          </span>
+        </label>
       </section>
 
       <div className="grid gap-3 sm:grid-cols-2">

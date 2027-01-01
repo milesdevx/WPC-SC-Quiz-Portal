@@ -11,10 +11,10 @@ describe("Phase 1 foundation utilities", () => {
     expect(codes.size).toBe(9);
   });
 
-  it("defaults self-registration to disabled and timezone to Africa/Addis_Ababa", () => {
+  it("defaults self-registration to disabled and timezone to Africa/Nairobi", () => {
     expect(DEFAULT_SYSTEM_SETTINGS.selfRegistrationEnabled).toBe(false);
     expect(DEFAULT_SYSTEM_SETTINGS.examGraceSeconds).toBe(10);
-    expect(COLLEGE_INFO.timezone).toBe("Africa/Addis_Ababa");
+    expect(COLLEGE_INFO.timezone).toBe("Africa/Nairobi");
   });
 
   it("merges Tailwind classes cleanly with cn()", () => {

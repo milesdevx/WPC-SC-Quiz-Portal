@@ -5,7 +5,11 @@ import { apiError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { extractRequestMeta } from "@/lib/auth/audit";
 import { db } from "@/lib/db";
-import { CONCURRENT_EXAM_MESSAGE, makeSessionLeaseToken } from "@/lib/exam-session-lock";
+import {
+  acquireOrVerifyExamSessionLock,
+  CONCURRENT_EXAM_MESSAGE,
+  EXAM_SESSION_LEASE_MS,
+} from "@/lib/exam-session-lock";
 import { getQuizLockSingleSession } from "@/lib/quiz-review";
 
 const uuidSchema = z.string().uuid();
@@ -30,7 +34,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       studentId: true,
       status: true,
       deadlineAt: true,
-      activeSessionToken: true,
     },
   });
 
@@ -49,28 +52,45 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     });
   }
 
-  const leaseToken = makeSessionLeaseToken(auth.session.sessionId);
   const enforceLock = await getQuizLockSingleSession(db, attempt.quizId);
+  const { ipAddress, userAgent } = extractRequestMeta(request);
 
-  if (enforceLock && attempt.activeSessionToken && attempt.activeSessionToken !== leaseToken) {
-    return apiError(409, "CONFLICT", CONCURRENT_EXAM_MESSAGE);
+  const lockResult = await acquireOrVerifyExamSessionLock(db, {
+    attemptId,
+    studentId: auth.session.user.id,
+    authSessionId: auth.session.sessionId,
+    ipAddress,
+    userAgent,
+    enforceLock,
+    request,
+  });
+
+  if (!lockResult.allowed) {
+    if (lockResult.reason === "CONCURRENT_ACTIVE_SESSION") {
+      return apiError(409, "CONFLICT", CONCURRENT_EXAM_MESSAGE);
+    }
+    return NextResponse.json({
+      ok: false,
+      status: attempt.status,
+      serverNow: now.toISOString(),
+      deadlineAt: attempt.deadlineAt.toISOString(),
+    });
   }
 
-  const { ipAddress, userAgent } = extractRequestMeta(request);
-  await db.attempt.update({
-    where: { id: attemptId },
-    data: {
-      activeSessionToken: leaseToken,
-      lastActivityAt: now,
-      ipAddress,
-      userAgent,
-    },
-  });
+  // Keep the auth session marked active while the student is taking an exam.
+  void db.session
+    .update({
+      where: { id: auth.session.sessionId },
+      data: { lastSeenAt: now },
+    })
+    .catch(() => {});
 
   return NextResponse.json({
     ok: true,
+    recovered: lockResult.recovered,
     status: attempt.status,
     serverNow: now.toISOString(),
     deadlineAt: attempt.deadlineAt.toISOString(),
+    leaseExpiresAt: new Date(now.getTime() + EXAM_SESSION_LEASE_MS).toISOString(),
   });
 }

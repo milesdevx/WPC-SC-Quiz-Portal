@@ -2,9 +2,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiAuth } from "@/lib/auth/api-guard";
-import { writeAuditLog } from "@/lib/auth/audit";
+import { extractRequestMeta, writeAuditLog } from "@/lib/auth/audit";
 import { hashPassword, passwordSchema, verifyPassword } from "@/lib/auth/password";
-import { revokeAllUserSessions, roleHomePath } from "@/lib/auth/session";
+import {
+  createSession,
+  revokeAllUserSessions,
+  roleHomePath,
+  setSessionCookie,
+} from "@/lib/auth/session";
 import { db } from "@/lib/db";
 
 const changePasswordSchema = z
@@ -65,19 +70,25 @@ export async function POST(request: Request) {
     },
   });
 
-  // Revoke any other active sessions on shared lab computers.
-  await revokeAllUserSessions(user.id, auth.session.sessionId);
+  // Revoke ALL old sessions (including the current token) and rotate to a fresh session
+  // to prevent session fixation after a credential change.
+  await revokeAllUserSessions(user.id);
+  const { ipAddress, userAgent } = extractRequestMeta(request);
+  const rotatedSession = await createSession(user.id, { ipAddress, userAgent });
 
   await writeAuditLog({
     actorId: user.id,
     action: "AUTH_PASSWORD_CHANGED",
     entityType: "User",
     entityId: user.id,
+    metaJson: { sessionRotated: true, newSessionId: rotatedSession.sessionId },
     request,
   });
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     ok: true,
     redirectTo: roleHomePath(user.role),
   });
+  setSessionCookie(response, rotatedSession.token, rotatedSession.expiresAt, request);
+  return response;
 }

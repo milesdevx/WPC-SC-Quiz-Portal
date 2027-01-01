@@ -2,29 +2,73 @@
 
 import { AlertCircle, CheckCircle2, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getStructureLabels } from "@/lib/academic-structure";
+import type { RegistrationProgramOption } from "@/lib/auth/settings";
 
-interface DepartmentOption {
-  id: string;
-  code: string;
-  name: string;
-}
-
-export function RegisterForm({ departments }: { departments: DepartmentOption[] }) {
+export function RegisterForm({ programs }: { programs: RegistrationProgramOption[] }) {
   const [fullName, setFullName] = useState("");
   const [studentId, setStudentId] = useState("");
   const [email, setEmail] = useState("");
-  const [departmentId, setDepartmentId] = useState(departments[0]?.id ?? "");
+  const [programId, setProgramId] = useState(programs[0]?.id ?? "");
+  const [levelId, setLevelId] = useState(programs[0]?.levels[0]?.id ?? "");
+  const [termId, setTermId] = useState(() => {
+    const firstTerms = programs[0]?.terms ?? [];
+    return firstTerms.find((t) => t.isCurrent)?.id ?? firstTerms[0]?.id ?? "";
+  });
+  const [sectionId, setSectionId] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const selectedProgram = useMemo(
+    () => programs.find((p) => p.id === programId) ?? programs[0] ?? null,
+    [programs, programId],
+  );
+
+  const labels = useMemo(
+    () => getStructureLabels(selectedProgram?.divisionCode),
+    [selectedProgram?.divisionCode],
+  );
+
+  const availableSections = useMemo(() => {
+    if (!selectedProgram) return [];
+    return selectedProgram.sections.filter((section) => {
+      if (termId && section.termId !== termId) return false;
+      if (levelId && section.levelId && section.levelId !== levelId) return false;
+      return true;
+    });
+  }, [selectedProgram, termId, levelId]);
+
+  function handleProgramChange(nextProgramId: string) {
+    setProgramId(nextProgramId);
+    const nextProgram = programs.find((p) => p.id === nextProgramId);
+    setLevelId(nextProgram?.levels[0]?.id ?? "");
+    const nextTerms = nextProgram?.terms ?? [];
+    setTermId(nextTerms.find((t) => t.isCurrent)?.id ?? nextTerms[0]?.id ?? "");
+    setSectionId("");
+  }
+
+  function handleLevelChange(nextLevelId: string) {
+    setLevelId(nextLevelId);
+    setSectionId("");
+  }
+
+  function handleTermChange(nextTermId: string) {
+    setTermId(nextTermId);
+    setSectionId("");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!selectedProgram) {
+      setError("Select an available academic program.");
+      return;
+    }
     setError(null);
     setSubmitting(true);
 
@@ -36,7 +80,11 @@ export function RegisterForm({ departments }: { departments: DepartmentOption[] 
           fullName,
           studentId,
           email: email || undefined,
-          departmentId,
+          programId: selectedProgram.id,
+          departmentId: selectedProgram.departmentId,
+          levelId: levelId || undefined,
+          termId: termId || undefined,
+          sectionId: sectionId || undefined,
           password,
           confirmPassword,
         }),
@@ -128,23 +176,133 @@ export function RegisterForm({ departments }: { departments: DepartmentOption[] 
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="reg-dept" className="block text-sm font-medium text-[var(--text-primary)]">
-          Department
+        <label
+          htmlFor="reg-program"
+          className="block text-sm font-medium text-[var(--text-primary)]"
+        >
+          Program
         </label>
         <select
-          id="reg-dept"
-          value={departmentId}
-          onChange={(e) => setDepartmentId(e.target.value)}
+          id="reg-program"
+          value={programId}
+          onChange={(e) => handleProgramChange(e.target.value)}
           required
           className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
         >
-          {departments.map((dept) => (
-            <option key={dept.id} value={dept.id}>
-              {dept.name} ({dept.code})
-            </option>
-          ))}
+          {programs.map((program) => {
+            const contextParts = [program.campusName, program.divisionName].filter(Boolean);
+            const label =
+              contextParts.length > 0
+                ? `${program.name} — ${contextParts.join(" · ")}`
+                : program.name;
+            return (
+              <option key={program.id} value={program.id}>
+                {label}
+              </option>
+            );
+          })}
         </select>
       </div>
+
+      {selectedProgram ? (
+        <dl className="grid grid-cols-1 gap-2 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-muted)]/45 p-3 text-xs sm:grid-cols-2">
+          {selectedProgram.campusName ? (
+            <div>
+              <dt className="text-[var(--text-muted)]">Campus</dt>
+              <dd className="font-medium text-[var(--text-primary)]">
+                {selectedProgram.campusName}
+              </dd>
+            </div>
+          ) : null}
+          {selectedProgram.divisionName ? (
+            <div>
+              <dt className="text-[var(--text-muted)]">Academic Structure</dt>
+              <dd className="font-medium text-[var(--text-primary)]">
+                {selectedProgram.divisionName}
+              </dd>
+            </div>
+          ) : null}
+          <div className="sm:col-span-2">
+            <dt className="text-[var(--text-muted)]">Department</dt>
+            <dd className="font-medium text-[var(--text-primary)]">
+              {selectedProgram.departmentName}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+
+      {selectedProgram && selectedProgram.levels.length > 0 ? (
+        <div className="space-y-1.5">
+          <label
+            htmlFor="reg-level"
+            className="block text-sm font-medium text-[var(--text-primary)]"
+          >
+            {labels.levelLabel}
+          </label>
+          <select
+            id="reg-level"
+            value={levelId}
+            onChange={(e) => handleLevelChange(e.target.value)}
+            required
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
+          >
+            {selectedProgram.levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {selectedProgram && selectedProgram.terms.length > 0 ? (
+        <div className="space-y-1.5">
+          <label
+            htmlFor="reg-term"
+            className="block text-sm font-medium text-[var(--text-primary)]"
+          >
+            {labels.termLabel}
+          </label>
+          <select
+            id="reg-term"
+            value={termId}
+            onChange={(e) => handleTermChange(e.target.value)}
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
+          >
+            <option value="">Select {labels.termLabel.toLowerCase()} (optional)</option>
+            {selectedProgram.terms.map((term) => (
+              <option key={term.id} value={term.id}>
+                {term.name}
+                {term.isCurrent ? " (Current)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {availableSections.length > 0 ? (
+        <div className="space-y-1.5">
+          <label
+            htmlFor="reg-section"
+            className="block text-sm font-medium text-[var(--text-primary)]"
+          >
+            Section (optional)
+          </label>
+          <select
+            id="reg-section"
+            value={sectionId}
+            onChange={(e) => setSectionId(e.target.value)}
+            className="h-10 w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)]"
+          >
+            <option value="">Assign later</option>
+            {availableSections.map((section) => (
+              <option key={section.id} value={section.id}>
+                {section.courseCode} — {section.name} ({section.code})
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
 
       <div className="space-y-1.5">
         <label

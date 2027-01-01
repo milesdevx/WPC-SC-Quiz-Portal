@@ -40,7 +40,7 @@ describe("exam-session-lock", () => {
   it("exports exact concurrent examination messages", () => {
     expect(CONCURRENT_EXAM_TITLE).toBe("Examination Already Active");
     expect(CONCURRENT_EXAM_MESSAGE).toBe(
-      "Your examination is currently active in another session. Multiple simultaneous examination connections are not allowed.",
+      "Your examination is currently active in another browser or device. Multiple simultaneous connections to the same examination are not allowed.",
     );
   });
 

@@ -15,64 +15,78 @@ import { Badge } from "@/components/ui/badge";
 import { requirePageRole } from "@/lib/auth/guards";
 import { roleLabel } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { redirectIfActiveExam } from "@/lib/exam-active-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function StudentDashboardPage() {
   const session = await requirePageRole(["STUDENT"]);
-  await redirectIfActiveExam(session.user.id);
   const now = new Date();
 
-  const [profile, enrollments, completedAttempts, releasedResults] = await Promise.all([
-    db.user.findUnique({
-      where: { id: session.user.id },
-      select: {
-        studentId: true,
-        division: { select: { shortName: true, code: true } },
-        campus: { select: { name: true } },
-        department: { select: { name: true } },
-        program: { select: { name: true } },
-        level: { select: { name: true } },
-      },
-    }),
-    db.enrollment.findMany({
-      where: { studentId: session.user.id },
-      select: {
-        id: true,
-        section: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            term: { select: { name: true } },
-            course: {
-              select: {
-                code: true,
-                title: true,
-                creditHours: true,
-                division: { select: { shortName: true, code: true } },
-                department: { select: { name: true, colorHex: true } },
+  const [profile, enrollments, completedAttempts, releasedResults, unfinishedAttempts] =
+    await Promise.all([
+      db.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          studentId: true,
+          division: { select: { shortName: true, code: true } },
+          campus: { select: { name: true } },
+          department: { select: { name: true } },
+          program: { select: { name: true } },
+          level: { select: { name: true } },
+        },
+      }),
+      db.enrollment.findMany({
+        where: { studentId: session.user.id },
+        select: {
+          id: true,
+          section: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              term: { select: { name: true } },
+              course: {
+                select: {
+                  id: true,
+                  code: true,
+                  title: true,
+                  creditHours: true,
+                  division: { select: { shortName: true, code: true } },
+                  department: { select: { name: true, colorHex: true } },
+                },
               },
             },
           },
         },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-    db.attempt.count({
-      where: {
-        studentId: session.user.id,
-        status: { in: ["SUBMITTED", "AUTO_SUBMITTED", "FORCE_SUBMITTED"] },
-      },
-    }),
-    db.result.count({
-      where: {
-        studentId: session.user.id,
-        releasedAt: { not: null },
-      },
-    }),
-  ]);
+        orderBy: { createdAt: "desc" },
+      }),
+      db.attempt.count({
+        where: {
+          studentId: session.user.id,
+          status: { in: ["SUBMITTED", "AUTO_SUBMITTED", "FORCE_SUBMITTED"] },
+        },
+      }),
+      db.result.count({
+        where: {
+          studentId: session.user.id,
+          releasedAt: { not: null },
+        },
+      }),
+      db.attempt.findMany({
+        where: {
+          studentId: session.user.id,
+          status: "IN_PROGRESS",
+        },
+        select: {
+          quiz: { select: { courseId: true } },
+        },
+      }),
+    ]);
+
+  const unfinishedByCourse = new Map<string, number>();
+  for (const ua of unfinishedAttempts) {
+    unfinishedByCourse.set(ua.quiz.courseId, (unfinishedByCourse.get(ua.quiz.courseId) ?? 0) + 1);
+  }
 
   const sectionIds = enrollments.map((e) => e.section.id);
   const upcomingQuizzes =
@@ -309,41 +323,51 @@ export default async function StudentDashboardPage() {
             </div>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {enrollments.map((e) => (
-                <Link
-                  key={e.id}
-                  href="/student/quizzes"
-                  className="group overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--brand-primary)]"
-                >
-                  <div
-                    className="h-2 w-full"
-                    style={{ backgroundColor: e.section.course.department.colorHex }}
-                  />
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
-                        {e.section.course.code} &middot; {e.section.code}
+              {enrollments.map((e) => {
+                const pendingCount = unfinishedByCourse.get(e.section.course.id) ?? 0;
+                return (
+                  <Link
+                    key={e.id}
+                    href={`/student/quizzes?courseId=${encodeURIComponent(e.section.course.id)}`}
+                    className="group overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--brand-primary)]"
+                  >
+                    <div
+                      className="h-2 w-full"
+                      style={{ backgroundColor: e.section.course.department.colorHex }}
+                    />
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-mono text-xs font-medium text-[var(--text-muted)]">
+                          {e.section.course.code} &middot; {e.section.code}
+                        </p>
+                        <div className="flex items-center gap-1.5">
+                          {pendingCount > 0 ? (
+                            <Badge tone="warning">{pendingCount} unfinished</Badge>
+                          ) : null}
+                          {e.section.course.division ? (
+                            <Badge
+                              tone={
+                                e.section.course.division.code === "DEGREE" ? "info" : "neutral"
+                              }
+                            >
+                              {e.section.course.division.shortName}
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </div>
+                      <p className="mt-2 text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)]">
+                        {e.section.course.title}
                       </p>
-                      {e.section.course.division ? (
-                        <Badge
-                          tone={e.section.course.division.code === "DEGREE" ? "info" : "neutral"}
-                        >
-                          {e.section.course.division.shortName}
-                        </Badge>
-                      ) : null}
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        {e.section.course.department.name}
+                      </p>
+                      <p className="mt-3 border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)]">
+                        {e.section.term.name} &middot; {e.section.course.creditHours} credits
+                      </p>
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--brand-primary)]">
-                      {e.section.course.title}
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      {e.section.course.department.name}
-                    </p>
-                    <p className="mt-3 border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--text-muted)]">
-                      {e.section.term.name} &middot; {e.section.course.creditHours} credits
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>

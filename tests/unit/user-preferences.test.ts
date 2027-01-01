@@ -170,7 +170,7 @@ describe("user-preferences", () => {
     expect(downgraded).toBe("/student");
   });
 
-  it("prioritizes mustChangePassword and active STUDENT exam attempts", async () => {
+  it("prioritizes mustChangePassword and sends STUDENT to /student without auto-launching active attempts", async () => {
     const { prisma, setActiveAttempt } = createInMemoryPrisma();
     await updateUserPreferences(prisma, "stu-1", "STUDENT", {
       lastVisitedPath: "/student/results",
@@ -194,6 +194,6 @@ describe("user-preferences", () => {
         role: "STUDENT",
         mustChangePassword: false,
       }),
-    ).toBe("/student/attempts/attempt-99");
+    ).toBe("/student");
   });
 });

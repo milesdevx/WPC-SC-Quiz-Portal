@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, zodValidationError } from "@/lib/api-error";
 import { checkCsrf, requireApiRole } from "@/lib/auth/api-guard";
 import { writeAuditLog } from "@/lib/auth/audit";
-import { canAccessDepartmentScoped } from "@/lib/auth/permissions";
+import { canAccessAcademicScope } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 
 const uuidSchema = z.string().uuid();
@@ -34,22 +34,22 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     where: { id: sectionId },
     select: {
       id: true,
-      course: { select: { departmentId: true, divisionId: true } },
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
     },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only view instructor assignments in your authorized division and department.",
+      "You can only view instructor assignments in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -89,21 +89,24 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   const section = await db.section.findUnique({
     where: { id: sectionId },
-    select: { id: true, course: { select: { departmentId: true, divisionId: true } } },
+    select: {
+      id: true,
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
+    },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only assign instructors in your authorized division and department.",
+      "You can only assign instructors in your authorized campus, academic structure, and department.",
     );
   }
 
@@ -120,7 +123,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     "instructorId" in parsed.data
       ? await db.user.findFirst({
           where: { id: parsed.data.instructorId, role: "INSTRUCTOR", archivedAt: null },
-          select: { id: true, fullName: true, departmentId: true, divisionId: true },
+          select: {
+            id: true,
+            fullName: true,
+            departmentId: true,
+            divisionId: true,
+            campusId: true,
+          },
         })
       : await db.user.findFirst({
           where: {
@@ -142,7 +151,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
               },
             ],
           },
-          select: { id: true, fullName: true, departmentId: true, divisionId: true },
+          select: {
+            id: true,
+            fullName: true,
+            departmentId: true,
+            divisionId: true,
+            campusId: true,
+          },
         });
 
   if (!instructor) {
@@ -161,7 +176,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return apiError(
       403,
       "FORBIDDEN",
-      "Instructor belongs to a different academic division than this course section.",
+      "Instructor belongs to a different academic structure than this course section.",
+    );
+  }
+
+  if (
+    section.course.campusId &&
+    instructor.campusId &&
+    instructor.campusId !== section.course.campusId
+  ) {
+    return apiError(
+      403,
+      "FORBIDDEN",
+      "Instructor belongs to a different campus than this course section.",
     );
   }
 
@@ -211,21 +238,24 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
 
   const section = await db.section.findUnique({
     where: { id: sectionId },
-    select: { id: true, course: { select: { departmentId: true, divisionId: true } } },
+    select: {
+      id: true,
+      course: { select: { departmentId: true, divisionId: true, campusId: true } },
+    },
   });
   if (!section) return apiError(404, "NOT_FOUND", "Section not found.");
 
   if (
-    !canAccessDepartmentScoped(
-      auth.session.user,
-      section.course.departmentId,
-      section.course.divisionId,
-    )
+    !canAccessAcademicScope(auth.session.user, {
+      campusId: section.course.campusId,
+      divisionId: section.course.divisionId,
+      departmentId: section.course.departmentId,
+    })
   ) {
     return apiError(
       403,
       "FORBIDDEN",
-      "You can only remove instructor assignments in your authorized division and department.",
+      "You can only remove instructor assignments in your authorized campus, academic structure, and department.",
     );
   }
 
